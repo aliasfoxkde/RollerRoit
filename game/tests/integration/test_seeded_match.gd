@@ -68,6 +68,9 @@ func _setup_systems() -> void:
 		add_child(controller)
 		skater_controllers[i] = controller
 		
+		# Register skater with match director
+		director.skaters[i] = controller.get_data()
+		
 		var brain = SkaterBrain.new()
 		brain.skater_id = i
 		brain.team_id = controller.team_id
