@@ -11,6 +11,13 @@ Gameplay publishes typed events; UI/VFX/audio consume them. Avoid UI mutation fr
 ## Simulation
 Fixed-step gameplay rules, render-rate interpolation, explicit serializable state transitions, seeded randomness and stable entity ordering. Isolate physics-dependent movement behind narrow interface.
 
+## Asset production toolchain
+Sculta is the preferred headless procedural geometry tool; see [ADR-0003](decisions/ADR-0003-sculta.md) and [Sculta pipeline](art/sculta-pipeline.md). Canonical parametric source lives in `assets/source/sculta`; generated GLB is imported into Godot and is not hand-edited as source.
+
+Blender is optional specialist tooling, not a mandatory install or default authoring path. Use it only for demonstrated capability gaps such as advanced organic sculpting, texture painting/baking, specialist rigging/animation or unsupported format repair. Hullyeah/BoneDry are candidates for separately validated conditioning and rigging stages, not assumed dependencies.
+
+The asset toolchain is a development/build-time concern. Shipped gameplay must not depend on Sculta, Blender, MCP or external generation services.
+
 ## Multiplayer seam
 MVP offline. Keep rules and player commands independent of UI/device. Do not implement networking prematurely. Future ADR covers authority, prediction/reconciliation, lag compensation, anti-cheat, reconnect and deployment.
 
