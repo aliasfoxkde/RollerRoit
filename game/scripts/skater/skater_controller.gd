@@ -1,0 +1,118 @@
+class_name SkaterController
+extends Node3D
+## Locomotion and action controller for a skater.
+## Arcade skating physics with momentum, carving, drift, boost.
+
+@export var skater_id: int = 0
+@export var team_id: int = 0
+
+var data: SkaterData
+var config: GameConfig
+var input_direction: Vector2 = Vector2.ZERO
+var is_boosting: bool = false
+var boost_timer: float = 0.0
+var push_timer: float = 0.0
+
+signal movement_updated(position: Vector3, velocity: Vector3, facing: float)
+signal push_requested(skater_id: int, direction: Vector3)
+signal pass_requested(skater_id: int)
+
+func _ready() -> void:
+	data = SkaterData.new(skater_id, team_id, SkaterData.Role.FLEX)
+
+func _physics_process(delta: float) -> void:
+	if data.is_stunned:
+		data.update_stun(delta)
+		return
+	
+	_update_boost(delta)
+	_update_movement(delta)
+	_update_cooldowns(delta)
+	
+	movement_updated.emit(data.position, data.velocity, data.facing)
+
+func _update_boost(delta: float) -> void:
+	if is_boosting and data.can_boost():
+		data.apply_boost_cost(config.boost_recharge_rate * delta if config else 15.0 * delta)
+		boost_timer -= delta
+		if boost_timer <= 0.0:
+			is_boosting = false
+	else:
+		# Recharge boost when not boosting
+		data.recharge_boost(config.boost_recharge_rate * delta if config else 15.0 * delta)
+
+func _update_movement(delta: float) -> void:
+	var accel = config.acceleration if config else 25.0
+	var top_speed = config.top_speed if config else 14.0
+	var turn_resp = config.turn_response if config else 0.4
+	
+	if is_boosting:
+		top_speed *= config.boost_multiplier if config else 1.8
+	
+	# Apply input direction
+	var move_dir = Vector3(input_direction.x, 0, input_direction.y).normalized()
+	
+	if move_dir.length() > 0.1:
+		# Accelerate in input direction
+		data.velocity += move_dir * accel * delta
+		
+		# Update facing toward movement direction
+		var target_facing = atan2(move_dir.x, move_dir.z)
+		data.facing = lerp_angle(data.facing, target_facing, turn_resp)
+	else:
+		# Decelerate when no input
+		data.velocity = data.velocity.move_toward(Vector3.ZERO, accel * delta)
+	
+	# Apply drift
+	var drift_factor = config.drift if config else 0.3
+	var lateral_vel = data.velocity.slide(Vector3(sin(data.facing), 0, cos(data.facing)).normalized())
+	data.velocity -= lateral_vel * drift_factor * delta
+	
+	# Clamp to top speed
+	if data.velocity.length() > top_speed:
+		data.velocity = data.velocity.normalized() * top_speed
+	
+	# Update position
+	data.position += data.velocity * delta
+	
+	# Arena bounds checking would go here
+	# For now, keep within reasonable bounds
+	data.position.x = clampf(data.position.x, -30, 30)
+	data.position.z = clampf(data.position.z, -45, 45)
+
+func _update_cooldowns(delta: float) -> void:
+	if data.push_cooldown > 0.0:
+		data.push_cooldown -= delta
+
+func start_boost() -> void:
+	if data.can_boost():
+		is_boosting = true
+		boost_timer = config.boost_duration if config else 2.0
+
+func stop_boost() -> void:
+	is_boosting = false
+
+func attempt_push() -> bool:
+	if data.can_push():
+		data.push_cooldown = config.push_cooldown if config else 1.0
+		push_requested.emit(skater_id, Vector3.FORWARD)
+		return true
+	return false
+
+func attempt_pass() -> bool:
+	if data.is_carrier:
+		pass_requested.emit(skater_id)
+		return true
+	return false
+
+func set_config(cfg: GameConfig) -> void:
+	config = cfg
+
+func get_data() -> SkaterData:
+	return data
+
+func set_skater_position(pos: Vector3) -> void:
+	data.position = pos
+
+func set_velocity(vel: Vector3) -> void:
+	data.velocity = vel
