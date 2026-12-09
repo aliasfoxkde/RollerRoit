@@ -1,0 +1,152 @@
+# Character Roster Definition
+## Ten distinct characters across two teams with role-specific stats
+
+[character_0]
+character_id=0
+character_name="Viper"
+role="Jammer"
+team_id=0
+primary_color=Color("#FF2E91")
+secondary_color=Color("#8F1459")
+accent_color=Color("#FFD700")
+acceleration_multiplier=1.2
+top_speed_multiplier=1.15
+push_force_multiplier=0.9
+recovery_multiplier=1.0
+description="Fast and agile scorer, creates openings with speed"
+playstyle="Speed and evasion"
+
+[character_1]
+character_id=1
+character_name="Titan"
+role="Blocker"
+team_id=0
+primary_color=Color("#FF2E91")
+secondary_color=Color("#8F1459")
+accent_color=Color("#C0C0C0")
+acceleration_multiplier=0.9
+top_speed_multiplier=0.95
+push_force_multiplier=1.3
+recovery_multiplier=1.2
+description="Defensive anchor, displaces defenders and protects space"
+playstyle="Contact and stability"
+
+[character_2]
+character_id=2
+character_name="Phantom"
+role="Playmaker"
+team_id=0
+primary_color=Color("#FF2E91")
+secondary_color=Color("#8F1459")
+accent_color=Color("#00FFFF")
+acceleration_multiplier=1.0
+top_speed_multiplier=1.0
+push_force_multiplier=1.0
+recovery_multiplier=1.1
+description="Passing specialist, distributes the ball and creates attacks"
+playstyle="Passing and awareness"
+
+[character_3]
+character_id=3
+character_name="Rogue"
+role="Enforcer"
+team_id=0
+primary_color=Color("#FF2E91")
+secondary_color=Color("#8F1459")
+accent_color=Color("#FF4500")
+acceleration_multiplier=1.05
+top_speed_multiplier=1.05
+push_force_multiplier=1.2
+recovery_multiplier=0.95
+description="Aggressive disruptor, breaks defensive formations"
+playstyle="Aggression and disruption"
+
+[character_4]
+character_id=4
+character_name="Shadow"
+role="Flex"
+team_id=0
+primary_color=Color("#FF2E91")
+secondary_color=Color("#8F1459")
+accent_color=Color("#9370DB")
+acceleration_multiplier=1.0
+top_speed_multiplier=1.0
+push_force_multiplier=1.0
+recovery_multiplier=1.0
+description="Balanced adapter, adjusts to possession and matchup"
+playstyle="Balanced and adaptable"
+
+[character_5]
+character_id=5
+character_name="Blaze"
+role="Jammer"
+team_id=1
+primary_color=Color("#B7F52B")
+secondary_color=Color("#527D16")
+accent_color=Color("#FF6347")
+acceleration_multiplier=1.2
+top_speed_multiplier=1.15
+push_force_multiplier=0.9
+recovery_multiplier=1.0
+description="Explosive scorer, sharp cuts and rapid acceleration"
+playstyle="Speed and evasion"
+
+[character_6]
+character_id=6
+character_name="Fortress"
+role="Blocker"
+team_id=1
+primary_color=Color("#B7F52B")
+secondary_color=Color("#527D16")
+accent_color=Color("#708090")
+acceleration_multiplier=0.9
+top_speed_multiplier=0.95
+push_force_multiplier=1.3
+recovery_multiplier=1.2
+description="Immovable defense, denies lanes and screens effectively"
+playstyle="Contact and stability"
+
+[character_7]
+character_id=7
+character_name="Specter"
+role="Playmaker"
+team_id=1
+primary_color=Color("#B7F52B")
+secondary_color=Color("#527D16")
+accent_color=Color("#4169E1")
+acceleration_multiplier=1.0
+top_speed_multiplier=1.0
+push_force_multiplier=1.0
+recovery_multiplier=1.1
+description="Visionary passer, reads defense and distributes perfectly"
+playstyle="Passing and awareness"
+
+[character_8]
+character_id=8
+character_name="Tempest"
+role="Enforcer"
+team_id=1
+primary_color=Color("#B7F52B")
+secondary_color=Color("#527D16")
+accent_color=Color("#DC143C")
+acceleration_multiplier=1.05
+top_speed_multiplier=1.05
+push_force_multiplier=1.2
+recovery_multiplier=0.95
+description="Violent disruptor, creates chaos in defensive zones"
+playstyle="Aggression and disruption"
+
+[character_9]
+character_id=9
+character_name="Cipher"
+role="Flex"
+team_id=1
+primary_color=Color("#B7F52B")
+secondary_color=Color("#527D16")
+accent_color=Color("#FFD700")
+acceleration_multiplier=1.0
+top_speed_multiplier=1.0
+push_force_multiplier=1.0
+recovery_multiplier=1.0
+description="Tactical all-rounder, fills gaps and adapts instantly"
+playstyle="Balanced and adaptable"
