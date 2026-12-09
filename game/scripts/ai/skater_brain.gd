@@ -96,9 +96,9 @@ func _process_find_ball(skater: SkaterData, ball: BallData, all_skaters: Diction
 		_set_state(AIState.INTERCEPT)
 
 func _process_carry(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
-	# Move toward enemy zone
+	# Move toward enemy zone (Riot scores in positive Z, Blitz scores in negative Z)
 	if config:
-		var enemy_zone_center = Vector3(0, 0, config.zone_center_offset) if team_id == Team.TeamId.BLITZ else Vector3(0, 0, -config.zone_center_offset)
+		var enemy_zone_center = Vector3(0, 0, config.zone_center_offset) if team_id == Team.TeamId.RIOT else Vector3(0, 0, -config.zone_center_offset)
 		target_position = enemy_zone_center
 	
 	# Check if should pass
