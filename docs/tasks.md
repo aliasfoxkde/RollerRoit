@@ -13,7 +13,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0006 Greybox arena** — in_progress: procedural arena exists; latest commit reports 25/27 tests passing. Fix both failures and verify geometry/collision in scene.
 - **RR-0007 Tuning schema** — in_progress: GameConfig and tuning validator exist; 34/34 checks reported. Validate every tunable/cross-field constraint and ensure invalid fixtures fail.
 - **RR-0008 Sculta-to-Godot proof** — ready: verify current v0.4.6/latest package/binary names; prefer preinstalled native CLI or pinned npm if Node 18+ exists. Generate multipart skate/gear and character proxy from .sculta source; strict eval/lint, export GLB with --scene, import in Godot, verify scale/axis/pivots/materials and capture proof. Measure actual runtime/memory/token use. Do not silently install toolchains or global MCP config.
-- **RR-0009 Repository hygiene** — in_progress: remove tracked game/.godot cache, add root .gitignore and synchronize status/docs/CI evidence.
+- **RR-0009 Repository hygiene** — done: root .gitignore added; eight tracked game/.godot cache files removed; README/docs navigation, phase status and implementation handoff reconciled. The committed tree was inspected and contains no game/.godot paths. Keep regenerated local cache ignored.
 
 ## Phase 1 — movement foundation
 - **RR-0101 Movement audit** — ready, depends RR-0004/0006/0007. Audit controller/physics; preserve working behavior and document defects.

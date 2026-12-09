@@ -2,7 +2,8 @@
 
 **Reconciled:** 2026-12-09  
 **Branch:** docs/greenfield-ai-production-blueprint  
-**Observed head before this documentation update:** 1b11099920977cf65c0530e2f1bcd01488f69e30  
+**Implementation baseline:** 1b11099920977cf65c0530e2f1bcd01488f69e30  
+**Documentation/handoff commit:** 9eb966e6c808350d1281999f4cafdc0d4f7f04f2  
 **Draft PR:** https://github.com/aliasfoxkde/RollerRoit/pull/1
 
 ## Present in repository
@@ -50,4 +51,4 @@ These are targeted review leads, not an exhaustive audit. Reproduce before chang
 Sculta v0.4.6 was the latest release observed on 2026-12-09. Verify the release and package names again. Its release metadata exposed forma-* archive names, so verify binary names rather than guessing. Hullyeah is a candidate conditioning tool; BoneDry a candidate rigging/animation tool. Blender remains optional and headless for demonstrated specialist gaps. None has passed the project's committed end-to-end proof yet.
 
 ## Repository hygiene
-Godot-generated game/.godot cache files are currently tracked and there is no root .gitignore. Remove generated cache from Git and add ignore rules. Do not commit regenerated .godot files.
+The documentation/handoff update added a root .gitignore and removed the eight tracked Godot cache files. The resulting Git tree was inspected and contains no game/.godot files. Godot may regenerate local cache during development; it must remain ignored and untracked. The updated branch tree was verified after commit.

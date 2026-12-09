@@ -7,10 +7,10 @@
       "type": "svg",
       "category": "branding",
       "provenance": "original",
-      "license": "CC0-1.0",
+      "license": "UNREVIEWED - do not redistribute pending rights confirmation",
       "dimensions": null,
       "status": "reference",
-      "notes": "Original editable design reference, not final runtime asset"
+      "notes": "Original editable design reference; rights and distribution license still require review"
     },
     {
       "id": "arena_topdown",
@@ -18,10 +18,10 @@
       "type": "svg",
       "category": "arena",
       "provenance": "original",
-      "license": "CC0-1.0",
+      "license": "UNREVIEWED - do not redistribute pending rights confirmation",
       "dimensions": null,
       "status": "reference",
-      "notes": "Top-down blockout reference for greybox arena"
+      "notes": "Top-down blockout reference; rights and distribution license still require review"
     },
     {
       "id": "hud_layout",
@@ -29,10 +29,10 @@
       "type": "svg",
       "category": "ui",
       "provenance": "original",
-      "license": "CC0-1.0",
+      "license": "UNREVIEWED - do not redistribute pending rights confirmation",
       "dimensions": null,
       "status": "reference",
-      "notes": "HUD layout reference"
+      "notes": "HUD layout reference; rights and distribution license still require review"
     },
     {
       "id": "role_silhouettes",
@@ -40,10 +40,10 @@
       "type": "svg",
       "category": "characters",
       "provenance": "original",
-      "license": "CC0-1.0",
+      "license": "UNREVIEWED - do not redistribute pending rights confirmation",
       "dimensions": null,
       "status": "reference",
-      "notes": "Five role silhouette concepts"
+      "notes": "Five role silhouette concepts; rights and distribution license still require review"
     }
   ],
   "validation": {
