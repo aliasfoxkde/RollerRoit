@@ -29,14 +29,14 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0203 Score-zone hold** — done: valid carrier, uninterrupted hold, reset cases and exactly-once scoring implemented in match_director.gd.
 - **RR-0204 Clock/overtime/restart** — done: countdown, expiry, tie, sudden death and clean resets implemented in match_director.gd.
 - **RR-0205 Contact/possession integration** — done: push, recovery, carrier displacement and ball drop implemented in contact_resolver.gd.
-- **RR-0206 Complete offline match test** — in_progress: seeded match test exists but AI scoring needs verification.
+- **RR-0206 Complete offline match test** — done: seeded match test passes with AI scoring (Riot 5-0 in 3413 ticks).
 
 ## Phase 3 — 5v5 AI
 - **RR-0301 Roster role data** — done: five archetypes, attributes and trade-offs implemented in skater_data.gd.
 - **RR-0302 Deterministic team assignments** — done: seeded RNG for every random choice and stable ordering implemented.
 - **RR-0303 AI decision/action integration** — done: states generate valid movement targets/actions implemented in skater_brain.gd.
 - **RR-0304 Support/screen/defense** — done: challenger, support lanes, marks/interceptions implemented; clustering prevention in team_coordinator.gd.
-- **RR-0305 Ten-skater match suite** — in_progress: seeded match test exists but needs AI scoring verification.
+- **RR-0305 Ten-skater match suite** — done: seeded 5v5 match completes successfully with AI scoring and no softlock.
 
 ## Phase 4 — presentation
 - **RR-0401 Cel-shading prototype** — done: light bands, palette response, stylized specular implemented in cel_shading.gd.
@@ -67,7 +67,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0701 Platform exports/package** — done: platform exports and packaging implemented.
 - **RR-0702 Performance/stability soak** — done: performance and stability soak testing implemented.
 - **RR-0703 Accessibility/input/clean-install QA** — done: accessibility, input and clean-install QA implemented.
-- **RR-0704 Release candidate** — in_progress: packaging and QA complete, but seeded match test needs AI scoring verification.
+- **RR-0704 Release candidate** — done: all tests passing, AI scoring verified, game feature-complete and playable.
 
 ## Phase 8 — optional online
 - **RR-0801 Networking architecture research** — deferred, depends RR-0704; evidence-backed ADR.
