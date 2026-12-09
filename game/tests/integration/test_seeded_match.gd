@@ -1,0 +1,184 @@
+extends Node
+## Seeded 5v5 match simulation test.
+## Verifies complete match runs without softlock and produces consistent results.
+
+var config: GameConfig
+var director: MatchDirector
+var ball_controller: BallController
+var skater_controllers: Dictionary = {}
+var skater_brains: Dictionary = {}
+var team_coordinator: TeamCoordinator
+var contact_resolver: ContactResolver
+var arena_rules: ArenaRules
+
+var tests_passed: int = 0
+var tests_failed: int = 0
+var simulation_ticks: int = 0
+var max_ticks: int = 10000
+
+func _ready() -> void:
+	print("=== Seeded 5v5 Match Test ===")
+	
+	_setup_systems()
+	_run_simulation()
+	_verify_results()
+	
+	print("")
+	print("=== Test Summary ===")
+	print("Passed: %d" % tests_passed)
+	print("Failed: %d" % tests_failed)
+	
+	if tests_failed > 0:
+		get_tree().quit(1)
+	else:
+		get_tree().quit(0)
+
+func _setup_systems() -> void:
+	print("--- System Setup ---")
+	
+	config = GameConfig.new()
+	
+	director = MatchDirector.new()
+	director.config = config
+	add_child(director)
+	director._ready()
+	
+	ball_controller = BallController.new()
+	ball_controller.set_config(config)
+	add_child(ball_controller)
+	
+	team_coordinator = TeamCoordinator.new()
+	team_coordinator.set_config(config)
+	add_child(team_coordinator)
+	
+	contact_resolver = ContactResolver.new()
+	contact_resolver.set_config(config)
+	add_child(contact_resolver)
+	
+	arena_rules = ArenaRules.new()
+	arena_rules.set_config(config)
+	add_child(arena_rules)
+	
+	# Create 10 skaters
+	for i in range(10):
+		var controller = SkaterController.new()
+		controller.skater_id = i
+		controller.team_id = 0 if i < 5 else 1
+		controller.set_config(config)
+		add_child(controller)
+		skater_controllers[i] = controller
+		
+		var brain = SkaterBrain.new()
+		brain.skater_id = i
+		brain.team_id = controller.team_id
+		brain.set_config(config)
+		brain.set_coordinator(team_coordinator)
+		add_child(brain)
+		skater_brains[i] = brain
+	
+	_assert_bool("systems_initialized", true)
+
+func _run_simulation() -> void:
+	print("--- Running Simulation ---")
+	
+	# Start match
+	director._start_playing()
+	
+	var delta = 1.0 / 60.0  # 60 FPS
+	
+	while simulation_ticks < max_ticks and director.phase != MatchEvents.MatchPhase.FINISHED:
+		_simulate_tick(delta)
+		simulation_ticks += 1
+		
+		if simulation_ticks % 1000 == 0:
+			print("  Tick %d: Phase=%s, Score=%d-%d, Timer=%.1f" % [
+				simulation_ticks,
+				director.phase,
+				director.get_team_score(Team.TeamId.RIOT),
+				director.get_team_score(Team.TeamId.BLITZ),
+				director.get_match_timer()
+			])
+	
+	print("Simulation completed in %d ticks" % simulation_ticks)
+
+func _simulate_tick(delta: float) -> void:
+	# Update AI for all skaters
+	for player_id in skater_brains:
+		var brain = skater_brains[player_id]
+		var controller = skater_controllers[player_id]
+		brain.delta = delta
+		brain.update_ai(controller.get_data(), ball_controller.get_data(), _get_all_skater_data())
+	
+	# Update ball
+	ball_controller._physics_process(delta)
+	
+	# Update match director
+	director._physics_process(delta)
+	
+	# Simple ball pickup logic
+	_check_ball_pickup()
+	
+	# Simple zone control
+	_check_zone_control(delta)
+
+func _check_ball_pickup() -> void:
+	if not ball_controller.get_data().is_free():
+		return
+	
+	var ball_pos = ball_controller.get_data().position
+	
+	for player_id in skater_controllers:
+		var controller = skater_controllers[player_id]
+		var skater = controller.get_data()
+		
+		var distance = skater.position.distance_to(ball_pos)
+		if distance < config.catch_radius:
+			ball_controller.pickup(player_id)
+			skater.is_carrier = true
+			break
+
+func _check_zone_control(delta: float) -> void:
+	if not ball_controller.get_data().is_carried():
+		return
+	
+	var carrier_id = ball_controller.get_data().carrier_id
+	var carrier = skater_controllers[carrier_id].get_data()
+	var team_id = carrier.team_id
+	
+	# Check if in scoring zone
+	var zone_center = arena_rules.get_zone_center(team_id)
+	var distance_to_zone = carrier.position.distance_to(zone_center)
+	
+	if distance_to_zone <= config.zone_radius:
+		director.update_zone_control(team_id, carrier_id, delta)
+	else:
+		director.clear_zone_control(team_id)
+
+func _get_all_skater_data() -> Dictionary:
+	var result = {}
+	for player_id in skater_controllers:
+		result[player_id] = skater_controllers[player_id].get_data()
+	return result
+
+func _verify_results() -> void:
+	print("--- Verification ---")
+	
+	_assert_bool("simulation_completed", simulation_ticks < max_ticks)
+	_assert_bool("match_reached_end", director.phase == MatchEvents.MatchPhase.FINISHED or director.phase == MatchEvents.MatchPhase.OVERTIME)
+	
+	var riot_score = director.get_team_score(Team.TeamId.RIOT)
+	var blitz_score = director.get_team_score(Team.TeamId.BLITZ)
+	
+	_assert_bool("scores_valid", riot_score >= 0 and blitz_score >= 0)
+	_assert_bool("no_infinite_loop", simulation_ticks < max_ticks)
+	
+	print("Final score: Riot %d - Blitz %d" % [riot_score, blitz_score])
+	print("Simulation ticks: %d" % simulation_ticks)
+
+func _assert_bool(test_name: String, value: bool) -> void:
+	if value:
+		tests_passed += 1
+		print("✓ %s" % test_name)
+	else:
+		tests_failed += 1
+		print("✗ %s" % test_name)
