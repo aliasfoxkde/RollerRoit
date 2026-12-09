@@ -1,17 +1,17 @@
 # Roadmap
+
+**Current phase: 0 — foundation, still open.** The latest implementation commit reports initial project, validators and greybox work, but reports 2 greybox tests failing and the latest Actions run failed. See status/current-state.md and tasks.md.
+
 | Phase | Outcome | Exit gate |
 |---|---|---|
-| 0 Bootstrap | Engine, docs, CI, tests and asset toolchain reproducible | Clean clone imports/builds/tests headlessly; Sculta-to-Godot proof passes |
-| 1 Movement | Responsive skater in greybox | Scripted movement scenarios pass |
-| 2 Match loop | Ball, possession, zone, score, clock, restart | Deterministic offline match passes |
-| 3 5v5 AI | Ten skaters with team tactics | Seeded match completes without softlock |
-| 4 Presentation | HUD, camera, cel shading, VFX/audio | Visual/performance gates pass |
-| 5 Content alpha | One polished arena, ten distinct characters | Provenance and in-engine acceptance |
-| 6 Gameplay beta | Balance, tutorial, accessibility, settings | Critical journeys pass repeatedly |
-| 7 Release candidate | Packaging, crash handling, QA | Clean-machine release checklist |
-| 8 Online exploration | Networking feasibility prototype | ADR + measured prototype; not assumed to ship |
+| 0 Foundation | Pinned engine, reliable CI, tests, asset manifest, greybox and Sculta proof | Clean clone imports; all tests pass; CI green; Sculta GLB round-trip in Godot |
+| 1 Skating | Responsive skater, camera and controls | Scripted movement, collision and camera scenarios pass |
+| 2 Match | Ball, pass, possession, contact, scoring, clock and restart | Deterministic offline match can be won start-to-finish |
+| 3 AI | Ten skaters with coherent team tactics | Seeded matches terminate without persistent idling/clustering |
+| 4 Presentation | Cel-shading, outlines, HUD, VFX and audio | Visual regression and 10-skater performance gates pass |
+| 5 Content | Asset factory, polished arena and original roster | Source regenerates; assets pass license/import/rig/readability gates |
+| 6 Beta | Balance, tutorial, accessibility and settings | Critical journeys pass; no P0/P1 gameplay defects |
+| 7 Release | Packaging, clean-machine QA and release docs | Export/install/soak/release checklist passes |
+| 8 Online exploration | Separate networking proof | Evidence-backed ADR and measured vertical slice; not required for offline release |
 
-### Asset production sequencing
-Build the asset toolchain proof during Phase 0, but defer large-scale production until camera, player scale, gameplay geometry and rendering conventions are stable. Produce one representative Sculta-made prop and one representative character/organic asset; determine whether a specialist fallback is required before committing to ten-character production.
-
-Complete phase gates before expensive downstream content. Keep playable build after Phase 1. Parallelize only independent tasks. Defer online until offline play is compelling.
+Build a playable movement slice before large-scale art production. Stabilize camera, scale, physics and controls before final characters. Evaluate Sculta first; Hullyeah/BoneDry separately; Blender only for demonstrated capability gaps. Defer online until offline gameplay is complete.

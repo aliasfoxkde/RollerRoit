@@ -1,0 +1,32 @@
+# Godot generated/editor/import cache
+.godot/
+**/.godot/
+
+# Godot exports and build output
+.export/
+build/
+dist/
+export/
+
+# Blender temporary/backup files
+*.blend1
+*.blend2
+*.blend@
+*.bphys
+*.log1
+
+# Temporary files and local state
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
