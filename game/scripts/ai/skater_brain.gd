@@ -78,15 +78,22 @@ func _process_recover(skater: SkaterData, ball: BallData, all_skaters: Dictionar
 
 func _process_find_ball(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
 	if ball.is_free():
+		# Prioritize ball acquisition - move directly toward ball
 		target_position = ball.position
 	elif ball.is_carried():
 		var carrier_id = ball.carrier_id
 		if carrier_id == skater.id:
 			_set_state(AIState.CARRY)
 		elif _is_teammate(carrier_id, all_skaters):
+			# Support teammate with ball
 			_set_state(AIState.SUPPORT_CARRIER)
 		else:
+			# Opponent has ball - try to intercept or defend
 			_set_state(AIState.DEFEND_ZONE)
+	elif ball.is_in_flight():
+		# Try to intercept pass
+		target_position = ball.position
+		_set_state(AIState.INTERCEPT)
 
 func _process_carry(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
 	# Move toward enemy zone
