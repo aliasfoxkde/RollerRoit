@@ -14,7 +14,7 @@ var arena_rules: ArenaRules
 var tests_passed: int = 0
 var tests_failed: int = 0
 var simulation_ticks: int = 0
-var max_ticks: int = 10000
+var max_ticks: int = 15000
 
 func _ready() -> void:
 	print("=== Seeded 5v5 Match Test ===")
@@ -102,12 +102,15 @@ func _run_simulation() -> void:
 	print("Simulation completed in %d ticks" % simulation_ticks)
 
 func _simulate_tick(delta: float) -> void:
-	# Update AI for all skaters
+	# Update AI for all skaters and move them toward targets
 	for player_id in skater_brains:
 		var brain = skater_brains[player_id]
 		var controller = skater_controllers[player_id]
 		brain.delta = delta
 		brain.update_ai(controller.get_data(), ball_controller.get_data(), _get_all_skater_data())
+		
+		# Move skater toward AI target position
+		_apply_ai_movement(controller, brain, delta)
 	
 	# Update ball
 	ball_controller._physics_process(delta)
@@ -120,6 +123,21 @@ func _simulate_tick(delta: float) -> void:
 	
 	# Simple zone control
 	_check_zone_control(delta)
+
+func _apply_ai_movement(controller: SkaterController, brain: SkaterBrain, delta: float) -> void:
+	var skater = controller.get_data()
+	var target = brain.get_target_position()
+	
+	# Calculate direction to target
+	var direction = (target - skater.position)
+	if direction.length() > 0.1:
+		direction = direction.normalized()
+		controller.input_direction = Vector2(direction.x, direction.z)
+	else:
+		controller.input_direction = Vector2.ZERO
+	
+	# Update physics
+	controller._physics_process(delta)
 
 func _check_ball_pickup() -> void:
 	if not ball_controller.get_data().is_free():
