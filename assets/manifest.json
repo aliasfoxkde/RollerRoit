@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "assets": [
+    {
+      "id": "logo_main",
+      "path": "assets/source/roller-riot-logo.svg",
+      "type": "svg",
+      "category": "branding",
+      "provenance": "original",
+      "license": "CC0-1.0",
+      "dimensions": null,
+      "status": "reference",
+      "notes": "Original editable design reference, not final runtime asset"
+    },
+    {
+      "id": "arena_topdown",
+      "path": "assets/source/arena-topdown.svg",
+      "type": "svg",
+      "category": "arena",
+      "provenance": "original",
+      "license": "CC0-1.0",
+      "dimensions": null,
+      "status": "reference",
+      "notes": "Top-down blockout reference for greybox arena"
+    },
+    {
+      "id": "hud_layout",
+      "path": "assets/source/hud-layout.svg",
+      "type": "svg",
+      "category": "ui",
+      "provenance": "original",
+      "license": "CC0-1.0",
+      "dimensions": null,
+      "status": "reference",
+      "notes": "HUD layout reference"
+    },
+    {
+      "id": "role_silhouettes",
+      "path": "assets/source/role-silhouette-sheet.svg",
+      "type": "svg",
+      "category": "characters",
+      "provenance": "original",
+      "license": "CC0-1.0",
+      "dimensions": null,
+      "status": "reference",
+      "notes": "Five role silhouette concepts"
+    }
+  ],
+  "validation": {
+    "svg_well_formed": true,
+    "no_external_references": true,
+    "license_present": true
+  }
+}
