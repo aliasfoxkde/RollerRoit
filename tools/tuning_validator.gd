@@ -2,15 +2,22 @@ extends Node
 ## Tuning schema validation and boundary tests.
 ## Verifies GameConfig defaults match specs and invalid ranges are rejected.
 
+var failures: int = 0
+
 func _ready() -> void:
 	print("=== Tuning Schema Validation ===")
-	
+
 	_test_default_values()
 	_test_boundary_conditions()
 	_test_validation_rejection()
-	
+
 	print("=== Validation Complete ===")
-	get_tree().quit(0)
+	if failures > 0:
+		print("FAILED: %d test(s) failed" % failures)
+		get_tree().quit(1)
+	else:
+		print("All tests passed")
+		get_tree().quit(0)
 
 func _test_default_values() -> void:
 	print("--- Default Values ---")
@@ -114,9 +121,11 @@ func _assert_eq(test_name: String, actual, expected) -> void:
 		print("✓ %s: %s == %s" % [test_name, actual, expected])
 	else:
 		print("✗ %s: expected %s, got %s" % [test_name, expected, actual])
+		failures += 1
 
 func _assert_bool(test_name: String, value: bool) -> void:
 	if value:
 		print("✓ %s" % test_name)
 	else:
 		print("✗ %s" % test_name)
+		failures += 1

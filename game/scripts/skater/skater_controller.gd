@@ -28,7 +28,11 @@ func _physics_process(delta: float) -> void:
 	_update_boost(delta)
 	_update_movement(delta)
 	_update_cooldowns(delta)
-	
+
+	# Sync node transform with data position
+	global_position = data.position
+	rotation.y = data.facing
+
 	movement_updated.emit(data.position, data.velocity, data.facing)
 
 func _update_boost(delta: float) -> void:

@@ -132,13 +132,22 @@ func _process(delta: float) -> void:
 		var controller = skater_controllers[player_id]
 		brain.delta = delta
 		brain.update_ai(controller.get_data(), ball_controller.get_data(), _get_all_skater_data())
-	
+
+	# Apply AI target positions to skater controllers (except player skater 0)
+	for player_id in range(1, 10):
+		var brain = skater_brains[player_id]
+		var controller = skater_controllers[player_id]
+		var target_pos = brain.get_target_position()
+		if target_pos != Vector3.ZERO:
+			var direction = (target_pos - controller.global_position).normalized()
+			controller.input_direction = Vector2(direction.x, direction.z)
+
 	# Update visuals
 	for player_id in skater_visuals:
 		var controller = skater_controllers[player_id]
 		var visuals = skater_visuals[player_id]
 		visuals.update_visuals(controller.global_position, controller.data.facing)
-	
+
 	# Update ball visual
 	var ball_data = ball_controller.get_data()
 	ball_visuals.update_position(ball_data.position)

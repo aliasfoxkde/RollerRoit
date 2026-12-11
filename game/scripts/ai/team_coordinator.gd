@@ -23,7 +23,14 @@ func assign_roles(team: Team, skaters: Dictionary, ball_carrier_id: int) -> void
 	## One primary challenger, others support or defend.
 	
 	var players = team.players.duplicate()
-	players.shuffle()  # Use seeded RNG
+	# Use seeded RNG for deterministic shuffle
+	var shuffled = []
+	var remaining = players.duplicate()
+	while not remaining.is_empty():
+		var idx = rng.randi_range(0, remaining.size() - 1)
+		shuffled.append(remaining[idx])
+		remaining.remove_at(idx)
+	players = shuffled
 	
 	# First player becomes primary challenger if not carrying ball
 	var primary = -1

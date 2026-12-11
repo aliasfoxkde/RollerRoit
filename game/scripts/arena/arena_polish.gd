@@ -13,10 +13,7 @@ func _ready() -> void:
 
 func _create_graffiti() -> void:
 	# Create graffiti decals on walls
-	var graffiti_textures = [
-		preload("res://assets/source/roller-riot-logo.svg"),
-		preload("res://assets/source/arena-topdown.svg")
-	]
+	# Note: SVG assets are outside the Godot project; use procedural geometry instead
 	
 	for i in range(8):
 		var sprite = Sprite3D.new()
