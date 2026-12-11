@@ -120,9 +120,9 @@ func _get_spawn_position(skater_id: int) -> Vector3:
 	return Vector3(x_offset, 0, z_offset)
 
 func _connect_systems() -> void:
-	# Wire ball controller to match director
-	# Wire contact resolver to skater controllers
-	# Wire AI brains to skater controllers
+	# Systems are wired through the update loop in _process()
+	# AI brains receive updates via update_ai() calls
+	# Ball and contact events are handled by their respective controllers
 	pass
 
 func _process(delta: float) -> void:
