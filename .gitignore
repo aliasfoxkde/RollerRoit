@@ -8,6 +8,16 @@ build/
 dist/
 export/
 
+# Web build artifacts (generated into build/web/; not tracked at repo root)
+/index.pck
+/index.js
+/index.wasm
+/index.png
+/index.icon.png
+/index.apple-touch-icon.png
+/index.audio.worklet.js
+/index.audio.position.worklet.js
+
 # Blender temporary/backup files
 *.blend1
 *.blend2
