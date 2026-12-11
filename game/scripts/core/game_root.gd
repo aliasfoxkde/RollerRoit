@@ -11,8 +11,12 @@ var team_coordinator: TeamCoordinator
 var ball_controller: BallController
 var skater_controllers: Dictionary = {}  # player_id -> SkaterController
 var skater_brains: Dictionary = {}  # player_id -> SkaterBrain
+var skater_visuals: Dictionary = {}  # player_id -> SkaterVisuals
 var hud: HudPresenter
 var chase_camera: ChaseCamera
+var arena_visuals: ArenaVisuals
+var ball_visuals: BallVisuals
+var player_input: PlayerInput
 
 func _ready() -> void:
 	_setup_config()
@@ -20,7 +24,9 @@ func _ready() -> void:
 	_setup_arena()
 	_setup_skaters()
 	_setup_ui()
+	_setup_input()
 	_connect_systems()
+	_position_skaters()
 
 func _setup_config() -> void:
 	config = GameConfig.new()
@@ -48,9 +54,9 @@ func _setup_systems() -> void:
 	add_child(ball_controller)
 
 func _setup_arena() -> void:
-	# Arena geometry would be instantiated here
-	# For now, using programmatic arena from ArenaRules
-	pass
+	arena_visuals = ArenaVisuals.new()
+	arena_visuals.set_config(config)
+	add_child(arena_visuals)
 
 func _setup_skaters() -> void:
 	# Create 10 skater controllers and brains
@@ -69,14 +75,49 @@ func _setup_skaters() -> void:
 		brain.set_coordinator(team_coordinator)
 		add_child(brain)
 		skater_brains[i] = brain
+		
+		# Add visual representation
+		var visuals = SkaterVisuals.new()
+		visuals.skater_id = i
+		visuals.team_id = controller.team_id
+		controller.add_child(visuals)
+		skater_visuals[i] = visuals
 
 func _setup_ui() -> void:
 	hud = HudPresenter.new()
 	hud.set_match_director(match_director)
 	add_child(hud)
 	
+	# Ball visuals
+	ball_visuals = BallVisuals.new()
+	add_child(ball_visuals)
+	
 	chase_camera = ChaseCamera.new()
 	add_child(chase_camera)
+	# Camera follows player skater (id 0)
+	chase_camera.set_target(skater_controllers[0])
+	chase_camera.make_current()
+
+func _setup_input() -> void:
+	player_input = PlayerInput.new()
+	add_child(player_input)
+	player_input.set_target(skater_controllers[0], chase_camera)
+
+func _position_skaters() -> void:
+	# Position skaters at spawn locations
+	for i in range(10):
+		var controller = skater_controllers[i]
+		var spawn_pos = _get_spawn_position(i)
+		controller.global_position = spawn_pos
+
+func _get_spawn_position(skater_id: int) -> Vector3:
+	var team_id = skater_id if skater_id < 5 else 1
+	var index_in_team = skater_id if skater_id < 5 else skater_id - 5
+	
+	var z_offset = -config.arena_half_length + 5.0 if team_id == Team.TeamId.RIOT else config.arena_half_length - 5.0
+	var x_offset = (index_in_team - 2) * 3.0
+	
+	return Vector3(x_offset, 0, z_offset)
 
 func _connect_systems() -> void:
 	# Wire ball controller to match director
@@ -91,6 +132,16 @@ func _process(delta: float) -> void:
 		var controller = skater_controllers[player_id]
 		brain.delta = delta
 		brain.update_ai(controller.get_data(), ball_controller.get_data(), _get_all_skater_data())
+	
+	# Update visuals
+	for player_id in skater_visuals:
+		var controller = skater_controllers[player_id]
+		var visuals = skater_visuals[player_id]
+		visuals.update_visuals(controller.global_position, controller.data.facing)
+	
+	# Update ball visual
+	var ball_data = ball_controller.get_data()
+	ball_visuals.update_position(ball_data.position)
 
 func _get_all_skater_data() -> Dictionary:
 	var result = {}
