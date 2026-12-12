@@ -45,8 +45,10 @@ extends Resource
 @export var zone_radius: float = 8.0
 @export var zone_center_offset: float = 30.0
 
+
 func _init() -> void:
 	validate()
+
 
 func validate() -> bool:
 	var ok := true

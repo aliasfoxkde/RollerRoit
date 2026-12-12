@@ -23,8 +23,10 @@ extends Resource
 @export var description: String
 @export var playstyle: String
 
+
 func _init() -> void:
 	pass
+
 
 func get_role_display_name() -> String:
 	match role:
@@ -41,10 +43,14 @@ func get_role_display_name() -> String:
 		_:
 			return role
 
+
 func get_stat_summary() -> String:
-	return "Acc: %.1f | Speed: %.1f | Push: %.1f | Recovery: %.1f" % [
-		acceleration_multiplier,
-		top_speed_multiplier,
-		push_force_multiplier,
-		recovery_multiplier
-	]
+	return (
+		"Acc: %.1f | Speed: %.1f | Push: %.1f | Recovery: %.1f"
+		% [
+			acceleration_multiplier,
+			top_speed_multiplier,
+			push_force_multiplier,
+			recovery_multiplier
+		]
+	)

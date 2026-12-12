@@ -2,17 +2,22 @@ class_name BallController
 extends Node3D
 ## Ball physics and possession state management.
 
-var data: BallData
-var config: GameConfig
-
 signal ball_state_changed(new_state: BallData.State)
 signal ball_position_updated(position: Vector3)
 signal ball_caught(player_id: int)
 signal ball_dropped(player_id: int)
 
+const CARRY_OFFSET := Vector3(0, 0.6, 0)
+
+var data: BallData
+var config: GameConfig
+var skater_controllers: Dictionary = {}  # player_id -> SkaterController
+
+
 func _ready() -> void:
 	data = BallData.new()
 	data.reset_to_center(Vector3.ZERO)
+
 
 func _physics_process(delta: float) -> void:
 	match data.state:
@@ -24,35 +29,57 @@ func _physics_process(delta: float) -> void:
 			_process_in_flight_ball(delta)
 		BallData.State.RESETTING:
 			_process_resetting_ball(delta)
-	
+
 	ball_position_updated.emit(data.position)
+
 
 func _process_free_ball(delta: float) -> void:
 	# Apply gravity and friction
 	data.velocity.y -= 9.8 * delta
 	data.position += data.velocity * delta
-	
+
 	# Ground collision
 	if data.position.y <= 0:
 		data.position.y = 0
 		data.velocity.y = 0
 		data.velocity = data.velocity.move_toward(Vector3.ZERO, 5.0 * delta)
 
+
 func _process_carried_ball() -> void:
-	# Ball follows carrier; position updated by carrier
-	pass
+	# Ball rides with the carrier at carry height.
+	var carrier = skater_controllers.get(data.carrier_id)
+	if carrier == null:
+		return
+	data.position = carrier.global_position + CARRY_OFFSET
+
 
 func _process_in_flight_ball(delta: float) -> void:
 	data.pass_timer -= delta
-	
-	# Move ball toward target
-	var direction = Vector3.FORWARD  # Simplified; should interpolate to target
-	data.position += direction * config.pass_speed * delta if config else Vector3.FORWARD * 20.0 * delta
-	
-	if data.pass_timer <= 0.0:
-		# Pass completed or intercepted
+
+	var target = skater_controllers.get(data.pass_target_id)
+	if target == null:
+		# Target gone: ball falls free at its current position.
 		data.set_free()
 		ball_state_changed.emit(data.state)
+		return
+
+	# Home toward the catch point so the pass arrives where the target is.
+	var to_target = target.global_position + CARRY_OFFSET - data.position
+	var step = (config.pass_speed if config else 20.0) * delta
+	if to_target.length() <= step:
+		# Arrived: the catch completes the pass.
+		data.set_carried(data.pass_target_id)
+		ball_state_changed.emit(data.state)
+		ball_caught.emit(data.pass_target_id)
+		return
+
+	data.position += to_target.normalized() * step
+
+	if data.pass_timer <= 0.0:
+		# Pass expired (e.g. deflected): ball goes free.
+		data.set_free()
+		ball_state_changed.emit(data.state)
+
 
 func _process_resetting_ball(delta: float) -> void:
 	data.reset_timer -= delta
@@ -60,8 +87,14 @@ func _process_resetting_ball(delta: float) -> void:
 		data.reset_to_center(Vector3.ZERO)
 		ball_state_changed.emit(data.state)
 
+
 func set_config(cfg: GameConfig) -> void:
 	config = cfg
+
+
+func set_skater_controllers(controllers: Dictionary) -> void:
+	skater_controllers = controllers
+
 
 func pickup(player_id: int) -> void:
 	if data.is_free():
@@ -69,11 +102,13 @@ func pickup(player_id: int) -> void:
 		ball_state_changed.emit(data.state)
 		ball_caught.emit(player_id)
 
+
 func drop(player_id: int) -> void:
 	if data.is_carried() and data.carrier_id == player_id:
 		data.set_free()
 		ball_dropped.emit(player_id)
 		ball_state_changed.emit(data.state)
+
 
 func throw_pass(from_id: int, target_id: int) -> void:
 	if data.is_carried() and data.carrier_id == from_id:
@@ -81,13 +116,16 @@ func throw_pass(from_id: int, target_id: int) -> void:
 		data.set_in_flight(from_id, target_id, travel_time)
 		ball_state_changed.emit(data.state)
 
+
 func reset_ball() -> void:
 	var reset_duration = config.score_reset_delay if config else 2.0
 	data.set_resetting(reset_duration)
 	ball_state_changed.emit(data.state)
 
+
 func get_data() -> BallData:
 	return data
+
 
 func set_ball_position(pos: Vector3) -> void:
 	data.position = pos

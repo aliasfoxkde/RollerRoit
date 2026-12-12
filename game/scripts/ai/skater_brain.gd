@@ -1,9 +1,25 @@
 class_name SkaterBrain
 extends Node
 ## AI decision-making for a single skater.
-## Explicit states: Recover, FindBall, Carry, Pass, SupportCarrier, AttackZone, DefendZone, MarkOpponent, Intercept, Screen, RecoverFromHit.
+## Explicit states: Recover, FindBall, Carry, Pass, SupportCarrier, AttackZone,
+## DefendZone, MarkOpponent, Intercept, Screen, RecoverFromHit.
 
-enum AIState { RECOVER, FIND_BALL, CARRY, PASS, SUPPORT_CARRIER, ATTACK_ZONE, DEFEND_ZONE, MARK_OPPONENT, INTERCEPT, SCREEN, RECOVER_FROM_HIT }
+signal ai_decision_made(player_id: int, new_state: AIState, target_pos: Vector3)
+signal pass_requested(player_id: int, target_id: int)
+
+enum AIState {
+	RECOVER,
+	FIND_BALL,
+	CARRY,
+	PASS,
+	SUPPORT_CARRIER,
+	ATTACK_ZONE,
+	DEFEND_ZONE,
+	MARK_OPPONENT,
+	INTERCEPT,
+	SCREEN,
+	RECOVER_FROM_HIT
+}
 
 var skater_id: int
 var team_id: int
@@ -17,26 +33,28 @@ var config: GameConfig
 var coordinator: TeamCoordinator
 var rng: RandomNumberGenerator
 
-signal ai_decision_made(player_id: int, new_state: AIState, target_pos: Vector3)
 
 func _ready() -> void:
 	rng = RandomNumberGenerator.new()
 	rng.seed = skater_id * 1000 + 777
 
+
 func set_config(cfg: GameConfig) -> void:
 	config = cfg
 	reaction_delay = cfg.ai_reaction_delay if cfg else 0.2
 
+
 func set_coordinator(coord: TeamCoordinator) -> void:
 	coordinator = coord
 
-func update_ai(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func update_ai(skater: SkaterData, ball: BallData, all_skaters: Dictionary, delta: float) -> void:
 	if skater.is_stunned:
 		_set_state(AIState.RECOVER_FROM_HIT)
 		return
-	
+
 	state_timer -= delta
-	
+
 	# State machine
 	match state:
 		AIState.RECOVER:
@@ -62,7 +80,6 @@ func update_ai(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> v
 		AIState.RECOVER_FROM_HIT:
 			_process_recover_from_hit(skater, ball, all_skaters)
 
-var delta: float = 0.0  # Set by parent
 
 func _set_state(new_state: AIState) -> void:
 	if state != new_state:
@@ -70,11 +87,13 @@ func _set_state(new_state: AIState) -> void:
 		state_timer = reaction_delay
 		ai_decision_made.emit(skater_id, new_state, target_position)
 
-func _process_recover(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_recover(skater: SkaterData, _ball: BallData, _all_skaters: Dictionary) -> void:
 	# Move to safe position, recharge
 	target_position = skater.position  # Stay put for now
 	if state_timer <= 0.0:
 		_set_state(AIState.FIND_BALL)
+
 
 func _process_find_ball(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
 	if ball.is_free():
@@ -95,28 +114,35 @@ func _process_find_ball(skater: SkaterData, ball: BallData, all_skaters: Diction
 		target_position = ball.position
 		_set_state(AIState.INTERCEPT)
 
-func _process_carry(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_carry(skater: SkaterData, _ball: BallData, all_skaters: Dictionary) -> void:
 	# Move toward enemy zone (Riot scores in positive Z, Blitz scores in negative Z)
 	if config:
-		var enemy_zone_center = Vector3(0, 0, config.zone_center_offset) if team_id == Team.TeamId.RIOT else Vector3(0, 0, -config.zone_center_offset)
+		var enemy_zone_center = (
+			Vector3(0, 0, config.zone_center_offset)
+			if team_id == Team.TeamId.RIOT
+			else Vector3(0, 0, -config.zone_center_offset)
+		)
 		target_position = enemy_zone_center
-	
+
 	# Check if should pass
 	var nearest_teammate = _find_nearest_teammate(skater.id, all_skaters)
 	if nearest_teammate != -1 and rng.randf() < 0.3:  # 30% chance to pass
 		_set_state(AIState.PASS)
 		target_player_id = nearest_teammate
 
-func _process_pass(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
-	# Signal pass request
+
+func _process_pass(_skater: SkaterData, _ball: BallData, _all_skaters: Dictionary) -> void:
+	# Request the pass once; the match root routes it to the ball controller.
 	if target_player_id != -1:
-		# In real implementation, would emit pass signal
-		pass
-	
+		pass_requested.emit(skater_id, target_player_id)
+		target_player_id = -1
+
 	if state_timer <= 0.0:
 		_set_state(AIState.CARRY)
 
-func _process_support_carrier(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_support_carrier(_skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
 	# Move to support position near carrier
 	var carrier_id = ball.carrier_id
 	var carrier = all_skaters.get(carrier_id)
@@ -126,19 +152,30 @@ func _process_support_carrier(skater: SkaterData, ball: BallData, all_skaters: D
 	else:
 		_set_state(AIState.FIND_BALL)
 
-func _process_attack_zone(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_attack_zone(_skater: SkaterData, _ball: BallData, _all_skaters: Dictionary) -> void:
 	# Move toward zone center
 	if config:
-		var zone_center = Vector3(0, 0, config.zone_center_offset) if team_id == Team.TeamId.RIOT else Vector3(0, 0, -config.zone_center_offset)
+		var zone_center = (
+			Vector3(0, 0, config.zone_center_offset)
+			if team_id == Team.TeamId.RIOT
+			else Vector3(0, 0, -config.zone_center_offset)
+		)
 		target_position = zone_center
 
-func _process_defend_zone(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_defend_zone(_skater: SkaterData, _ball: BallData, _all_skaters: Dictionary) -> void:
 	# Move to defend own zone
 	if config:
-		var zone_center = Vector3(0, 0, -config.zone_center_offset) if team_id == Team.TeamId.RIOT else Vector3(0, 0, config.zone_center_offset)
+		var zone_center = (
+			Vector3(0, 0, -config.zone_center_offset)
+			if team_id == Team.TeamId.RIOT
+			else Vector3(0, 0, config.zone_center_offset)
+		)
 		target_position = zone_center
 
-func _process_mark_opponent(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_mark_opponent(_skater: SkaterData, _ball: BallData, all_skaters: Dictionary) -> void:
 	if target_player_id != -1:
 		var target = all_skaters.get(target_player_id)
 		if target:
@@ -148,50 +185,59 @@ func _process_mark_opponent(skater: SkaterData, ball: BallData, all_skaters: Dic
 	else:
 		_set_state(AIState.FIND_BALL)
 
-func _process_intercept(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_intercept(_skater: SkaterData, ball: BallData, _all_skaters: Dictionary) -> void:
 	if ball.is_in_flight():
 		# Move toward ball trajectory
 		target_position = ball.position
 	else:
 		_set_state(AIState.FIND_BALL)
 
-func _process_screen(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_screen(skater: SkaterData, _ball: BallData, _all_skaters: Dictionary) -> void:
 	# Position between carrier and target
 	# Simplified: move to midpoint
 	target_position = skater.position  # Stay put for now
 	if state_timer <= 0.0:
 		_set_state(AIState.SUPPORT_CARRIER)
 
-func _process_recover_from_hit(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+
+func _process_recover_from_hit(
+	skater: SkaterData, _ball: BallData, _all_skaters: Dictionary
+) -> void:
 	if not skater.is_stunned:
 		_set_state(AIState.RECOVER)
+
 
 func _is_teammate(player_id: int, all_skaters: Dictionary) -> bool:
 	var skater = all_skaters.get(player_id)
 	return skater and skater.team_id == team_id
 
+
 func _find_nearest_teammate(player_id: int, all_skaters: Dictionary) -> int:
 	var skater = all_skaters.get(player_id)
 	if not skater:
 		return -1
-	
+
 	var nearest_id = -1
 	var nearest_dist = INF
-	
+
 	for other_id in all_skaters:
 		var other = all_skaters[other_id]
 		if other.team_id != team_id or other_id == player_id:
 			continue
-		
+
 		var dist = skater.position.distance_to(other.position)
 		if dist < nearest_dist:
 			nearest_dist = dist
 			nearest_id = other_id
-	
+
 	return nearest_id
+
 
 func get_state() -> AIState:
 	return state
+
 
 func get_target_position() -> Vector3:
 	return target_position

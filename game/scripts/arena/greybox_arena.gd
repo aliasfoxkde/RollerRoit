@@ -3,32 +3,43 @@ extends Node3D
 ## Programmatic greybox arena geometry for testing and development.
 ## Symmetric layout with score zones, barriers, spawns and collision.
 
+signal arena_ready
+
 var config: GameConfig
 var arena_nodes: Dictionary = {}
 
-signal arena_ready
 
 func _ready() -> void:
+	if not config:
+		config = GameConfig.new()
+		config.validate()
 	_build_arena()
 	arena_ready.emit()
 
+
 func set_config(cfg: GameConfig) -> void:
 	config = cfg
-	_build_arena()
+	# Only rebuild now if already in the tree; _ready builds otherwise.
+	if is_inside_tree():
+		_build_arena()
+
 
 func _build_arena() -> void:
+	# Clear existing geometry immediately so rebuilds never double-build.
+	for child in get_children():
+		remove_child(child)
+		child.free()
+	arena_nodes.clear()
+
 	if not config:
 		return
-	
-	# Clear existing
-	for child in get_children():
-		child.queue_free()
-	
+
 	_build_floor()
 	_build_walls()
 	_build_score_zones()
 	_build_spawn_areas()
 	_build_center_marker()
+
 
 func _build_floor() -> void:
 	var floor_mesh = MeshInstance3D.new()
@@ -38,7 +49,7 @@ func _build_floor() -> void:
 	floor_mesh.name = "Floor"
 	add_child(floor_mesh)
 	arena_nodes["floor"] = floor_mesh
-	
+
 	# Add collision
 	var collision = CollisionShape3D.new()
 	var shape = BoxShape3D.new()
@@ -47,25 +58,39 @@ func _build_floor() -> void:
 	collision.name = "FloorCollision"
 	add_child(collision)
 
+
 func _build_walls() -> void:
 	var wall_height = 3.0
 	var wall_thickness = 0.5
-	
+
 	# North wall
-	_create_wall(Vector3(0, wall_height/2, -config.arena_half_length), 
-				Vector3(config.arena_half_width * 2, wall_height, wall_thickness), "NorthWall")
-	
+	_create_wall(
+		Vector3(0, wall_height / 2, -config.arena_half_length),
+		Vector3(config.arena_half_width * 2, wall_height, wall_thickness),
+		"NorthWall"
+	)
+
 	# South wall
-	_create_wall(Vector3(0, wall_height/2, config.arena_half_length), 
-				Vector3(config.arena_half_width * 2, wall_height, wall_thickness), "SouthWall")
-	
+	_create_wall(
+		Vector3(0, wall_height / 2, config.arena_half_length),
+		Vector3(config.arena_half_width * 2, wall_height, wall_thickness),
+		"SouthWall"
+	)
+
 	# East wall
-	_create_wall(Vector3(config.arena_half_width, wall_height/2, 0), 
-				Vector3(wall_thickness, wall_height, config.arena_half_length * 2), "EastWall")
-	
+	_create_wall(
+		Vector3(config.arena_half_width, wall_height / 2, 0),
+		Vector3(wall_thickness, wall_height, config.arena_half_length * 2),
+		"EastWall"
+	)
+
 	# West wall
-	_create_wall(Vector3(-config.arena_half_width, wall_height/2, 0), 
-				Vector3(wall_thickness, wall_height, config.arena_half_length * 2), "WestWall")
+	_create_wall(
+		Vector3(-config.arena_half_width, wall_height / 2, 0),
+		Vector3(wall_thickness, wall_height, config.arena_half_length * 2),
+		"WestWall"
+	)
+
 
 func _create_wall(position: Vector3, size: Vector3, wall_name: String) -> void:
 	var wall_mesh = MeshInstance3D.new()
@@ -76,7 +101,7 @@ func _create_wall(position: Vector3, size: Vector3, wall_name: String) -> void:
 	wall_mesh.name = wall_name
 	add_child(wall_mesh)
 	arena_nodes[wall_name] = wall_mesh
-	
+
 	# Add collision
 	var collision = CollisionShape3D.new()
 	var shape = BoxShape3D.new()
@@ -86,12 +111,24 @@ func _create_wall(position: Vector3, size: Vector3, wall_name: String) -> void:
 	collision.name = wall_name + "Collision"
 	add_child(collision)
 
+
 func _build_score_zones() -> void:
 	# Riot scores in positive Z zone
-	_create_zone_marker(Vector3(0, 0.05, config.zone_center_offset), config.zone_radius, "RiotZone", Color(1, 0.18, 0.57, 0.3))
-	
+	_create_zone_marker(
+		Vector3(0, 0.05, config.zone_center_offset),
+		config.zone_radius,
+		"RiotZone",
+		Color(1, 0.18, 0.57, 0.3)
+	)
+
 	# Blitz scores in negative Z zone
-	_create_zone_marker(Vector3(0, 0.05, -config.zone_center_offset), config.zone_radius, "BlitzZone", Color(0.72, 0.96, 0.17, 0.3))
+	_create_zone_marker(
+		Vector3(0, 0.05, -config.zone_center_offset),
+		config.zone_radius,
+		"BlitzZone",
+		Color(0.72, 0.96, 0.17, 0.3)
+	)
+
 
 func _create_zone_marker(position: Vector3, radius: float, zone_name: String, color: Color) -> void:
 	var zone_mesh = MeshInstance3D.new()
@@ -104,12 +141,13 @@ func _create_zone_marker(position: Vector3, radius: float, zone_name: String, co
 	zone_mesh.name = zone_name
 	add_child(zone_mesh)
 	arena_nodes[zone_name] = zone_mesh
-	
+
 	# Add semi-transparent material
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	zone_mesh.material_override = mat
+
 
 func _build_spawn_areas() -> void:
 	# Riot spawn (negative Z)
@@ -117,12 +155,13 @@ func _build_spawn_areas() -> void:
 	for i in range(5):
 		var spawn_x = (i - 2) * 5.0
 		_create_spawn_marker(Vector3(spawn_x, 0.05, riot_spawn_z), "RiotSpawn%d" % i)
-	
+
 	# Blitz spawn (positive Z)
 	var blitz_spawn_z = config.arena_half_length - 10.0
 	for i in range(5):
 		var spawn_x = (i - 2) * 5.0
 		_create_spawn_marker(Vector3(spawn_x, 0.05, blitz_spawn_z), "BlitzSpawn%d" % i)
+
 
 func _create_spawn_marker(position: Vector3, marker_name: String) -> void:
 	var marker_mesh = MeshInstance3D.new()
@@ -133,11 +172,12 @@ func _create_spawn_marker(position: Vector3, marker_name: String) -> void:
 	marker_mesh.name = marker_name
 	add_child(marker_mesh)
 	arena_nodes[marker_name] = marker_mesh
-	
+
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Color(1, 1, 1, 0.2)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	marker_mesh.material_override = mat
+
 
 func _build_center_marker() -> void:
 	var center_mesh = MeshInstance3D.new()
@@ -150,13 +190,15 @@ func _build_center_marker() -> void:
 	center_mesh.name = "CenterMarker"
 	add_child(center_mesh)
 	arena_nodes["center"] = center_mesh
-	
+
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Color(1, 1, 1, 0.5)
 	center_mesh.material_override = mat
 
+
 func get_arena_node(node_name: String) -> Node3D:
 	return arena_nodes.get(node_name)
+
 
 func is_node_in_arena(node_name: String) -> bool:
 	return arena_nodes.has(node_name)

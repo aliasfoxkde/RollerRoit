@@ -22,13 +22,14 @@ const VALID_TYPES := [
 ]
 const VALID_PROVENANCE := ["original", "generated", "third_party", "purchased", "unknown"]
 const VALID_STATUS := ["reference", "wip", "production", "deprecated"]
+
 const SHEET_CELL := 192
 const SHEET_COLS := 4
-	
+
 var failures: int = 0
 var _manifest = null
 var _asset_records: Array[Dictionary] = []
-	
+
 
 func _ready() -> void:
 	print("=== Asset Pipeline Validation ===")
@@ -45,30 +46,18 @@ func _ready() -> void:
 		print("All asset checks passed")
 		get_tree().quit(0)
 
-func _validate_manifest() -> void:
-	print("--- Manifest Validation ---")
-	
-	var file = FileAccess.open(MANIFEST_PATH, FileAccess.READ)
-	if not file:
-		print("✗ Cannot open manifest: %s" % MANIFEST_PATH)
-		return
-	
-	var json_text = file.get_as_text()
-	file.close()
-	
-	var json = JSON.new()
-	var parse_result = json.parse(json_text)
-	
-	if parse_result != OK:
-		print("✗ Manifest JSON parse error: %s" % json.get_error_message())
-		return
-	
-	var manifest = json.data
-	
+
+# ---------------------------------------------------------------------------
+# Pure schema validation (static, no filesystem — used by fixture tests)
+# ---------------------------------------------------------------------------
+
+static func validate_manifest_dict(manifest) -> Array[String]:
+	var errors: Array[String] = []
+	if not (manifest is Dictionary):
+		errors.append("manifest must be a JSON object")
+		return errors
 	if not manifest.has("schema_version"):
-		print("✗ Manifest missing schema_version")
-		return
-	
+		errors.append("manifest missing schema_version")
 	if not manifest.has("assets"):
 		errors.append("manifest missing assets array")
 		return errors
@@ -86,9 +75,8 @@ func _validate_manifest() -> void:
 			else:
 				seen_ids[asset.id] = true
 	return errors
-	
-	print("✓ Manifest valid (schema %s, %d assets)" % [manifest.schema_version, manifest.assets.size()])
-	
+
+
 static func validate_asset_entry(asset) -> Array[String]:
 	var errors: Array[String] = []
 	if not (asset is Dictionary):
@@ -115,14 +103,14 @@ static func validate_asset_entry(asset) -> Array[String]:
 # ---------------------------------------------------------------------------
 # Filesystem validation (real manifest at repo root)
 # ---------------------------------------------------------------------------
-	
+
 func _assets_dir() -> String:
 	# res:// is the game/ project dir; assets/ lives at the repo root (sibling).
 	var project_dir := ProjectSettings.globalize_path("res://")
 	if project_dir.ends_with("/"):
 		project_dir = project_dir.substr(0, project_dir.length() - 1)
 	return project_dir.get_base_dir().path_join("assets")
-	
+
 
 func _validate_manifest(assets_dir: String) -> void:
 	print("--- Manifest Validation ---")
@@ -164,7 +152,7 @@ func _validate_manifest(assets_dir: String) -> void:
 			"provenance": asset.provenance,
 			"sha256": digest,
 		})
-	
+
 
 func _hash_file(path: String) -> String:
 	var bytes := FileAccess.get_file_as_bytes(path)
@@ -174,52 +162,45 @@ func _hash_file(path: String) -> String:
 	ctx.update(bytes)
 	var digest: PackedByteArray = ctx.finish()
 	return digest.hex_encode()
+
+
 func _validate_svgs(assets_dir: String) -> void:
 	print("--- SVG Validation ---")
-	
 	var source_dir := assets_dir.path_join(SOURCE_SUBDIR)
 	var dir := DirAccess.open(source_dir)
 	if not dir:
 		print("✗ Cannot open source directory: %s" % source_dir)
 		failures += 1
 		return
-	
 	dir.list_dir_begin()
-	var file_name = dir.get_next()
-	
+	var file_name := dir.get_next()
 	while file_name != "":
 		if not dir.current_is_dir() and file_name.ends_with(".svg"):
 			_validate_svg_file(source_dir.path_join(file_name), file_name)
 		file_name = dir.get_next()
-	
 	dir.list_dir_end()
 
-func _validate_svg_file(file_name: String) -> void:
-	var file_path = SOURCE_DIR.path_join(file_name)
-	var file = FileAccess.open(file_path, FileAccess.READ)
-	
+
+func _validate_svg_file(file_path: String, file_name: String) -> void:
+	var file := FileAccess.open(file_path, FileAccess.READ)
 	if not file:
 		print("✗ Cannot read SVG: %s" % file_name)
 		failures += 1
 		return
-	
-	var content = file.get_as_text()
+	var content := file.get_as_text()
 	file.close()
-	
 	if not content.contains("<svg"):
 		print("✗ %s: missing <svg> root element" % file_name)
 		failures += 1
 		return
-	
 	if not content.contains("</svg>"):
 		print("✗ %s: missing </svg> closing tag" % file_name)
 		failures += 1
 		return
-	
 	if content.contains("http://") or content.contains("https://"):
 		print("⚠ %s: contains external references (review for portability)" % file_name)
-	
 	print("✓ %s: well-formed SVG" % file_name)
+
 
 func _generate_report(assets_dir: String) -> void:
 	print("--- Validation Report ---")
@@ -240,15 +221,15 @@ func _generate_report(assets_dir: String) -> void:
 	f.store_string(JSON.stringify(report, "\t"))
 	f.close()
 	print("✓ Report: %s" % out_path)
-	
-	
+
+
 func _generate_contact_sheet(assets_dir: String) -> void:
 	print("--- Contact Sheet ---")
 	var source_dir := assets_dir.path_join(SOURCE_SUBDIR)
 	var reports_dir := assets_dir.path_join(REPORTS_SUBDIR)
 	DirAccess.make_dir_recursive_absolute(reports_dir)
 	var out_path := reports_dir.path_join("contact_sheet.png")
-	
+
 	var svg_files: Array[String] = []
 	var dir := DirAccess.open(source_dir)
 	if dir:

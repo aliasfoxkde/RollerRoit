@@ -24,29 +24,37 @@ var push_cooldown: float = 0.0
 var is_stunned: bool = false
 var stun_timer: float = 0.0
 
+
 func _init(skater_id: int, skater_team: int, skater_role: Role) -> void:
 	id = skater_id
 	team_id = skater_team
 	role = skater_role
 
+
 func get_role_name() -> String:
 	return ROLE_NAMES[role]
+
 
 func can_push() -> bool:
 	return push_cooldown <= 0.0 and not is_stunned
 
+
 func can_boost() -> bool:
 	return boost_meter > 10.0 and not is_stunned
+
 
 func apply_boost_cost(amount: float) -> void:
 	boost_meter = clampf(boost_meter - amount, 0.0, 100.0)
 
+
 func recharge_boost(amount: float) -> void:
 	boost_meter = clampf(boost_meter + amount, 0.0, 100.0)
+
 
 func start_stun(duration: float) -> void:
 	is_stunned = true
 	stun_timer = duration
+
 
 func update_stun(delta: float) -> void:
 	if is_stunned:
@@ -54,6 +62,7 @@ func update_stun(delta: float) -> void:
 		if stun_timer <= 0.0:
 			is_stunned = false
 			stun_timer = 0.0
+
 
 func reset_for_kickoff(spawn_pos: Vector3) -> void:
 	position = spawn_pos
