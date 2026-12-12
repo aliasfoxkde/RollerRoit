@@ -1,78 +1,64 @@
 # Roller Riot - Deployment Status
 
 **Date:** 2026-12-11
-**Release:** v0.1.1
+**Release:** v0.1.2
 **Status:** ✅ RELEASE PUBLISHED + LIVE ON GITHUB PAGES
 
 ## GitHub Release
 
-**URL:** https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.1
+**URL:** https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.2
 
 ### Assets
-- ✅ `roller-riot-windows.exe` (105 MB) - Self-contained Windows executable (embedded PCK)
-- ✅ `roller-riot-web.zip` (9.9 MB) - Web/WASM build
+| Asset | Size | Verification |
+|---|---|---|
+| `roller-riot-windows.exe` | ~105 MB, embedded PCK | boots headless under Wine (exit 0); not tested on real Windows hardware |
+| `roller-riot-linux.x86_64` | ~71 MB, embedded PCK | boots headless natively (exit 0) |
+| `roller-riot-web.zip` | ~10 MB | structural: all assets HTTP 200, wasm `\0asm` + PCK `GDPC` magic |
 
-### v0.1.1 Changes
-- Fixed HUD initialization bug causing grey screen
-- HudPresenter now creates UI nodes programmatically
-- Fixed duplicate signal connection errors
-- Rebuilt web export with all fixes
+### SHA-256
+```
+6a239409305d9e37b402fd95327d26b0efeac4c4608df076615af0a2735d8848  roller-riot-windows.exe
+217dd76eef08864f5fb4a26aa37136959567966cb26c386e12ff07b51b48e07d  roller-riot-linux.x86_64
+568c91bb6f5daa016abb6a5b52a7f7cf97acebc5cf6958cb28c45bef01595821  roller-riot-web.zip
+```
+
+## v0.1.2 changes
+- 3D visuals (arena, skaters, ball, chase camera, input) and audit fixes C1–C6.
+- Hardened validators, six integration suites (new Sculta import suite, 21/21).
+- RR-0008: Sculta→Godot asset pipeline proven end-to-end
+  (`docs/art/sculta-proof-RR-0008.md`).
+- Linux export preset; `build_release.sh` fails hard and emits checksums.
+- `LICENSE` (MIT) + `NOTICE`; docs reconciled; superseded status docs removed.
 
 ## GitHub Pages Deployment
 
-**Status:** ✅ LIVE (repository is public)
+**Status:** ✅ LIVE (verified 2026-12-11 after deploy)
 
-- **Landing page:** https://aliasfoxkde.github.io/RollerRoit/
+- **Landing page:** https://aliasfoxkde.github.io/RollerRoit/ (controls corrected to the
+  real input map; version footer added)
 - **Playable game:** https://aliasfoxkde.github.io/RollerRoit/app/
+- `gh-pages` now serves only the landing page and `app/`; the stray full-repo copy
+  previously committed to the branch was removed.
+- Live `app/index.pck` byte-identical to the local build (182480 bytes).
 
-The `gh-pages` branch serves the web build from the `app/` subdirectory, with a
-landing page at the repository root linking to the game.
+## Verification notes (honest limits)
+- Linux binary: native headless boot, exit 0.
+- Windows binary: Wine headless boot, exit 0. No real-Windows hardware test.
+- Web build: structurally verified only. In-browser rendering could not be verified in
+  the build environment (headless Chrome hangs even on trivial pages; the browser tool
+  times out on any URL). The web export uses the same pinned Godot 4.7.2 pipeline as the
+  boot-verified desktop exports.
 
-## Web Build Contents
+## Release pipeline
 
-The web build (`build/web/`, deployed to `gh-pages:app/`) includes:
-- `index.html` - Main HTML page
-- `index.js` - Godot engine JavaScript
-- `index.wasm` - WebAssembly binary (~38 MB)
-- `index.pck` - Game data package (~91 KB)
-- `index.png` - Splash image
-- `index.icon.png` / `index.apple-touch-icon.png` - Icons
-- `index.audio.worklet.js` / `index.audio.position.worklet.js` - Audio worklets
-
-**Total Size:** ~39 MB uncompressed, 9.9 MB zipped
-
-## Testing Instructions
-
-### Windows
-1. Download `roller-riot-windows.exe` from the release
-2. Run the executable - no additional files needed
-
-### Web (Deployed)
-Open https://aliasfoxkde.github.io/RollerRoit/app/ in a browser.
-
-### Web (Local)
-1. Download and extract `roller-riot-web.zip`
-2. Start a local server: `python -m http.server 8000`
-3. Open http://localhost:8000
-
-## Release Pipeline
-
-1. ✅ Code complete and tested (CI green on `main`)
-2. ✅ Build infrastructure ready (`build_release.sh`)
-3. ✅ Export templates installed (Godot 4.7.2)
-4. ✅ GitHub release created with assets
-5. ✅ Web build deployed to GitHub Pages
-
-## Future Releases
-
-1. Run `bash build_release.sh` to build Windows + web
-2. Package web: `cd build/web && zip -r ../roller-riot-web.zip .`
-3. Create tag: `git tag v0.x.x && git push origin v0.x.x`
-4. Create release: `gh release create v0.x.x --notes-file notes.md build/roller-riot-windows.exe build/roller-riot-web.zip`
-5. Deploy web build to `gh-pages:app/`
+1. `bash build_release.sh` — Windows + Linux + Web exports, fails hard, checksums.
+2. `cd build/web && zip -qr ../roller-riot-web.zip .`
+3. `git tag v0.x.x && git push origin main v0.x.x`
+4. `gh release create v0.x.x --notes-file notes.md build/roller-riot-windows.exe build/roller-riot-linux.x86_64 build/roller-riot-web.zip`
+5. Deploy web build to `gh-pages:app/` (landing page at branch root).
 
 ---
 
-**Status:** ✅ RELEASE PUBLISHED (v0.1.1)
+**Status:** ✅ RELEASE PUBLISHED (v0.1.2)
 **Web Build:** ✅ LIVE ON GITHUB PAGES
-**CI:** ✅ GREEN
+**CI:** see Actions on main for the run triggered by the v0.1.2 push

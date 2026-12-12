@@ -1,8 +1,8 @@
 # Current Repository State
 
 **Reconciled:** 2026-12-11 (second pass, release/v0.1.2)
-**Branch:** release/v0.1.2 → main (PR #1 `docs/greenfield-ai-production-blueprint` merged earlier)
-**Release:** v0.1.1 published; v0.1.2 (Win+Linux+Web) prepared on `release/v0.1.2`, publish follows merge
+**Branch:** main (PR #1 `docs/greenfield-ai-production-blueprint` merged earlier; release/v0.1.2 fast-forwarded and removed)
+**Release:** v0.1.2 published (Win+Linux+Web) — https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.2
 **Web build:** https://aliasfoxkde.github.io/RollerRoit/ (gh-pages, `app/` subdirectory)
 
 ## Present in repository
@@ -35,10 +35,10 @@
 - Latest runs on main: green (see Actions).
 
 ## Release state
-- v0.1.0: draft release; superseded, deletion pending cleanup.
+- v0.1.0: draft release deleted during v0.1.2 cleanup (never published).
 - v0.1.1: published — `roller-riot-windows.exe` (~105 MB, embedded PCK) and `roller-riot-web.zip` (~9.9 MB). Fixed HUD grey-screen bug and duplicate signal connections.
-- v0.1.2: prepared on `release/v0.1.2` — Windows + Linux + Web exports via `build_release.sh` (fails hard, checksums). Boot-verified: Linux native headless and Windows-under-Wine headless exit 0; web bundle structurally verified (HTTP 200, wasm/PCK magic). In-browser rendering not verifiable in this environment (headless Chrome hangs on trivial pages); recorded as a limitation.
-- gh-pages serves the web build; v0.1.2 web deploy follows the merge.
+- v0.1.2: published — Windows + Linux + Web exports via `build_release.sh` (fails hard, checksums). Boot-verified: Linux native headless and Windows-under-Wine headless exit 0; web bundle structurally verified (HTTP 200, wasm/PCK magic). In-browser rendering not verifiable in this environment (headless Chrome hangs on trivial pages); recorded as a limitation.
+- gh-pages serves the v0.1.2 web build (landing + `app/` only; stray repo copy removed); live `app/index.pck` byte-identical to the local build.
 
 ## Open review leads
 - AI behavior and team coordination pass structural checks (seeded RNG shuffle, role assignment) but full-team tactical quality is unproven in live play.
