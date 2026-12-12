@@ -1,0 +1,23 @@
+# Roller Riot — RR-0008 Sculta proof asset: multipart quad roller skate.
+# Z-up, meters. Ground plane at z=0. Watertight per-part solids, --scene export.
+# Stack: wheels (r=0.035, bore r=0.008, center z=0.035) -> plate (z 0.075..0.095)
+#        -> boot (z 0.095..0.215) -> cuff (z 0.215..0.27).
+# Axles (r=0.006) run through the wheel bores with 2 mm clearance.
+
+def wheel() = pipe(0.035, 0.008, 0.024, segs=24, axis=x) | mat("wheel", color=(0.92, 0.88, 0.75), roughness=0.35)
+
+wheel_fl = wheel() | move(-0.048, 0.105, 0.035)
+wheel_fr = wheel() | move(0.048, 0.105, 0.035)
+wheel_rl = wheel() | move(-0.048, -0.105, 0.035)
+wheel_rr = wheel() | move(0.048, -0.105, 0.035)
+
+axle_front = cyl(0.006, 0.12, segs=12, axis=x, at=(0, 0.105, 0.035)) | mat("axle", color=(0.6, 0.6, 0.62), metallic=0.8, roughness=0.3)
+axle_rear = cyl(0.006, 0.12, segs=12, axis=x, at=(0, -0.105, 0.035)) | mat("axle", color=(0.6, 0.6, 0.62), metallic=0.8, roughness=0.3)
+
+plate = box(0.07, 0.30, 0.02, at=(0, 0, 0), z0=0.075) | bevel(vertical, 0.008) | mat("plate", color=(0.25, 0.25, 0.28), metallic=0.6, roughness=0.4)
+
+boot = box(0.095, 0.26, 0.12, at=(0, -0.01, 0), z0=0.095) | bevel(vertical, 0.025) | bevel(top_rim, 0.015) | mat("boot", color=(0.55, 0.12, 0.15), roughness=0.6)
+
+cuff = box(0.085, 0.10, 0.055, at=(0, -0.09, 0), z0=0.215) | bevel(vertical, 0.02) | mat("cuff", color=(0.2, 0.2, 0.22), roughness=0.7)
+
+toe_stop = cyl(0.016, 0.035, segs=16, axis=z, at=(0, 0.145, 0.0575)) | mat("rubber", color=(0.12, 0.12, 0.12), roughness=0.9)

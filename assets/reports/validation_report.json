@@ -1,5 +1,5 @@
 {
-	"asset_count": 4,
+	"asset_count": 8,
 	"assets": [
 		{
 			"id": "logo_main",
@@ -32,8 +32,40 @@
 			"sha256": "269af510ad29e0e95f410aad98314c1406b030f3ea3a5a3fd724df7001faed2f",
 			"status": "reference",
 			"type": "svg"
+		},
+		{
+			"id": "sculta_source_roller_skate",
+			"path": "assets/source/sculta/roller_skate.sculta",
+			"provenance": "original",
+			"sha256": "f794aadabc29762b4b0bfb4db8bed2ea0d503e950e00df3504d16a3c7770ec6c",
+			"status": "wip",
+			"type": "sculta"
+		},
+		{
+			"id": "sculta_source_character_proxy",
+			"path": "assets/source/sculta/character_proxy.sculta",
+			"provenance": "original",
+			"sha256": "51f8d8da2e59bcabb9bc58538d3220abadbbb1b5975aa4a47e3838c7dfdb2028",
+			"status": "wip",
+			"type": "sculta"
+		},
+		{
+			"id": "sculta_proof_roller_skate_glb",
+			"path": "game/assets/proof/sculta/roller_skate.glb",
+			"provenance": "generated",
+			"sha256": "df317b4c9e02e56a16df3ac99ab8946662dd5d9efcff7c68b93214d2d9081661",
+			"status": "wip",
+			"type": "glb"
+		},
+		{
+			"id": "sculta_proof_character_proxy_glb",
+			"path": "game/assets/proof/sculta/character_proxy.glb",
+			"provenance": "generated",
+			"sha256": "4c28bbeba383b3b52c5d0876c98663adf7f568a70c2c21524cf1c6ff03bf93f1",
+			"status": "wip",
+			"type": "glb"
 		}
 	],
 	"failures": 0,
-	"generated_utc": "2026-12-12T01:48:34"
+	"generated_utc": "2026-12-12T02:29:08"
 }

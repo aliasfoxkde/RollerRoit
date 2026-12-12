@@ -1,0 +1,29 @@
+# Third-Party Notices
+
+Roller Riot uses the following third-party tools and components. None is
+redistributed with the game; all are build-time or development dependencies.
+
+## Godot Engine
+- Version: 4.7.2-stable (pinned, see .github/workflows/ci.yml)
+- License: MIT (https://github.com/godotengine/godot)
+- Role: game engine, editor, headless test runner.
+
+## sculta-3d
+- Version: 0.4.6 (pinned in tools/asset-pipeline/package.json)
+- License: GPL-3.0-or-later (https://github.com/sculta/sculta)
+- Role: build-time asset authoring/export tool (ADR-0003). Sculta sources are
+  canonical; generated GLB/preview/blueprint artifacts are data produced by the
+  tool, not derivative works of its code. Sculta is NOT a runtime dependency of
+  the shipped game and is not redistributed.
+
+## Node.js
+- Role: runtime for the pinned sculta-3d toolchain (tools/asset-pipeline).
+- License: MIT (https://nodejs.org). Not redistributed.
+
+## Project-original assets
+All SVG concept references, Sculta sources, generated GLB/preview/blueprint
+proof assets and in-game greybox geometry are original works of the Roller
+Riot project, licensed under the repository MIT License unless a manifest
+entry states otherwise. Four early reference SVGs remain marked UNREVIEWED in
+assets/manifest.json pending rights confirmation before commercial
+redistribution.

@@ -40,3 +40,6 @@ desktop.ini
 .env
 .env.*
 !.env.example
+
+# Node (pinned sculta-3d toolchain)
+node_modules/

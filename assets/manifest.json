@@ -44,6 +44,50 @@
       "dimensions": null,
       "status": "reference",
       "notes": "Five role silhouette concepts; rights and distribution license still require review"
+    },
+    {
+      "id": "sculta_source_roller_skate",
+      "path": "assets/source/sculta/roller_skate.sculta",
+      "type": "sculta",
+      "category": "props",
+      "provenance": "original",
+      "license": "MIT (project original)",
+      "dimensions": null,
+      "status": "wip",
+      "notes": "RR-0008 canonical Sculta source; proof-stage asset, not yet shipped"
+    },
+    {
+      "id": "sculta_source_character_proxy",
+      "path": "assets/source/sculta/character_proxy.sculta",
+      "type": "sculta",
+      "category": "characters",
+      "provenance": "original",
+      "license": "MIT (project original)",
+      "dimensions": null,
+      "status": "wip",
+      "notes": "RR-0008 canonical Sculta source; proof-stage asset, not yet shipped"
+    },
+    {
+      "id": "sculta_proof_roller_skate_glb",
+      "path": "game/assets/proof/sculta/roller_skate.glb",
+      "type": "glb",
+      "category": "props",
+      "provenance": "generated",
+      "license": "MIT (project original)",
+      "dimensions": "0.12 x 0.27 x 0.31 m",
+      "status": "wip",
+      "notes": "RR-0008 export from sculta_source_roller_skate via sculta-3d 0.4.6; import verified by test_sculta_import"
+    },
+    {
+      "id": "sculta_proof_character_proxy_glb",
+      "path": "game/assets/proof/sculta/character_proxy.glb",
+      "type": "glb",
+      "category": "characters",
+      "provenance": "generated",
+      "license": "MIT (project original)",
+      "dimensions": "0.52 x 1.80 x 0.26 m",
+      "status": "wip",
+      "notes": "RR-0008 export from sculta_source_character_proxy via sculta-3d 0.4.6; import verified by test_sculta_import"
     }
   ],
   "validation": {

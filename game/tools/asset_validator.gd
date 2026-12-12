@@ -18,7 +18,7 @@ const VALID_TYPES := [
 	"svg", "png", "jpg", "jpeg", "webp", "tga",
 	"ogg", "wav", "mp3",
 	"ttf", "otf",
-	"json", "tres", "gd", "txt", "glb", "gltf",
+	"json", "tres", "gd", "txt", "glb", "gltf", "sculta",
 ]
 const VALID_PROVENANCE := ["original", "generated", "third_party", "purchased", "unknown"]
 const VALID_STATUS := ["reference", "wip", "production", "deprecated"]

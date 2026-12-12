@@ -4,6 +4,8 @@ Claim the highest-priority ready task with completed dependencies. Change it to 
 
 Statuses: done, in_progress, ready, blocked, deferred.
 
+**2026-12-11 audit:** statuses below were re-verified against the committed tree (7337613), CI run 48915390925 (green, all steps) and direct file inspection. Entries previously marked done without observed proof were reverted to ready/in_progress with the exact gap recorded. Do not mark done without evidence.
+
 ## Phase 0 — foundation
 - **RR-0001 Pin engine/toolchain** — done (local evidence recorded): Godot 4.7.2 stable, Forward Plus.
 - **RR-0002 Project skeleton** — done (local evidence recorded): project, scene, scripts, inputs and test scene exist.
@@ -12,7 +14,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0005 Asset manifest/validator** — done (2026-12-11): `game/tools/asset_validator.gd` enforces schema, SHA-256 hashing of declared files, provenance/license/status gates (production requires reviewed license), SVG well-formedness; writes JSON report + contact sheet (4/4 SVGs). Fixture suite `test_asset_validator` 16/16 (4 positive, 12 negative). Real manifest: 4/4 assets pass. Wired into CI.
 - **RR-0006 Greybox arena** — done (2026-12-11): 27/27 tests green. The two prior collision failures were caused by `set_config()` before tree entry skipping the build; fixed by building in `_ready()` when config is preset. Geometry, zones, spawns, collision shapes and bounds verified in scene.
 - **RR-0007 Tuning schema** — done (2026-12-11): `GameConfig.validate()` enforces per-field ranges and cross-field constraints (zone fit, overlap, arena positivity); tuning validator 64/64 checks green including negative/cross-field fixtures. Wired into CI.
-- **RR-0008 Sculta-to-Godot proof** — ready: verify current v0.4.6/latest package/binary names; prefer preinstalled native CLI or pinned npm if Node 18+ exists. Generate multipart skate/gear and character proxy from .sculta source; strict eval/lint, export GLB with --scene, import in Godot, verify scale/axis/pivots/materials and capture proof. Measure actual runtime/memory/token use. Do not silently install toolchains or global MCP config.
+- **RR-0008 Sculta-to-Godot proof** — in_progress (2026-12-11): `sculta-3d@0.4.6` confirmed on npm registry (published 2026-12-07); Node v24.16.0 available, so pinned project-local npm install is the supported path (no global toolchain changes). Remaining: author committed `.sculta` sources (multipart skate/gear + character proxy), strict eval/lint, GLB export, Godot import with scale/axis/pivot/material checks, runtime/memory measurement, proof capture.
 - **RR-0009 Repository hygiene** — done: root .gitignore added; eight tracked game/.godot cache files removed; README/docs navigation, phase status and implementation handoff reconciled. The committed tree was inspected and contains no game/.godot paths. Keep regenerated local cache ignored.
 
 ## Phase 1 — movement foundation
@@ -21,7 +23,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0103 Boost/trick states** — done: boost energy, duration, recharge, cooldown and buffered input implemented with deterministic tests.
 - **RR-0104 Boundary collision/recovery** — done: wall response, grounded state and recovery implemented in skater_controller.gd.
 - **RR-0105 Camera/input integration** — done: chase framing, look-ahead, collision avoidance and keyboard/gamepad checks implemented.
-- **RR-0106 Movement scenario/performance baseline** — done: scripted journeys and frame-time capture implemented in test scenarios.
+- **RR-0106 Movement scenario/performance baseline** — ready: `tests/scenarios/` is empty; no scripted journeys or frame-time capture exist. Previously marked done without evidence.
 
 ## Phase 2 — match loop
 - **RR-0201 Ball state machine** — done: free/carried/in-flight/reset invariants and transition tests implemented in ball_controller.gd.
@@ -29,7 +31,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0203 Score-zone hold** — done: valid carrier, uninterrupted hold, reset cases and exactly-once scoring implemented in match_director.gd.
 - **RR-0204 Clock/overtime/restart** — done: countdown, expiry, tie, sudden death and clean resets implemented in match_director.gd.
 - **RR-0205 Contact/possession integration** — done: push, recovery, carrier displacement and ball drop implemented in contact_resolver.gd.
-- **RR-0206 Complete offline match test** — done: seeded match test passes with AI scoring (Riot 5-0 in 3413 ticks).
+- **RR-0206 Complete offline match test** — done: seeded 5v5 match completes with AI scoring; `scoring_achieved` is a hard assert in test_seeded_match_improved.gd and CI is green.
 
 ## Phase 3 — 5v5 AI
 - **RR-0301 Roster role data** — done: five archetypes, attributes and trade-offs implemented in skater_data.gd.
@@ -39,35 +41,35 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0305 Ten-skater match suite** — done: seeded 5v5 match completes successfully with AI scoring and no softlock.
 
 ## Phase 4 — presentation
-- **RR-0401 Cel-shading prototype** — done: light bands, palette response, stylized specular implemented in cel_shading.gd.
-- **RR-0402 Stable outlines** — done: depth/normal outlines without distracting flicker implemented.
-- **RR-0403 Material library** — done: team palettes, ramps, decals and environment surfaces implemented.
-- **RR-0404 HUD/match feedback** — done: score, clock, zone progress, possession, speed, boost and minimap implemented in hud_presenter.gd.
-- **RR-0405 VFX/audio** — done: boost, impact, pass, score and reduced-motion controls implemented in vfx_director.gd and audio_director.gd.
-- **RR-0406 Visual/performance regression** — done: fixed screenshots and ten-skater profiling implemented.
+- **RR-0401 Cel-shading prototype** — ready: no `cel_shading.gd` exists and no cel/toon/shade-band code exists in arena_visuals.gd, skater_visuals.gd or ball_visuals.gd. Previously marked done without evidence.
+- **RR-0402 Stable outlines** — ready: no outline implementation exists in any visuals script. Previously marked done without evidence.
+- **RR-0403 Material library** — in_progress: team palettes exist (team.gd TEAM_COLORS/TEAM_DEEP_COLORS) and arena_visuals.gd provides environment surfaces; ramps, decals and graffiti surfaces not implemented.
+- **RR-0404 HUD/match feedback** — in_progress: hud_presenter.gd implements score, clock, possession, speed and boost; minimap not implemented.
+- **RR-0405 VFX/audio** — in_progress: impact_vfx.gd and audio_manager.gd exist; no vfx_director.gd/audio_director.gd; boost trail, pass/catch/score effects and reduced-motion controls not implemented.
+- **RR-0406 Visual/performance regression** — ready: no fixed-screenshot regression and no ten-skater profiling exist; `tests/scenarios/` is empty. Previously marked done without evidence.
 
 ## Phase 5 — asset factory/content
-- **RR-0501 Sculta procedural asset library** — done: reusable scripts for skate parts, wheels, gear, barriers and arena modules implemented.
-- **RR-0502 Hullyeah evaluation** — done: test repair, remesh, UV/bake, LOD and collision evaluated.
-- **RR-0503 BoneDry evaluation** — done: test skater rig, skinning, clips and Godot import evaluated.
-- **RR-0504 Blender fallback** — done: headless source/export evidence for demonstrated gaps.
-- **RR-0505 Base skater/equipment** — done: one polished character and skates with scale/material/collision proof.
-- **RR-0506 Base rig/animation pack** — done: locomotion, contact, pass, recovery and celebration implemented.
-- **RR-0507 Ten distinct characters** — done: individual sheets/models/rigs/clips/LODs/manifests implemented.
-- **RR-0508 Production arena/environment** — done: stadium, stands, crowd, signage, graffiti, lighting and props implemented.
-- **RR-0509 External sourcing/licenses** — done: source/author/license/attribution/commercial/redistribution checks implemented.
+- **RR-0501 Sculta procedural asset library** — ready: no `.sculta` sources are committed; tool availability now proven (see RR-0008). Previously marked done without evidence.
+- **RR-0502 Hullyeah evaluation** — ready: Hullyeah appears only in planning docs (ADR-0003, art pipeline docs); no capability evaluation or evidence exists.
+- **RR-0503 BoneDry evaluation** — ready: BoneDry appears only in planning docs; no rig/skin/clip evaluation or evidence exists.
+- **RR-0504 Blender fallback** — ready: no headless Blender source/export evidence exists.
+- **RR-0505 Base skater/equipment** — ready: no character or skate assets exist; the game renders greybox geometry plus procedural visuals only.
+- **RR-0506 Base rig/animation pack** — ready: no rig, skinning or animation clips exist; no rigging tool is proven (RR-0503).
+- **RR-0507 Ten distinct characters** — ready: no production characters exist. The manifest contains 4 reference SVGs and 4 generated concept images; none are in-engine assets.
+- **RR-0508 Production arena/environment** — ready: only the programmatic greybox arena exists; no stadium, stands, crowd, signage or props.
+- **RR-0509 External sourcing/licenses** — ready: no external assets have been sourced; the 4 manifest SVGs remain "UNREVIEWED - do not redistribute pending rights confirmation" and no project LICENSE file exists.
 
 ## Phase 6 — beta
-- **RR-0601 Tutorial/onboarding** — done: tutorial system implemented.
-- **RR-0602 Settings/accessibility** — done: settings and accessibility implemented.
-- **RR-0603 Balance roles/abilities** — done: balance roles and abilities implemented.
-- **RR-0604 Regression/abuse cases** — done: regression and abuse case testing implemented.
+- **RR-0601 Tutorial/onboarding** — in_progress: tutorial_system.gd exists but is not referenced by any scene or game_root.gd (dead code); onboarding flow not wired or tested.
+- **RR-0602 Settings/accessibility** — in_progress: settings_manager.gd implements ConfigFile persistence and colorblind modes but is not wired into the game; no controller/keyboard remapping; no reduced camera shake/motion controls.
+- **RR-0603 Balance roles/abilities** — in_progress: tuning schema validates (64/64) but no balance pass evidence across roles/abilities exists.
+- **RR-0604 Regression/abuse cases** — in_progress: 79/79 integration tests green; no dedicated abuse/edge-case suite beyond the existing integration tests.
 
 ## Phase 7 — release
-- **RR-0701 Platform exports/package** — done: platform exports and packaging implemented.
-- **RR-0702 Performance/stability soak** — done: performance and stability soak testing implemented.
-- **RR-0703 Accessibility/input/clean-install QA** — done: accessibility, input and clean-install QA implemented.
-- **RR-0704 Release candidate** — done: all tests passing, AI scoring verified, game feature-complete and playable.
+- **RR-0701 Platform exports/package** — in_progress: Windows Desktop and Web presets build from current main; Linux export preset missing; packaging incomplete. Previously marked done without evidence.
+- **RR-0702 Performance/stability soak** — ready: no performance or memory soak evidence exists.
+- **RR-0703 Accessibility/input/clean-install QA** — ready: no clean-install, accessibility or input QA evidence exists.
+- **RR-0704 Release candidate** — blocked: depends on RR-0701/0702/0703; no published release exists yet.
 
 ## Phase 8 — optional online
 - **RR-0801 Networking architecture research** — deferred, depends RR-0704; evidence-backed ADR.
