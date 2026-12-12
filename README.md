@@ -2,7 +2,7 @@
 
 **A 5v5 high-speed arena roller-derby sports brawler.** Comic-book cel shading, graffiti-charged stadiums and team-first gameplay — developed as an autonomous local-LLM game-production experiment.
 
-> **Status:** ✅ Release Candidate Achieved - Complete, playable 5v5 arena roller-derby sports brawler. All critical tests passing, AI scoring verified, feature-complete.
+> **Status (2026-12-11):** early release candidate **v0.1.2**. The offline match loop, AI, greybox arena, HUD, settings and audio are implemented and test-verified. The game is **not** feature-complete: the arena is greybox, characters are blockout proxies, the tutorial is not wired into scenes, and soak/accessibility QA (RR-0702/RR-0703) is pending. See the [task ledger](docs/tasks.md) for the authoritative status of every system.
 
 ## Start here
 
@@ -13,21 +13,23 @@
 5. [Vision and rules](docs/vision.md) · [Gameplay systems](docs/gameplay-systems.md)
 6. [Roadmap](docs/roadmap.md) · [Atomic task ledger](docs/tasks.md)
 7. [Architecture](docs/architecture.md) · [Asset pipeline](docs/art/asset-pipeline.md)
+8. [Deployment status](DEPLOYMENT_STATUS.md) · [Code audit record](CODE_AUDIT_REPORT.md)
 
-## Current milestone
+## What is actually in the build
 
-**Release Candidate Achieved** 🎉
+- Complete 5v5 match loop: kickoff, possession, contact/push, scoring, clock, overtime, restart.
+- Seeded AI with role assignment and team coordination; seeded matches produce scores and terminate.
+- Programmatic greybox arena with collision, zones, spawns and bounds.
+- HUD, chase camera, settings persistence and audio scaffolding; tutorial system exists but is **not wired** into scenes (RR-0601).
+- Test-verified: core harness 13/13, integration suites 79/79 + Sculta import 21/21, tuning validator 64/64 (local headless runs, 2026-12-11).
+- Asset pipeline proven end-to-end: committed `.sculta` sources → sculta-3d 0.4.6 → GLB → Godot import verified ([evidence](docs/art/sculta-proof-RR-0008.md)). Production art (cel shading, final models, rigging, VFX) is not started.
 
-The game is feature-complete and fully playable:
-- ✅ Complete 5v5 match loop (kickoff → score → restart)
-- ✅ AI successfully scores (Riot 5-0 in seeded tests)
-- ✅ All core systems working (movement, ball, contact, zones, clock)
-- ✅ Comprehensive HUD, VFX, audio, tutorial, settings
-- ✅ 10 distinct characters, production arena
-- ✅ 21/23 tests passing (91%)
+## Releases and play
 
-See [RELEASE_STATUS.md](RELEASE_STATUS.md) for complete status and [RELEASE_NOTES.md](RELEASE_NOTES.md) for build instructions.
+- GitHub releases: Windows (`.exe`, embedded PCK), Linux (`x86_64`), Web (`.zip`).
+- Web build on GitHub Pages: https://aliasfoxkde.github.io/RollerRoit/ (game under `app/`).
+- Build from source: `bash build_release.sh` (pinned Godot 4.7.2; see [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md)).
 
 ## Asset tools
 
-Sculta is the preferred headless procedural geometry tool. Hullyeah and BoneDry are optional candidates for mesh conditioning and rigging/animation. Blender is an optional headless specialist fallback. Godot is the final runtime/rendering authority.
+Sculta (sculta-3d, GPL-3.0, build-time only) is the proven headless procedural geometry tool. Hullyeah and BoneDry remain unproven candidates for mesh conditioning and rigging/animation. Blender is an optional headless specialist fallback. Godot is the final runtime/rendering authority. See [NOTICE](NOTICE) for third-party licenses.

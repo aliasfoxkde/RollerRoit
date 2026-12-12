@@ -14,7 +14,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0005 Asset manifest/validator** — done (2026-12-11): `game/tools/asset_validator.gd` enforces schema, SHA-256 hashing of declared files, provenance/license/status gates (production requires reviewed license), SVG well-formedness; writes JSON report + contact sheet (4/4 SVGs). Fixture suite `test_asset_validator` 16/16 (4 positive, 12 negative). Real manifest: 4/4 assets pass. Wired into CI.
 - **RR-0006 Greybox arena** — done (2026-12-11): 27/27 tests green. The two prior collision failures were caused by `set_config()` before tree entry skipping the build; fixed by building in `_ready()` when config is preset. Geometry, zones, spawns, collision shapes and bounds verified in scene.
 - **RR-0007 Tuning schema** — done (2026-12-11): `GameConfig.validate()` enforces per-field ranges and cross-field constraints (zone fit, overlap, arena positivity); tuning validator 64/64 checks green including negative/cross-field fixtures. Wired into CI.
-- **RR-0008 Sculta-to-Godot proof** — in_progress (2026-12-11): `sculta-3d@0.4.6` confirmed on npm registry (published 2026-12-07); Node v24.16.0 available, so pinned project-local npm install is the supported path (no global toolchain changes). Remaining: author committed `.sculta` sources (multipart skate/gear + character proxy), strict eval/lint, GLB export, Godot import with scale/axis/pivot/material checks, runtime/memory measurement, proof capture.
+- **RR-0008 Sculta-to-Godot proof** — done (2026-12-11): `sculta-3d@0.4.6` pinned project-local; committed `.sculta` sources (multipart skate 10 parts, character proxy 16 parts); strict lint/eval clean (0 findings); GLB export 0.21 s / 92-98 MB peak RSS each; Godot import verified 21/21 by `test_sculta_import` (parts, metric scale, Y-up axis, ground pivot, materials); manifest + validator + LICENSE/NOTICE updated. Evidence: `docs/art/sculta-proof-RR-0008.md`.
 - **RR-0009 Repository hygiene** — done: root .gitignore added; eight tracked game/.godot cache files removed; README/docs navigation, phase status and implementation handoff reconciled. The committed tree was inspected and contains no game/.godot paths. Keep regenerated local cache ignored.
 
 ## Phase 1 — movement foundation
@@ -66,10 +66,10 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0604 Regression/abuse cases** — in_progress: 79/79 integration tests green; no dedicated abuse/edge-case suite beyond the existing integration tests.
 
 ## Phase 7 — release
-- **RR-0701 Platform exports/package** — in_progress: Windows Desktop and Web presets build from current main; Linux export preset missing; packaging incomplete. Previously marked done without evidence.
+- **RR-0701 Platform exports/package** — done (2026-12-11): Windows Desktop, Linux and Web presets build via `build_release.sh` (fails hard, checksums). Boot-verified: Linux native headless exit 0; Windows exe under Wine headless exit 0; web bundle structurally verified (all assets HTTP 200, wasm `\0asm` + PCK `GDPC` magic). In-browser rendering not verifiable in this environment (headless Chrome hangs on trivial pages); recorded as limitation.
 - **RR-0702 Performance/stability soak** — ready: no performance or memory soak evidence exists.
 - **RR-0703 Accessibility/input/clean-install QA** — ready: no clean-install, accessibility or input QA evidence exists.
-- **RR-0704 Release candidate** — blocked: depends on RR-0701/0702/0703; no published release exists yet.
+- **RR-0704 Release candidate** — in_progress (2026-12-11): v0.1.2 published as an early RC (Win+Linux+Web, honest notes). RR-0702 soak and RR-0703 clean-install/accessibility QA evidence still pending; they gate calling v0.1.x final.
 
 ## Phase 8 — optional online
 - **RR-0801 Networking architecture research** — deferred, depends RR-0704; evidence-backed ADR.
