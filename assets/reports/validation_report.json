@@ -1,0 +1,39 @@
+{
+	"asset_count": 4,
+	"assets": [
+		{
+			"id": "logo_main",
+			"path": "assets/source/roller-riot-logo.svg",
+			"provenance": "original",
+			"sha256": "936b0465bf131d4628791f83537425e11d2f2ae79c4efb7cc021b9ea8d00d9db",
+			"status": "reference",
+			"type": "svg"
+		},
+		{
+			"id": "arena_topdown",
+			"path": "assets/source/arena-topdown.svg",
+			"provenance": "original",
+			"sha256": "4bab0af6247b40d79b159a9a254eb6f597687f4c24d284ac1ed78a9e9e60901b",
+			"status": "reference",
+			"type": "svg"
+		},
+		{
+			"id": "hud_layout",
+			"path": "assets/source/hud-layout.svg",
+			"provenance": "original",
+			"sha256": "a83184f23d3c7ff648e72e82b0435fa8830361df747fb6dd8e3a2a8b8b218b66",
+			"status": "reference",
+			"type": "svg"
+		},
+		{
+			"id": "role_silhouettes",
+			"path": "assets/source/role-silhouette-sheet.svg",
+			"provenance": "original",
+			"sha256": "269af510ad29e0e95f410aad98314c1406b030f3ea3a5a3fd724df7001faed2f",
+			"status": "reference",
+			"type": "svg"
+		}
+	],
+	"failures": 0,
+	"generated_utc": "2026-12-12T01:48:34"
+}

@@ -10,6 +10,8 @@ func _ready() -> void:
 	_test_default_values()
 	_test_boundary_conditions()
 	_test_validation_rejection()
+	_test_upper_bounds()
+	_test_cross_field_constraints()
 
 	print("=== Validation Complete ===")
 	if failures > 0:
@@ -129,3 +131,75 @@ func _assert_bool(test_name: String, value: bool) -> void:
 	else:
 		print("✗ %s" % test_name)
 		failures += 1
+
+
+func _test_upper_bounds() -> void:
+	print("--- Upper Bounds (must reject) ---")
+
+	var cases := [
+		["target_score", 21],
+		["match_duration_seconds", 601.0],
+		["overtime_duration_seconds", 121.0],
+		["kickoff_countdown", 10.5],
+		["zone_hold_duration", 10.5],
+		["score_reset_delay", 5.5],
+		["acceleration", 50.5],
+		["top_speed", 30.5],
+		["turn_response", 1.05],
+		["drift", 1.05],
+		["brake_force", 1.05],
+		["boost_multiplier", 3.5],
+		["boost_duration", 5.5],
+		["boost_recharge_rate", 100.5],
+		["push_range", 5.5],
+		["push_cooldown", 3.5],
+		["knockback_force", 20.5],
+		["recovery_duration", 2.5],
+		["push_energy_cost", 20.5],
+		["pass_speed", 50.5],
+		["catch_radius", 5.5],
+		["pass_travel_time", 2.5],
+		["ai_reaction_delay", 1.05],
+		["ai_prediction_accuracy", 1.05],
+	]
+	for case in cases:
+		var config = GameConfig.new()
+		config.set(case[0], case[1])
+		var rejected = not config.validate()
+		_assert_bool("reject_%s_above_max" % case[0], rejected)
+
+
+func _test_cross_field_constraints() -> void:
+	print("--- Cross-Field Constraints (must reject) ---")
+
+	# Scoring zones extend past the arena end (40 + 10 > 45)
+	var config1 = GameConfig.new()
+	config1.zone_center_offset = 40.0
+	config1.zone_radius = 10.0
+	_assert_bool("reject_zones_overflow_arena", not config1.validate())
+
+	# Scoring zones overlap the center marker (5 - 10 < 0)
+	var config2 = GameConfig.new()
+	config2.zone_center_offset = 5.0
+	config2.zone_radius = 10.0
+	_assert_bool("reject_zones_overlap_center", not config2.validate())
+
+	# Non-positive arena dimensions
+	var config3 = GameConfig.new()
+	config3.arena_half_width = 0.0
+	_assert_bool("reject_zero_arena_width", not config3.validate())
+
+	var config4 = GameConfig.new()
+	config4.arena_half_length = -5.0
+	_assert_bool("reject_negative_arena_length", not config4.validate())
+
+	var config5 = GameConfig.new()
+	config5.zone_radius = 0.0
+	_assert_bool("reject_zero_zone_radius", not config5.validate())
+
+	# A valid zone layout must pass
+	var config_ok = GameConfig.new()
+	config_ok.zone_center_offset = 30.0
+	config_ok.zone_radius = 8.0
+	config_ok.arena_half_length = 45.0
+	_assert_bool("accept_valid_zone_layout", config_ok.validate())

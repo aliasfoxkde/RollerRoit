@@ -49,16 +49,60 @@ func _init() -> void:
 	validate()
 
 func validate() -> bool:
-	if target_score < 1:
-		push_error("target_score must be >= 1")
+	var ok := true
+	# Match
+	if not _check_range("target_score", target_score, 1, 20): ok = false
+	if not _check_range("match_duration_seconds", match_duration_seconds, 60, 600): ok = false
+	if not _check_range("overtime_duration_seconds", overtime_duration_seconds, 30, 120): ok = false
+	if not _check_range("kickoff_countdown", kickoff_countdown, 1.0, 10.0): ok = false
+	# Scoring
+	if not _check_range("zone_hold_duration", zone_hold_duration, 1.0, 10.0): ok = false
+	if not _check_range("score_reset_delay", score_reset_delay, 1.0, 5.0): ok = false
+	# Movement
+	if not _check_range("acceleration", acceleration, 1.0, 50.0): ok = false
+	if not _check_range("top_speed", top_speed, 1.0, 30.0): ok = false
+	if not _check_range("turn_response", turn_response, 0.1, 1.0): ok = false
+	if not _check_range("drift", drift, 0.0, 1.0): ok = false
+	if not _check_range("brake_force", brake_force, 0.1, 1.0): ok = false
+	if not _check_range("boost_multiplier", boost_multiplier, 1.0, 3.0): ok = false
+	if not _check_range("boost_duration", boost_duration, 0.5, 5.0): ok = false
+	if not _check_range("boost_recharge_rate", boost_recharge_rate, 0.0, 100.0): ok = false
+	# Contact
+	if not _check_range("push_range", push_range, 0.5, 5.0): ok = false
+	if not _check_range("push_cooldown", push_cooldown, 0.1, 3.0): ok = false
+	if not _check_range("knockback_force", knockback_force, 1.0, 20.0): ok = false
+	if not _check_range("recovery_duration", recovery_duration, 0.1, 2.0): ok = false
+	if not _check_range("push_energy_cost", push_energy_cost, 1.0, 20.0): ok = false
+	# Ball
+	if not _check_range("pass_speed", pass_speed, 5.0, 50.0): ok = false
+	if not _check_range("catch_radius", catch_radius, 0.5, 5.0): ok = false
+	if not _check_range("pass_travel_time", pass_travel_time, 0.1, 2.0): ok = false
+	# AI
+	if not _check_range("ai_reaction_delay", ai_reaction_delay, 0.0, 1.0): ok = false
+	if not _check_range("ai_prediction_accuracy", ai_prediction_accuracy, 0.0, 1.0): ok = false
+	# Arena dimensions must be positive
+	if not _check_positive("arena_half_width", arena_half_width): ok = false
+	if not _check_positive("arena_half_length", arena_half_length): ok = false
+	if not _check_positive("zone_radius", zone_radius): ok = false
+	# Cross-field: scoring zones must sit inside the arena and clear of center
+	if zone_center_offset - zone_radius < 0:
+		push_error("zone_center_offset (%s) must be >= zone_radius (%s): zones overlap center" % [zone_center_offset, zone_radius])
+		ok = false
+	if zone_center_offset + zone_radius > arena_half_length:
+		push_error("scoring zones (offset %s + radius %s) must fit within arena_half_length (%s)" % [zone_center_offset, zone_radius, arena_half_length])
+		ok = false
+	return ok
+
+
+func _check_range(field: String, value: float, lo: float, hi: float) -> bool:
+	if value < lo or value > hi:
+		push_error("%s must be in [%s, %s], got %s" % [field, lo, hi, value])
 		return false
-	if match_duration_seconds < 60:
-		push_error("match_duration_seconds must be >= 60")
-		return false
-	if zone_hold_duration < 1:
-		push_error("zone_hold_duration must be >= 1")
-		return false
-	if top_speed <= 0:
-		push_error("top_speed must be > 0")
+	return true
+
+
+func _check_positive(field: String, value: float) -> bool:
+	if value <= 0:
+		push_error("%s must be > 0, got %s" % [field, value])
 		return false
 	return true
