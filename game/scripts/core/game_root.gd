@@ -15,6 +15,8 @@ var skater_visuals: Dictionary = {}  # player_id -> SkaterVisuals
 var hud: HudPresenter
 var chase_camera: ChaseCamera
 var arena_visuals: ArenaVisuals
+var arena_polish: ArenaPolish
+var _polish_time := 0.0
 var ball_visuals: BallVisuals
 var player_input: PlayerInput
 
@@ -61,6 +63,9 @@ func _setup_arena() -> void:
 	arena_visuals = ArenaVisuals.new()
 	arena_visuals.set_config(config)
 	add_child(arena_visuals)
+
+	arena_polish = ArenaPolish.new()
+	add_child(arena_polish)
 
 
 func _setup_skaters() -> void:
@@ -303,6 +308,10 @@ func _process(delta: float) -> void:
 	# Update ball visual
 	var ball_data = ball_controller.get_data()
 	ball_visuals.update_position(ball_data.position)
+
+	# Animate the crowd.
+	_polish_time += delta
+	arena_polish.animate_crowd(_polish_time)
 
 
 func _get_all_skater_data() -> Dictionary:
