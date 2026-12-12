@@ -1,20 +1,285 @@
 class_name HudPresenter
 extends CanvasLayer
-## Read-only HUD display. Subscribes to match events; never mutates gameplay.
+## In-match HUD built to the committed comp assets/source/hud-layout.svg (1440x810).
+## Read-only presentation: subscribes to match events, polls skater/ball state
+## for the live widgets (speed, boost, minimap). Never mutates gameplay.
 
-var score_riot_label: Label
-var score_blitz_label: Label
-var timer_label: Label
-var phase_label: Label
-var zone_progress_riot: ProgressBar
-var zone_progress_blitz: ProgressBar
+const INK := Color("#101116")
+const CHALK := Color("#F4F0E8")
+const RIOT := Color("#FF2E91")
+const BLITZ := Color("#B7F52B")
+const GRID := Color("#777982")
+const CYAN := Color("#36D9F2")
+const PANEL_TRACK := Color("#2A2B33")
 
 var match_director: MatchDirector
 
+var riot_bug: Panel
+var blitz_bug: Panel
+var score_riot_label: Label
+var score_blitz_label: Label
+var clock_label: Label
+var zone_status_label: Label
+var speed_label: Label
+var boost_ring: BoostRing
+var minimap: Minimap
+var banner_label: Label
+var banner_tween: Tween
+
 
 func _ready() -> void:
-	# Create UI nodes programmatically
-	_create_ui()
+	_build()
+
+
+## Trapezoid clock plate, comp path M500 18 H940 L900 112 H540 Z.
+class TrapezoidPlate extends Control:
+	func _draw() -> void:
+		var inset := 40.0
+		var points := PackedVector2Array([
+			Vector2(0, 0), Vector2(size.x, 0),
+			Vector2(size.x - inset, size.y), Vector2(inset, size.y),
+		])
+		draw_polygon(points, PackedColorArray([HudPresenter.INK]))
+		draw_polyline(
+			PackedVector2Array(points + PackedVector2Array([points[0]])),
+			HudPresenter.CHALK, 4.0
+		)
+
+
+## Circular boost meter, comp: r74 ring at bottom center.
+class BoostRing extends Control:
+	var value: float = 1.0
+
+	func _draw() -> void:
+		var center := size / 2.0
+		var radius := minf(size.x, size.y) / 2.0 - 6.0
+		draw_arc(center, radius, 0.0, TAU, 64, HudPresenter.PANEL_TRACK, 8.0, true)
+		draw_arc(
+			center, radius, -PI / 2.0,
+			-PI / 2.0 + TAU * clampf(value, 0.0, 1.0), 64,
+			HudPresenter.BLITZ, 8.0, true
+		)
+
+
+## Tactical minimap, comp: r105 circle bottom right with pitch ellipse and dots.
+class Minimap extends Control:
+	var dots: Array = []  # {pos: Vector3, color: Color, carrier: bool}
+	var ball_pos: Vector3 = Vector3.ZERO
+	var arena_half_width: float = 30.0
+	var arena_half_length: float = 45.0
+
+	func _draw() -> void:
+		var center := _center()
+		var radius := size.x / 2.0 - 6.0
+		draw_circle(center, radius, HudPresenter.INK)
+		draw_arc(center, radius, 0.0, TAU, 64, HudPresenter.CHALK, 5.0, true)
+		draw_polyline(_pitch_ellipse(center, radius), HudPresenter.GRID, 3.0)
+		for dot in dots:
+			var p := _to_map(dot.pos, center, radius)
+			if dot.carrier:
+				draw_arc(p, 11.0, 0.0, TAU, 24, HudPresenter.CHALK, 3.0, true)
+			draw_circle(p, 7.0, dot.color)
+		draw_circle(_to_map(ball_pos, center, radius), 5.0, HudPresenter.CYAN)
+
+	func _center() -> Vector2:
+		return Vector2(size.x / 2.0, size.y / 2.0 - 10.0)
+
+	func _pitch_ellipse(center: Vector2, radius: float) -> PackedVector2Array:
+		var points := PackedVector2Array()
+		for i in range(48):
+			var a := TAU * float(i) / 48.0
+			points.append(center + Vector2(cos(a) * radius * 0.65, sin(a) * radius * 0.83))
+		points.append(points[0])
+		return points
+
+	func _to_map(pos: Vector3, center: Vector2, radius: float) -> Vector2:
+		return center + Vector2(
+			pos.x / arena_half_width * radius * 0.65,
+			pos.z / arena_half_length * radius * 0.83
+		)
+
+
+func _build() -> void:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	# Team score bugs: 270x142 rounded panels, team-colored 5px border.
+	riot_bug = _make_bug(Team.TeamId.RIOT, Control.PRESET_TOP_LEFT, Vector4(20, 18, 290, 160))
+	blitz_bug = _make_bug(Team.TeamId.BLITZ, Control.PRESET_TOP_RIGHT, Vector4(-290, 18, -20, 160))
+	root.add_child(riot_bug)
+	root.add_child(blitz_bug)
+
+	# Center clock plate: trapezoid with match clock and target score.
+	var plate := TrapezoidPlate.new()
+	plate.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	plate.offset_left = -220.0
+	plate.offset_top = 18.0
+	plate.offset_right = 220.0
+	plate.offset_bottom = 112.0
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(plate)
+
+	clock_label = _make_label("03:30", CHALK, 48)
+	clock_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clock_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	clock_label.offset_top = -8.0
+	plate.add_child(clock_label)
+
+	var first_to := _make_label("FIRST TO 5", BLITZ, 15)
+	first_to.set_anchors_preset(Control.PRESET_FULL_RECT)
+	first_to.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	first_to.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	first_to.offset_bottom = -10.0
+	plate.add_child(first_to)
+
+	# Score zone panel: right side, explains the scoring rule live.
+	var zone_panel := _make_panel(RIOT, 3, 10)
+	zone_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	zone_panel.offset_left = -330.0
+	zone_panel.offset_top = 205.0
+	zone_panel.offset_right = -30.0
+	zone_panel.offset_bottom = 315.0
+	root.add_child(zone_panel)
+
+	var zone_box := VBoxContainer.new()
+	zone_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	zone_box.offset_left = 20.0
+	zone_box.offset_top = 14.0
+	zone_box.offset_right = -20.0
+	zone_box.offset_bottom = -14.0
+	zone_box.add_theme_constant_override("separation", 6)
+	zone_panel.add_child(zone_box)
+
+	var zone_title := _make_label("SCORE ZONE", RIOT, 22)
+	zone_box.add_child(zone_title)
+	zone_status_label = _make_label("HOLD CONTROL FOR 3 SEC", CHALK, 17)
+	zone_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	zone_box.add_child(zone_status_label)
+
+	# Speed block: bottom left.
+	var speed_panel := _make_panel(INK, 0, 10)
+	speed_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	speed_panel.offset_left = 20.0
+	speed_panel.offset_top = -220.0
+	speed_panel.offset_right = 255.0
+	speed_panel.offset_bottom = -50.0
+	root.add_child(speed_panel)
+
+	speed_label = _make_label("0 KM/H", CHALK, 22)
+	speed_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	speed_label.offset_left = 22.0
+	speed_label.offset_top = 16.0
+	speed_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	speed_panel.add_child(speed_label)
+
+	# Boost ring: bottom center.
+	boost_ring = BoostRing.new()
+	boost_ring.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	boost_ring.offset_left = -74.0
+	boost_ring.offset_top = -194.0
+	boost_ring.offset_right = 74.0
+	boost_ring.offset_bottom = -46.0
+	boost_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(boost_ring)
+
+	var boost_label := _make_label("100%", BLITZ, 38)
+	boost_label.name = "BoostLabel"
+	boost_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	boost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	boost_ring.add_child(boost_label)
+	boost_ring.set_meta("label", boost_label)
+
+	# Tactical minimap: bottom right.
+	minimap = Minimap.new()
+	minimap.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	minimap.offset_left = -255.0
+	minimap.offset_top = -255.0
+	minimap.offset_right = -45.0
+	minimap.offset_bottom = -15.0
+	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(minimap)
+
+	var map_label := _make_label("TACTICAL MINIMAP", CHALK, 16)
+	map_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	map_label.offset_bottom = -2.0
+	minimap.add_child(map_label)
+
+	# Phase/score banner: the one authored feedback moment.
+	banner_label = _make_label("", CHALK, 64)
+	banner_label.set_anchors_preset(Control.PRESET_CENTER)
+	banner_label.offset_left = -500.0
+	banner_label.offset_top = -60.0
+	banner_label.offset_right = 500.0
+	banner_label.offset_bottom = 60.0
+	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	banner_label.modulate.a = 0.0
+	root.add_child(banner_label)
+
+
+func _make_bug(team_id: int, preset: int, offsets: Vector4) -> Panel:
+	var team_color: Color = Team.TEAM_COLORS[team_id]
+	var bug := _make_panel(team_color, 5, 12)
+	bug.set_anchors_preset(preset)
+	bug.offset_left = offsets.x
+	bug.offset_top = offsets.y
+	bug.offset_right = offsets.z
+	bug.offset_bottom = offsets.w
+	bug.name = "Bug%s" % Team.TEAM_NAMES[team_id]
+
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 22.0
+	box.offset_top = 14.0
+	box.offset_right = -22.0
+	box.offset_bottom = -14.0
+	box.add_theme_constant_override("separation", 4)
+	bug.add_child(box)
+
+	var name_label := _make_label("TEAM %s" % Team.TEAM_NAMES[team_id].to_upper(), team_color, 25)
+	box.add_child(name_label)
+
+	var score_label := _make_label("0", CHALK, 34)
+	box.add_child(score_label)
+	if team_id == Team.TeamId.RIOT:
+		score_riot_label = score_label
+		riot_bug = bug
+	else:
+		score_blitz_label = score_label
+		blitz_bug = bug
+	return bug
+
+
+func _make_panel(border_color: Color, border_width: int, radius: int) -> Panel:
+	var panel := Panel.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = INK
+	style.set_corner_radius_all(radius)
+	if border_width > 0:
+		style.set_border_width_all(border_width)
+		style.border_color = border_color
+	panel.add_theme_stylebox_override("panel", style)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return panel
+
+
+func _make_label(text: String, color: Color, size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", size)
+	# The comp lettering is heavy (Arial 900); the default theme font is single
+	# weight, so display text carries a same-color outline for weight.
+	label.add_theme_constant_override("outline_size", 2)
+	label.add_theme_color_override("font_outline_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
 
 
 func set_match_director(director: MatchDirector) -> void:
@@ -22,99 +287,9 @@ func set_match_director(director: MatchDirector) -> void:
 	_connect_events()
 
 
-func _create_ui() -> void:
-	# Score panel
-	var score_panel = Panel.new()
-	score_panel.name = "ScorePanel"
-	score_panel.offset_left = 20.0
-	score_panel.offset_top = 20.0
-	score_panel.offset_right = 300.0
-	score_panel.offset_bottom = 100.0
-	add_child(score_panel)
-
-	score_riot_label = Label.new()
-	score_riot_label.name = "RiotScore"
-	score_riot_label.offset_left = 20.0
-	score_riot_label.offset_top = 10.0
-	score_riot_label.offset_right = 120.0
-	score_riot_label.offset_bottom = 40.0
-	score_riot_label.text = "RIOT: 0"
-	score_panel.add_child(score_riot_label)
-
-	score_blitz_label = Label.new()
-	score_blitz_label.name = "BlitzScore"
-	score_blitz_label.offset_left = 140.0
-	score_blitz_label.offset_top = 10.0
-	score_blitz_label.offset_right = 240.0
-	score_blitz_label.offset_bottom = 40.0
-	score_blitz_label.text = "BLITZ: 0"
-	score_panel.add_child(score_blitz_label)
-
-	# Timer panel
-	var timer_panel = Panel.new()
-	timer_panel.name = "TimerPanel"
-	timer_panel.offset_left = 320.0
-	timer_panel.offset_top = 20.0
-	timer_panel.offset_right = 500.0
-	timer_panel.offset_bottom = 100.0
-	add_child(timer_panel)
-
-	timer_label = Label.new()
-	timer_label.name = "TimerLabel"
-	timer_label.offset_left = 20.0
-	timer_label.offset_top = 10.0
-	timer_label.offset_right = 160.0
-	timer_label.offset_bottom = 40.0
-	timer_label.text = "03:30"
-	timer_panel.add_child(timer_label)
-
-	# Phase panel
-	var phase_panel = Panel.new()
-	phase_panel.name = "PhasePanel"
-	phase_panel.offset_left = 520.0
-	phase_panel.offset_top = 20.0
-	phase_panel.offset_right = 700.0
-	phase_panel.offset_bottom = 100.0
-	add_child(phase_panel)
-
-	phase_label = Label.new()
-	phase_label.name = "PhaseLabel"
-	phase_label.offset_left = 20.0
-	phase_label.offset_top = 10.0
-	phase_label.offset_right = 160.0
-	phase_label.offset_bottom = 40.0
-	phase_label.text = "KICKOFF"
-	phase_panel.add_child(phase_label)
-
-	# Zone panel
-	var zone_panel = Panel.new()
-	zone_panel.name = "ZonePanel"
-	zone_panel.offset_left = 20.0
-	zone_panel.offset_top = 120.0
-	zone_panel.offset_right = 300.0
-	zone_panel.offset_bottom = 200.0
-	add_child(zone_panel)
-
-	zone_progress_riot = ProgressBar.new()
-	zone_progress_riot.name = "RiotProgress"
-	zone_progress_riot.offset_left = 20.0
-	zone_progress_riot.offset_top = 10.0
-	zone_progress_riot.offset_right = 260.0
-	zone_progress_riot.offset_bottom = 30.0
-	zone_progress_riot.max_value = 100.0
-	zone_panel.add_child(zone_progress_riot)
-
-	zone_progress_blitz = ProgressBar.new()
-	zone_progress_blitz.name = "BlitzProgress"
-	zone_progress_blitz.offset_left = 20.0
-	zone_progress_blitz.offset_top = 40.0
-	zone_progress_blitz.offset_right = 260.0
-	zone_progress_blitz.offset_bottom = 60.0
-	zone_progress_blitz.max_value = 100.0
-	zone_panel.add_child(zone_progress_blitz)
-
-
 func _connect_events() -> void:
+	if match_director == null:
+		return
 	var events = match_director.get_events()
 	events.score_changed.connect(_on_score_changed)
 	events.match_timer_updated.connect(_on_timer_updated)
@@ -122,35 +297,79 @@ func _connect_events() -> void:
 	events.zone_control_progress.connect(_on_zone_progress)
 
 
+func _process(_delta: float) -> void:
+	if match_director == null or match_director.skaters.is_empty():
+		return
+	var player = match_director.skaters.get(0)
+	if player != null:
+		speed_label.text = "%d KM/H" % int(player.velocity.length() * 3.6)
+		boost_ring.value = player.boost_meter / 100.0
+		boost_ring.get_meta("label").text = "%d%%" % int(player.boost_meter)
+
+	var dots: Array = []
+	for player_id in match_director.skaters:
+		var skater = match_director.skaters[player_id]
+		dots.append({
+			"pos": skater.position,
+			"color": Team.TEAM_COLORS[skater.team_id],
+			"carrier": skater.is_carrier,
+		})
+	minimap.dots = dots
+	minimap.ball_pos = match_director.ball.position
+	minimap.queue_redraw()
+	boost_ring.queue_redraw()
+
+
 func _on_score_changed(team_id: int, new_score: int) -> void:
 	if team_id == Team.TeamId.RIOT:
-		score_riot_label.text = "RIOT: %d" % new_score
+		score_riot_label.text = str(new_score)
+		_pulse(riot_bug)
 	else:
-		score_blitz_label.text = "BLITZ: %d" % new_score
+		score_blitz_label.text = str(new_score)
+		_pulse(blitz_bug)
+	_show_banner("%s SCORE" % Team.TEAM_NAMES[team_id].to_upper(), Team.TEAM_COLORS[team_id])
 
 
 func _on_timer_updated(remaining: float) -> void:
-	var minutes = int(remaining) / 60
-	var seconds = int(remaining) % 60
-	timer_label.text = "%02d:%02d" % [minutes, seconds]
+	var minutes := int(remaining) / 60
+	var seconds := int(remaining) % 60
+	clock_label.text = "%02d:%02d" % [minutes, seconds]
 
 
 func _on_phase_changed(new_phase: MatchEvents.MatchPhase) -> void:
 	match new_phase:
 		MatchEvents.MatchPhase.KICKOFF:
-			phase_label.text = "KICKOFF"
-		MatchEvents.MatchPhase.PLAYING:
-			phase_label.text = "PLAY"
-		MatchEvents.MatchPhase.SCORE_PAUSE:
-			phase_label.text = "SCORE!"
+			_show_banner("KICKOFF", CHALK)
 		MatchEvents.MatchPhase.OVERTIME:
-			phase_label.text = "OVERTIME"
+			_show_banner("OVERTIME", BLITZ)
 		MatchEvents.MatchPhase.FINISHED:
-			phase_label.text = "GAME OVER"
+			_show_banner("FULL TIME", CHALK, 3.0)
 
 
 func _on_zone_progress(team_id: int, progress: float) -> void:
-	if team_id == Team.TeamId.RIOT:
-		zone_progress_riot.value = progress * 100.0
+	if progress > 0.0:
+		zone_status_label.text = "%s HOLDING %.1fs / 3.0s" % [
+			Team.TEAM_NAMES[team_id].to_upper(), progress * 3.0
+		]
 	else:
-		zone_progress_blitz.value = progress * 100.0
+		zone_status_label.text = "HOLD CONTROL FOR 3 SEC"
+
+
+func _show_banner(text: String, color: Color, duration: float = 1.6) -> void:
+	banner_label.text = text
+	banner_label.add_theme_color_override("font_color", color)
+	banner_label.add_theme_color_override("font_outline_color", color)
+	if banner_tween != null and banner_tween.is_valid():
+		banner_tween.kill()
+	banner_label.modulate.a = 1.0
+	banner_tween = create_tween()
+	banner_tween.tween_interval(duration)
+	banner_tween.tween_property(banner_label, "modulate:a", 0.0, 0.4)
+
+
+func _pulse(bug: Panel) -> void:
+	if bug == null:
+		return
+	var tween := bug.create_tween()
+	tween.tween_property(bug, "scale", Vector2(1.08, 1.08), 0.08)
+	tween.tween_property(bug, "scale", Vector2(1.0, 1.0), 0.16)

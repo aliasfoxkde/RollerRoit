@@ -16,6 +16,7 @@ var hud: HudPresenter
 var chase_camera: ChaseCamera
 var arena_visuals: ArenaVisuals
 var ball_visuals: BallVisuals
+var impact_vfx: ImpactVFX
 var player_input: PlayerInput
 
 
@@ -68,7 +69,7 @@ func _setup_skaters() -> void:
 	for i in range(10):
 		var controller = SkaterController.new()
 		controller.skater_id = i
-		controller.team_id = i if i < 5 else 1  # 0-4 Riot, 5-9 Blitz
+		controller.team_id = Team.TeamId.RIOT if i < 5 else Team.TeamId.BLITZ
 		controller.set_config(config)
 		add_child(controller)
 		skater_controllers[i] = controller
@@ -98,6 +99,10 @@ func _setup_ui() -> void:
 	ball_visuals = BallVisuals.new()
 	add_child(ball_visuals)
 
+	# Impact/score/pass VFX
+	impact_vfx = ImpactVFX.new()
+	add_child(impact_vfx)
+
 	chase_camera = ChaseCamera.new()
 	add_child(chase_camera)
 	# Camera follows player skater (id 0)
@@ -117,10 +122,12 @@ func _position_skaters() -> void:
 		var controller = skater_controllers[i]
 		var spawn_pos = _get_spawn_position(i)
 		controller.global_position = spawn_pos
+		controller.get_data().position = spawn_pos
+		controller.get_data().velocity = Vector3.ZERO
 
 
 func _get_spawn_position(skater_id: int) -> Vector3:
-	var team_id = skater_id if skater_id < 5 else 1
+	var team_id = Team.TeamId.RIOT if skater_id < 5 else Team.TeamId.BLITZ
 	var index_in_team = skater_id if skater_id < 5 else skater_id - 5
 
 	var z_offset = (
@@ -144,6 +151,8 @@ func _connect_systems() -> void:
 	# Possession flags derive from ball state (single source of truth).
 	ball_controller.ball_state_changed.connect(_sync_carrier_flags)
 	contact_resolver.carrier_dropped.connect(_on_carrier_dropped)
+	contact_resolver.push_landed.connect(_on_push_landed)
+	match_director.get_events().score_changed.connect(_on_score_vfx)
 
 	# AI pass requests are routed to the ball controller.
 	for player_id in skater_brains:
@@ -160,6 +169,7 @@ func _connect_systems() -> void:
 
 func _on_ai_pass_requested(player_id: int, target_id: int) -> void:
 	ball_controller.throw_pass(player_id, target_id)
+	_emit_pass_trail(player_id, target_id)
 
 
 func _on_player_push_requested(player_id: int, _direction: Vector3) -> void:
@@ -188,6 +198,31 @@ func _on_player_pass_requested(player_id: int) -> void:
 	var target_id = _select_pass_target(player_id)
 	if target_id != -1:
 		ball_controller.throw_pass(player_id, target_id)
+		_emit_pass_trail(player_id, target_id)
+
+
+func _emit_pass_trail(from_id: int, to_id: int) -> void:
+	var from_pos = skater_controllers[from_id].global_position
+	var to_pos = skater_controllers[to_id].global_position
+	var team_id: int = skater_controllers[from_id].team_id
+	impact_vfx.emit_pass_trail(
+		from_pos + Vector3(0, 1.0, 0), to_pos + Vector3(0, 1.0, 0), Team.TEAM_COLORS[team_id]
+	)
+
+
+func _on_push_landed(attacker_id: int, target_id: int) -> void:
+	var target = skater_controllers[target_id]
+	var attacker_team: int = skater_controllers[attacker_id].team_id
+	impact_vfx.emit_impact(
+		target.global_position + Vector3(0, 1.0, 0), Team.TEAM_COLORS[attacker_team], 1.2
+	)
+
+
+func _on_score_vfx(team_id: int, _score: int) -> void:
+	var zone_center = arena_rules.get_zone_center(team_id)
+	impact_vfx.emit_score_effect(
+		Vector3(zone_center.x, 1.0, zone_center.z), Team.TEAM_COLORS[team_id]
+	)
 
 
 func _select_pass_target(passer_id: int) -> int:
@@ -238,6 +273,9 @@ func _sync_carrier_flags(_new_state: BallData.State) -> void:
 
 func _on_carrier_dropped(player_id: int) -> void:
 	ball_controller.drop(player_id)
+	impact_vfx.emit_impact(
+		ball_controller.get_data().position, Color("#F4F0E8"), 0.6
+	)
 
 
 func _on_match_phase_changed(new_phase: int) -> void:
@@ -273,32 +311,35 @@ func _check_zone_control(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	# Update AI for all skaters
-	for player_id in skater_brains:
-		var brain = skater_brains[player_id]
-		var controller = skater_controllers[player_id]
-		brain.update_ai(
-			controller.get_data(), ball_controller.get_data(), _get_all_skater_data(), delta
-		)
+	# Countdown and post-whistle phases hold positions: no AI, no pickup.
+	if match_director.phase == MatchEvents.MatchPhase.PLAYING:
+		# Update AI for all skaters
+		for player_id in skater_brains:
+			var brain = skater_brains[player_id]
+			var controller = skater_controllers[player_id]
+			brain.update_ai(
+				controller.get_data(), ball_controller.get_data(), _get_all_skater_data(), delta
+			)
 
-	# Apply AI target positions to skater controllers (except player skater 0)
-	for player_id in range(1, 10):
-		var brain = skater_brains[player_id]
-		var controller = skater_controllers[player_id]
-		var target_pos = brain.get_target_position()
-		if target_pos != Vector3.ZERO:
-			var direction = (target_pos - controller.global_position).normalized()
-			controller.input_direction = Vector2(direction.x, direction.z)
+		# Apply AI target positions to skater controllers (except player skater 0)
+		for player_id in range(1, 10):
+			var brain = skater_brains[player_id]
+			var controller = skater_controllers[player_id]
+			var target_pos = brain.get_target_position()
+			if target_pos != Vector3.ZERO:
+				var direction = (target_pos - controller.global_position).normalized()
+				controller.input_direction = Vector2(direction.x, direction.z)
 
-	# Ball pickup and zone control (match loop).
-	_check_ball_pickup()
-	_check_zone_control(delta)
+		# Ball pickup and zone control (match loop).
+		_check_ball_pickup()
+		_check_zone_control(delta)
 
 	# Update visuals
 	for player_id in skater_visuals:
 		var controller = skater_controllers[player_id]
 		var visuals = skater_visuals[player_id]
 		visuals.update_visuals(controller.global_position, controller.data.facing)
+		visuals.set_carrier(controller.get_data().is_carrier)
 
 	# Update ball visual
 	var ball_data = ball_controller.get_data()
