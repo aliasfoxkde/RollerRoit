@@ -53,7 +53,9 @@ func build_visuals() -> void:
 	for side in [-1.0, 1.0]:
 		var x: float = side * 0.24
 		# Boot (team color with ink sole)
-		_add(BoxMesh.new(), Vector3(x, 0.18, 0.02), team, Vector3.ZERO, 0.015)
+		var boot := BoxMesh.new()
+		boot.size = Vector3(0.22, 0.24, 0.42)
+		_add(boot, Vector3(x, 0.18, 0.02), team, Vector3.ZERO, 0.015)
 		var sole := BoxMesh.new()
 		sole.size = Vector3(0.22, 0.06, 0.44)
 		_add(sole, Vector3(x, 0.06, 0.0), ink, Vector3.ZERO, 0.01)

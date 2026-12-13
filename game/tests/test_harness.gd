@@ -189,6 +189,8 @@ func _test_ball_possession() -> void:
 	total_tests += 1
 	var ball_ctrl = BallController.new()
 	ball_ctrl.set_config(GameConfig.new())
+	# throw_pass requires skater_controllers to have the target id.
+	ball_ctrl.set_skater_controllers({0: null, 1: null})
 	ball_ctrl._ready()
 
 	# Test pickup
