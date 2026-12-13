@@ -89,6 +89,8 @@ func _disc(radius: float, pos: Vector3, mat: Material, height := 0.02) -> MeshIn
 # --- floor ------------------------------------------------------------------
 
 func _build_floor(hw: float, hl: float) -> void:
+	# Base ground plane so the frame never shows void beyond the arena.
+	_box(Vector3(hw * 2 + 120, 0.2, hl * 2 + 120), Vector3(0, -0.35, 0), _mat(Color(ASPHALT.r * 0.6, ASPHALT.g * 0.6, ASPHALT.b * 0.65)))
 	# Playing surface (cel-shaded asphalt) with a concrete apron border.
 	_box(Vector3(hw * 2, 0.2, hl * 2), Vector3(0, -0.1, 0), _floor_mat)
 	var apron := _mat(Color(CONCRETE.r * 0.5, CONCRETE.g * 0.5, CONCRETE.b * 0.55))
@@ -108,10 +110,12 @@ func _build_markings(hw: float, hl: float) -> void:
 	_box(Vector3(hw - 6.0, 0.02, 0.35), Vector3(-(hw + 6.0) / 2.0, y, 0), chalk)
 	_box(Vector3(hw - 6.0, 0.02, 0.35), Vector3((hw + 6.0) / 2.0, y, 0), chalk)
 
-	# Center circle: chalk ring (outer disc + asphalt punch-out) + center dot.
-	_disc(6.0, Vector3(0, y, 0), chalk)
-	_disc(5.5, Vector3(0, y + 0.006, 0), _floor_mat)
-	_disc(0.6, Vector3(0, y + 0.012, 0), chalk)
+	# Center circle: pink concentric bullseye (reference "NEON DISTRICT" floor).
+	_disc(6.0, Vector3(0, y, 0), ToonMaterials.neon(RIOT_PINK, 0.8), 0.004)
+	_disc(5.2, Vector3(0, y + 0.006, 0), ToonMaterials.toon(RIOT_DEEP, 2.0, 0.2), 0.004)
+	_disc(3.6, Vector3(0, y + 0.012, 0), ToonMaterials.neon(RIOT_PINK, 0.6), 0.004)
+	_disc(1.8, Vector3(0, y + 0.018, 0), ToonMaterials.toon(RIOT_DEEP, 2.0, 0.2), 0.004)
+	_disc(0.6, Vector3(0, y + 0.024, 0), ToonMaterials.neon(CHALK, 0.5), 0.004)
 
 	# Sidelines and endlines.
 	_box(Vector3(0.35, 0.02, hl * 2 - 1), Vector3(hw - 0.6, y, 0), chalk)
@@ -147,10 +151,10 @@ func _build_zone(center: Vector3, bright: Color, deep: Color, label_text: String
 	add_child(label)
 	# Neon concentric bullseye: glowing boundary ring, deep base, glowing mid
 	# ring, chalk center dot. Emissive so the zones read as neon signage.
-	_disc(r + 0.4, center + Vector3(0, 0.010, 0), ToonMaterials.neon(bright, 0.9))
-	_disc(r, center + Vector3(0, 0.016, 0), ToonMaterials.toon(deep, 2.0, 0.2))
-	_disc(r * 0.66, center + Vector3(0, 0.022, 0), ToonMaterials.neon(bright, 0.7))
-	_disc(r * 0.22, center + Vector3(0, 0.028, 0), ToonMaterials.neon(CHALK, 0.5))
+	_disc(r + 0.4, center + Vector3(0, 0.010, 0), ToonMaterials.neon(bright, 0.9), 0.004)
+	_disc(r, center + Vector3(0, 0.016, 0), ToonMaterials.toon(deep, 2.0, 0.2), 0.004)
+	_disc(r * 0.66, center + Vector3(0, 0.022, 0), ToonMaterials.neon(bright, 0.7), 0.004)
+	_disc(r * 0.22, center + Vector3(0, 0.028, 0), ToonMaterials.neon(CHALK, 0.5), 0.004)
 
 
 # --- track chevrons (directional arrows toward each zone) --------------------

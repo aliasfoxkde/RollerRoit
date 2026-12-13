@@ -59,6 +59,69 @@ class BoostRing extends Control:
 			-PI / 2.0 + TAU * clampf(value, 0.0, 1.0), 64,
 			HudPresenter.BLITZ, 8.0, true
 		)
+		# Lightning glyph inside the ring (reference comp).
+		var c := center + Vector2(0, -14.0)
+		var bolt := PackedVector2Array([
+			c + Vector2(4, -22), c + Vector2(-10, 4), c + Vector2(-1, 4),
+			c + Vector2(-5, 22), c + Vector2(10, -4), c + Vector2(1, -4),
+		])
+		draw_polygon(bolt, PackedColorArray([HudPresenter.BLITZ]))
+
+
+## Flat character portrait for the card (reference: stylized derby face).
+class Portrait extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		# Pink backdrop panel.
+		draw_rect(Rect2(Vector2.ZERO, size), HudPresenter.RIOT)
+		# Head: skin circle, ink hair cap, pink headband stripe, ink eyes.
+		var head_c := Vector2(w / 2.0, h * 0.55)
+		draw_circle(head_c, w * 0.32, Color("#E8B892"))
+		draw_circle(head_c + Vector2(0, -w * 0.16), w * 0.30, Color("#2A2028"))
+		draw_rect(Rect2(head_c + Vector2(-w * 0.30, -w * 0.10), Vector2(w * 0.60, w * 0.10)), HudPresenter.RIOT)
+		draw_circle(head_c + Vector2(-w * 0.11, 0), w * 0.045, HudPresenter.INK)
+		draw_circle(head_c + Vector2(w * 0.11, 0), w * 0.045, HudPresenter.INK)
+
+
+## Circular action icon with a drawn glyph (reference comp icon row).
+class ActionIcon extends Control:
+	var kind: String = "boost"
+
+	func _draw() -> void:
+		var center := size / 2.0
+		var radius := minf(size.x, size.y) / 2.0 - 3.0
+		draw_circle(center, radius, HudPresenter.INK)
+		draw_arc(center, radius, 0.0, TAU, 32, HudPresenter.CHALK, 3.0, true)
+		match kind:
+			"boost":
+				var bolt := PackedVector2Array([
+					center + Vector2(3, -12), center + Vector2(-6, 2), center + Vector2(-1, 2),
+					center + Vector2(-3, 12), center + Vector2(6, -2), center + Vector2(1, -2),
+				])
+				draw_polygon(bolt, PackedColorArray([HudPresenter.BLITZ]))
+			"dodge":
+				for i in range(2):
+					var ox := -6.0 + i * 8.0
+					draw_polyline(
+						PackedVector2Array([
+							center + Vector2(ox - 4, -8), center + Vector2(ox + 4, 0),
+							center + Vector2(ox - 4, 8),
+						]),
+						HudPresenter.CYAN, 3.0
+					)
+			"block":
+				draw_arc(center, radius * 0.55, 0.0, TAU, 24, HudPresenter.CHALK, 3.0, true)
+				draw_circle(center, radius * 0.25, HudPresenter.CHALK)
+			"pass":
+				draw_circle(center, radius * 0.45, HudPresenter.CHALK)
+			"skill":
+				var star := PackedVector2Array()
+				for i in range(10):
+					var a := -PI / 2.0 + TAU * float(i) / 10.0
+					var r := radius * (0.6 if i % 2 == 0 else 0.26)
+					star.append(center + Vector2(cos(a) * r, sin(a) * r))
+				draw_polygon(star, PackedColorArray([HudPresenter.BLITZ]))
 
 
 ## Tactical minimap, comp: r105 circle bottom right with pitch ellipse and dots.
@@ -159,21 +222,60 @@ func _build() -> void:
 	zone_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	zone_box.add_child(zone_status_label)
 
-	# Speed block: bottom left.
-	var speed_panel := _make_panel(INK, 0, 10)
-	speed_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	speed_panel.offset_left = 20.0
-	speed_panel.offset_top = -220.0
-	speed_panel.offset_right = 255.0
-	speed_panel.offset_bottom = -50.0
-	root.add_child(speed_panel)
+	# Character card: bottom left (reference comp: portrait + name + speed).
+	var card := _make_panel(INK, 0, 10)
+	card.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	card.offset_left = 20.0
+	card.offset_top = -190.0
+	card.offset_right = 255.0
+	card.offset_bottom = -20.0
+	root.add_child(card)
+
+	var portrait := Portrait.new()
+	portrait.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	portrait.offset_left = 10.0
+	portrait.offset_top = 10.0
+	portrait.offset_right = 100.0
+	portrait.offset_bottom = -10.0
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(portrait)
+
+	var card_box := VBoxContainer.new()
+	card_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card_box.offset_left = 110.0
+	card_box.offset_top = 14.0
+	card_box.offset_right = -12.0
+	card_box.offset_bottom = -14.0
+	card_box.add_theme_constant_override("separation", 6)
+	card.add_child(card_box)
+
+	var name_label := _make_label("VOLT", RIOT, 20)
+	card_box.add_child(name_label)
 
 	speed_label = _make_label("0 KM/H", CHALK, 22)
-	speed_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	speed_label.offset_left = 22.0
-	speed_label.offset_top = 16.0
-	speed_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	speed_panel.add_child(speed_label)
+	card_box.add_child(speed_label)
+
+	# Action icon row: BOOST/DODGE/BLOCK/PASS/SKILL (reference comp).
+	var icon_kinds := ["boost", "dodge", "block", "pass", "skill"]
+	var icon_names := ["BOOST", "DODGE", "BLOCK", "PASS", "SKILL"]
+	for i in range(icon_kinds.size()):
+		var icon := ActionIcon.new()
+		icon.kind = icon_kinds[i]
+		icon.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		icon.offset_left = 275.0 + i * 66.0
+		icon.offset_top = -150.0
+		icon.offset_right = 275.0 + i * 66.0 + 56.0
+		icon.offset_bottom = -94.0
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(icon)
+		var icon_label := _make_label(icon_names[i], CHALK, 12)
+		icon_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		icon_label.offset_left = -40.0
+		icon_label.offset_top = 58.0
+		icon_label.offset_right = 40.0
+		icon_label.offset_bottom = 74.0
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon.add_child(icon_label)
 
 	# Boost ring: bottom center.
 	boost_ring = BoostRing.new()
@@ -185,11 +287,12 @@ func _build() -> void:
 	boost_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(boost_ring)
 
-	var boost_label := _make_label("100%", BLITZ, 38)
+	var boost_label := _make_label("100%", BLITZ, 30)
 	boost_label.name = "BoostLabel"
 	boost_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	boost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	boost_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	boost_label.offset_bottom = -16.0
 	boost_ring.add_child(boost_label)
 	boost_ring.set_meta("label", boost_label)
 

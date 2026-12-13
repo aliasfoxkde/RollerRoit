@@ -186,9 +186,9 @@ func _get_spawn_position(skater_id: int) -> Vector3:
 	var index_in_team = skater_id if skater_id < 5 else skater_id - 5
 
 	var z_offset = (
-		-config.arena_half_length + 5.0
+		-config.zone_center_offset + config.zone_radius + 6.0
 		if team_id == Team.TeamId.RIOT
-		else config.arena_half_length - 5.0
+		else config.zone_center_offset - config.zone_radius - 6.0
 	)
 	var x_offset = (index_in_team - 2) * 3.0
 
