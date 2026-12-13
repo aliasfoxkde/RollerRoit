@@ -38,7 +38,9 @@ func build_arena() -> void:
 	var hw := config.arena_half_width
 	var hl := config.arena_half_length
 
-	_floor_mat = ToonMaterials.toon(ASPHALT, 2.0, 0.12)
+	# Reference floor is a flat dark charcoal mass (no shading gradient):
+	# unshaded ink keeps the painted markings the only bright elements.
+	_floor_mat = ToonMaterials.ink(ASPHALT)
 	_build_floor(hw, hl)
 	_build_markings(hw, hl)
 	_build_zones()

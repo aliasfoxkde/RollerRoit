@@ -10,8 +10,8 @@ const CHALK := Color("#F4F0E8")
 const RIOT := Color("#FF2E91")
 const BLITZ := Color("#B7F52B")
 const CYAN := Color("#36D9F2")
-const CONCRETE := Color("#8D887E")
-const CONCRETE_DARK := Color("#57534C")
+const CONCRETE := Color("#3B3835")
+const CONCRETE_DARK := Color("#262422")
 const SKYLINE := Color("#4A5A78")
 const SKYLINE_FAR := Color("#6E7E9C")
 
@@ -69,6 +69,9 @@ func _create_stands() -> void:
 func _concrete_mat(color := CONCRETE) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
+	# Reference stands read as flat dark masses; unshaded keeps them quiet
+	# behind the colorful crowd.
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.roughness = 0.95
 	m.metallic = 0.0
 	return m
@@ -93,22 +96,22 @@ func _create_crowd() -> void:
 	# Gather member positions first so bodies/heads share one transform list.
 	var positions: Array[Vector3] = []
 	var color_idx: Array[int] = []
-	# Long sides (east/west): 6 rows x 34 per row.
+	# Long sides (east/west): 6 rows x 48 per row.
 	for side in [-1.0, 1.0]:
 		for row in range(6):
 			var x: float = side * (ARENA_HALF_WIDTH + 4.6 + row * 2.6)
 			var y: float = row * 1.2 + 0.5
-			for i in range(34):
-				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 33.0)
+			for i in range(48):
+				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 47.0)
 				positions.append(Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6)))
 				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
-	# Short ends (north/south): 5 rows x 26 per row.
+	# Short ends (north/south): 5 rows x 36 per row.
 	for side in [-1.0, 1.0]:
 		for row in range(5):
 			var z: float = side * (ARENA_HALF_LENGTH + 4.6 + row * 2.6)
 			var y: float = row * 1.2 + 0.5
-			for i in range(26):
-				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 25.0)
+			for i in range(36):
+				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 35.0)
 				positions.append(Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6)))
 				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
 
