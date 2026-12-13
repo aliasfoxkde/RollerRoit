@@ -60,10 +60,10 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0509 External sourcing/licenses** — ready: no external assets have been sourced; the 4 manifest SVGs remain "UNREVIEWED - do not redistribute pending rights confirmation" and no project LICENSE file exists.
 
 ## Phase 6 — beta
-- **RR-0601 Tutorial/onboarding** — in_progress: tutorial_system.gd exists but is not referenced by any scene or game_root.gd (dead code); onboarding flow not wired or tested.
-- **RR-0602 Settings/accessibility** — in_progress: settings_manager.gd implements ConfigFile persistence and colorblind modes but is not wired into the game; no controller/keyboard remapping; no reduced camera shake/motion controls.
-- **RR-0603 Balance roles/abilities** — in_progress: tuning schema validates (64/64) but no balance pass evidence across roles/abilities exists.
-- **RR-0604 Regression/abuse cases** — in_progress: 79/79 integration tests green; no dedicated abuse/edge-case suite beyond the existing integration tests.
+- **RR-0601 Tutorial/onboarding** — done (local evidence recorded): tutorial_system.gd is wired into game_root.gd (overlay panel, step/completed signals, first-PLAYING trigger, tutorial_done persistence). Verified headless: main scene loads, suite green.
+- **RR-0602 Settings/accessibility** — in_progress: settings_manager.gd is wired into game_root.gd (match_duration/target_score overrides, ConfigFile persistence). Still missing: controller/keyboard remapping UI and reduced camera shake/motion controls.
+- **RR-0603 Balance roles/abilities** — in_progress: tuning schema validates; seeded 5v5 balance evidence recorded (5 seeds: 0-0, 1-0, 0-0, 0-0, 1-0 with single primary challenger; earlier two-chaser variant produced 5-2 on seed 777). Known limitation: contest AI often produces scoreless regulation; scoring is evidence, not a flow gate.
+- **RR-0604 Regression/abuse cases** — done (local evidence recorded): dedicated abuse/edge-case suite (test_abuse_cases.tscn, 23 checks: push range/cooldown/stun, carrier drop, bounds, zone signals/reset, phase gates, unknown pass target, finish/restart) green; full integration suite green.
 - **RR-0605 Visual identity pass** — done (local evidence recorded): HUD rebuilt to the committed comps (team score bugs, trapezoid clock plate, score-zone panel, speed block, boost ring, tactical minimap); arena/skater/ball visuals follow the art-bible palette; fixed team-id assignment (Riot 0-4 / Blitz 5-9; previously 0-4 / 1) and gated simulation to the PLAYING phase so countdown holds spawns; zone tints translucent with team ring. Verified: headless suites 13/27/12/5/6/16/21 green, tuning + asset validators exit 0, xvfb screenshots at countdown and play.
 
 ## Phase 7 — release
