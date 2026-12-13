@@ -40,11 +40,15 @@ jobs:
     - name: Run integration suites
       working-directory: ./game
       run: |
-        for suite in test_greybox_arena test_match_loop test_seeded_match test_seeded_match_improved test_asset_validator test_sculta_import; do
+        for suite in test_greybox_arena test_match_loop test_seeded_match test_seeded_match_improved test_asset_validator test_sculta_import test_abuse_cases; do
           echo "::group::$suite"
           godot --headless --path . "tests/integration/$suite.tscn"
           echo "::endgroup::"
         done
+
+    - name: Run movement scenarios
+      working-directory: ./game
+      run: godot --headless --path . tests/scenarios/test_movement_scenarios.tscn
 
     - name: Run tuning validator
       working-directory: ./game

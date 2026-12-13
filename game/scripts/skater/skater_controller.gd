@@ -85,10 +85,11 @@ func _update_movement(delta: float) -> void:
 	# Update position
 	data.position += data.velocity * delta
 
-	# Arena bounds checking would go here
-	# For now, keep within reasonable bounds
-	data.position.x = clampf(data.position.x, -30, 30)
-	data.position.z = clampf(data.position.z, -45, 45)
+	# Arena bounds from config (walls clamp position; velocity keeps direction).
+	var half_w = config.arena_half_width if config else 30.0
+	var half_l = config.arena_half_length if config else 45.0
+	data.position.x = clampf(data.position.x, -half_w, half_w)
+	data.position.z = clampf(data.position.z, -half_l, half_l)
 
 
 func _update_cooldowns(delta: float) -> void:

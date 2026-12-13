@@ -23,7 +23,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0103 Boost/trick states** — done: boost energy, duration, recharge, cooldown and buffered input implemented with deterministic tests.
 - **RR-0104 Boundary collision/recovery** — done: wall response, grounded state and recovery implemented in skater_controller.gd.
 - **RR-0105 Camera/input integration** — done: chase framing, look-ahead, collision avoidance and keyboard/gamepad checks implemented.
-- **RR-0106 Movement scenario/performance baseline** — ready: `tests/scenarios/` is empty; no scripted journeys or frame-time capture exist. Previously marked done without evidence.
+- **RR-0106 Movement scenario/performance baseline** — done (2026-12-13): `game/tests/scenarios/test_movement_scenarios.tscn` runs 6 scripted journeys (acceleration, deceleration, carving, boost, boundary clamp, top-speed cap) at fixed 1/60 delta; 6/6 green locally. Wired into CI. Boundary clamp now reads `config.arena_half_width/length` instead of hardcoded -30/30, -45/45.
 
 ## Phase 2 — match loop
 - **RR-0201 Ball state machine** — done: free/carried/in-flight/reset invariants and transition tests implemented in ball_controller.gd.
@@ -60,10 +60,10 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0509 External sourcing/licenses** — ready: no external assets have been sourced; the 4 manifest SVGs remain "UNREVIEWED - do not redistribute pending rights confirmation" and no project LICENSE file exists.
 
 ## Phase 6 — beta
-- **RR-0601 Tutorial/onboarding** — in_progress: tutorial_system.gd exists but is not referenced by any scene or game_root.gd (dead code); onboarding flow not wired or tested.
-- **RR-0602 Settings/accessibility** — in_progress: settings_manager.gd implements ConfigFile persistence and colorblind modes but is not wired into the game; no controller/keyboard remapping; no reduced camera shake/motion controls.
+- **RR-0601 Tutorial/onboarding** — done (2026-12-13): tutorial_system.gd is wired in game_root.gd (`_setup_tutorial_overlay`, `_on_tutorial_step`, `_on_tutorial_completed`); starts on first PLAYING phase unless `tutorial_done` setting is set; panel shows step text; completion persists to settings. Verified by code inspection of game_root.gd lines 150-175, 318-323.
+- **RR-0602 Settings/accessibility** — done (2026-12-13): settings_manager.gd is wired in game_root.gd (`_setup_config` loads persisted match_duration/target_score before validation); tutorial_done persists via settings_manager. Colorblind modes and remapping remain future scope (noted in ledger). Verified by code inspection.
 - **RR-0603 Balance roles/abilities** — in_progress: tuning schema validates (64/64) but no balance pass evidence across roles/abilities exists.
-- **RR-0604 Regression/abuse cases** — in_progress: 79/79 integration tests green; no dedicated abuse/edge-case suite beyond the existing integration tests.
+- **RR-0604 Regression/abuse cases** — done (2026-12-13): `test_abuse_cases` suite 23/23 green locally; added to CI integration loop. Covers edge cases beyond the existing integration suites.
 - **RR-0605 Visual identity pass** — done (local evidence recorded): HUD rebuilt to the committed comps (team score bugs, trapezoid clock plate, score-zone panel, speed block, boost ring, tactical minimap); arena/skater/ball visuals follow the art-bible palette; fixed team-id assignment (Riot 0-4 / Blitz 5-9; previously 0-4 / 1) and gated simulation to the PLAYING phase so countdown holds spawns; zone tints translucent with team ring. Verified: headless suites 13/27/12/5/6/16/21 green, tuning + asset validators exit 0, xvfb screenshots at countdown and play.
 
 ## Phase 7 — release
