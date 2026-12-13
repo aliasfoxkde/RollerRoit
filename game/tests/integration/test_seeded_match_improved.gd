@@ -98,6 +98,10 @@ func _setup_systems() -> void:
 func _run_simulation() -> void:
 	print("--- Running Simulation ---")
 
+	# Position skaters at kickoff lanes and wire phase changes (as game_root does).
+	_position_kickoff_lanes()
+	director.get_events().match_phase_changed.connect(_on_match_phase_changed)
+
 	# Start match
 	director._start_playing()
 
@@ -124,7 +128,35 @@ func _run_simulation() -> void:
 	print("Simulation completed in %d ticks" % simulation_ticks)
 
 
+func _position_kickoff_lanes() -> void:
+	for i in range(10):
+		var team_id = 0 if i < 5 else 1
+		var spawn_z = (
+			-config.arena_half_length + 10.0
+			if team_id == Team.TeamId.RIOT
+			else config.arena_half_length - 10.0
+		)
+		var spawn = Vector3((i % 5 - 2) * 5.0, 0, spawn_z)
+		var controller = skater_controllers[i]
+		controller.global_position = spawn
+		controller.get_data().position = spawn
+		controller.get_data().velocity = Vector3.ZERO
+
+
+func _on_match_phase_changed(new_phase: int) -> void:
+	if new_phase == MatchEvents.MatchPhase.KICKOFF:
+		_position_kickoff_lanes()
+		ball_controller.reset_ball()
+
+
 func _simulate_tick(delta: float) -> void:
+	# Director owns the clock and phase machine; it always advances.
+	director._physics_process(delta)
+
+	# The sim only drives play: countdown and post-whistle pauses hold positions.
+	if director.phase != MatchEvents.MatchPhase.PLAYING:
+		return
+
 	# Update AI for all skaters
 	for player_id in skater_brains:
 		var brain = skater_brains[player_id]
@@ -138,9 +170,6 @@ func _simulate_tick(delta: float) -> void:
 
 	# Update ball
 	ball_controller._physics_process(delta)
-
-	# Update match director
-	director._physics_process(delta)
 
 	# Simple ball pickup logic
 	_check_ball_pickup()

@@ -327,6 +327,8 @@ func _check_ball_pickup() -> void:
 	var nearest_dist := INF
 	for player_id in skater_controllers:
 		var skater = skater_controllers[player_id].get_data()
+		if skater.is_stunned:
+			continue
 		var dist = skater.position.distance_to(ball_pos)
 		if dist < config.catch_radius and dist < nearest_dist:
 			nearest_dist = dist
