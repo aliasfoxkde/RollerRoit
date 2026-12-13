@@ -27,6 +27,7 @@ func _ready() -> void:
 	rng = RandomNumberGenerator.new()
 	rng.seed = 12345
 	kickoff_timer = config.kickoff_countdown if config else 3.0
+	match_timer = config.match_duration_seconds if config else 210.0
 	_setup_teams()
 	_setup_ball()
 	_setup_zone_tracking()
