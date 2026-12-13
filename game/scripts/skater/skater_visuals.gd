@@ -1,9 +1,10 @@
 class_name SkaterVisuals
 extends Node3D
-## Readable roller-derby skater: skates + wheels, legs, team-colored torso,
-## helmeted head, back jersey number and a forward visor. Built facing +Z at
-## local origin (feet on the ground). The parent SkaterController drives
-## position and facing (rotation.y); this node only builds geometry.
+## Comic cel-shaded roller-derby skater: skates + wheels, padded legs,
+## team-colored jersey torso, shoulder pads, helmeted head with visor, back
+## jersey number. Built facing +Z at local origin (feet on the ground).
+## The parent SkaterController drives position and facing (rotation.y); this
+## node only builds geometry. Ink outlines via ToonMaterials for the comic look.
 
 const RIOT_PINK := Color("#FF2E91")
 const RIOT_DEEP := Color("#8F1459")
@@ -12,6 +13,8 @@ const BLITZ_DEEP := Color("#527D16")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
 const SKIN := Color("#E8B892")
+const SKIN_SHADE := Color("#C99873")
+const METAL := Color("#8A8F9C")
 
 var skater_id: int = 0
 var team_id: int = 0
@@ -30,61 +33,76 @@ func _ready() -> void:
 	build_visuals()
 
 
-func _mat(color: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.85
-	m.metallic = 0.0
-	return m
-
-
-func _add(mesh: Mesh, pos: Vector3, mat: StandardMaterial3D, rot_deg := Vector3.ZERO) -> MeshInstance3D:
-	var inst := MeshInstance3D.new()
-	inst.mesh = mesh
-	inst.position = pos
-	inst.rotation_degrees = rot_deg
-	inst.material_override = mat
-	add_child(inst)
-	return inst
+func _add(mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO,
+		outline := 0.0) -> MeshInstance3D:
+	return ToonMaterials.outlined(self, mesh, pos, mat, rot_deg, outline)
 
 
 func build_visuals() -> void:
-	var ink := _mat(INK)
-	var team := _mat(_team_color)
-	var deep := _mat(_team_deep)
-	var chalk := _mat(CHALK)
-	var skin := _mat(SKIN)
+	var ink := ToonMaterials.ink(INK)
+	var team := ToonMaterials.toon(_team_color, 3.0, 0.35)
+	var deep := ToonMaterials.toon(_team_deep, 3.0, 0.25)
+	var chalk := ToonMaterials.toon(CHALK, 2.0, 0.2)
+	var skin := ToonMaterials.toon(SKIN, 3.0, 0.2)
+	var skin_shade := ToonMaterials.toon(SKIN_SHADE, 3.0, 0.15)
+	var metal := ToonMaterials.toon(METAL, 2.0, 0.4)
+	var neon_team := ToonMaterials.neon(_team_color, 0.7)
 
 	# --- skates: boot + 4 wheels each (left/right) ---
 	for side in [-1.0, 1.0]:
-		var x: float = side * 0.22
-		# Boot
-		_add(BoxMesh.new(), Vector3(x, 0.16, 0.02), deep)
+		var x: float = side * 0.24
+		# Boot (team deep with chalk toe cap)
+		_add(BoxMesh.new(), Vector3(x, 0.18, 0.02), deep, Vector3.ZERO, 0.015)
+		var toe := BoxMesh.new()
+		toe.size = Vector3(0.2, 0.12, 0.14)
+		_add(toe, Vector3(x, 0.14, 0.16), chalk, Vector3.ZERO, 0.012)
 		# Wheels (front/back pairs), cylinder axis along X so they roll forward.
 		var wheel := CylinderMesh.new()
-		wheel.top_radius = 0.07
-		wheel.bottom_radius = 0.07
-		wheel.height = 0.06
+		wheel.top_radius = 0.075
+		wheel.bottom_radius = 0.075
+		wheel.height = 0.07
 		wheel.radial_segments = 12
-		for wz in [0.16, -0.16]:
-			_add(wheel, Vector3(x, 0.07, wz), chalk, Vector3(0, 0, 90))
+		for wz in [0.18, -0.18]:
+			_add(wheel, Vector3(x, 0.075, wz), neon_team, Vector3(0, 0, 90), 0.01)
 
-	# --- legs (short, ink) ---
+	# --- legs: padded (ink with team knee pads) ---
 	var leg := BoxMesh.new()
-	leg.size = Vector3(0.16, 0.42, 0.18)
+	leg.size = Vector3(0.17, 0.44, 0.19)
+	var knee := BoxMesh.new()
+	knee.size = Vector3(0.19, 0.14, 0.21)
 	for side in [-1.0, 1.0]:
-		_add(leg, Vector3(side * 0.18, 0.48, 0.0), ink)
+		_add(leg, Vector3(side * 0.19, 0.50, 0.0), ink, Vector3.ZERO, 0.015)
+		_add(knee, Vector3(side * 0.19, 0.42, 0.02), team, Vector3.ZERO, 0.012)
 
-	# --- torso (team-colored jersey) ---
+	# --- hips (ink shorts) ---
+	var hips := BoxMesh.new()
+	hips.size = Vector3(0.44, 0.2, 0.26)
+	_add(hips, Vector3(0, 0.74, 0), ink, Vector3.ZERO, 0.015)
+
+	# --- torso (team-colored jersey, cel-shaded) ---
 	var torso := CapsuleMesh.new()
-	torso.radius = 0.32
-	torso.height = 0.78
-	_add(torso, Vector3(0, 1.02, 0), team)
+	torso.radius = 0.33
+	torso.height = 0.72
+	_add(torso, Vector3(0, 1.06, 0), team, Vector3.ZERO, 0.02)
 
-	# --- shoulders (team deep) ---
+	# --- chest stripe (chalk accent) ---
+	var stripe := BoxMesh.new()
+	stripe.size = Vector3(0.5, 0.1, 0.36)
+	_add(stripe, Vector3(0, 1.12, 0), chalk, Vector3.ZERO, 0.012)
+
+	# --- shoulder pads (team deep) ---
 	var shoulders := BoxMesh.new()
-	shoulders.size = Vector3(0.62, 0.16, 0.34)
-	_add(shoulders, Vector3(0, 1.32, 0), deep)
+	shoulders.size = Vector3(0.66, 0.18, 0.36)
+	_add(shoulders, Vector3(0, 1.36, 0), deep, Vector3.ZERO, 0.018)
+
+	# --- arms (skin with elbow pads) ---
+	var arm := BoxMesh.new()
+	arm.size = Vector3(0.13, 0.4, 0.15)
+	var elbow := BoxMesh.new()
+	elbow.size = Vector3(0.15, 0.12, 0.17)
+	for side in [-1.0, 1.0]:
+		_add(arm, Vector3(side * 0.42, 1.12, 0), skin, Vector3.ZERO, 0.012)
+		_add(elbow, Vector3(side * 0.42, 1.0, 0.02), deep, Vector3.ZERO, 0.01)
 
 	# --- head + helmet ---
 	var head := SphereMesh.new()
@@ -92,19 +110,29 @@ func build_visuals() -> void:
 	head.height = 0.4
 	head.radial_segments = 16
 	head.rings = 8
-	_add(head, Vector3(0, 1.56, 0), skin)
+	_add(head, Vector3(0, 1.60, 0), skin, Vector3.ZERO, 0.015)
 
 	var helmet := SphereMesh.new()
-	helmet.radius = 0.22
-	helmet.height = 0.44
+	helmet.radius = 0.23
+	helmet.height = 0.42
 	helmet.radial_segments = 16
 	helmet.rings = 8
-	_add(helmet, Vector3(0, 1.62, 0), deep)
+	_add(helmet, Vector3(0, 1.66, 0), deep, Vector3.ZERO, 0.018)
+
+	# Helmet stripe (team color)
+	var hstripe := BoxMesh.new()
+	hstripe.size = Vector3(0.06, 0.1, 0.4)
+	_add(hstripe, Vector3(0, 1.82, 0), neon_team, Vector3.ZERO, 0.01)
 
 	# --- visor (forward direction cue, +Z) ---
 	var visor := BoxMesh.new()
-	visor.size = Vector3(0.26, 0.1, 0.06)
-	_add(visor, Vector3(0, 1.54, 0.2), ink)
+	visor.size = Vector3(0.28, 0.1, 0.06)
+	_add(visor, Vector3(0, 1.58, 0.2), ink, Vector3.ZERO, 0.01)
+
+	# --- mouth guard (chalk, below visor) ---
+	var guard := BoxMesh.new()
+	guard.size = Vector3(0.16, 0.06, 0.05)
+	_add(guard, Vector3(0, 1.50, 0.18), chalk, Vector3.ZERO, 0.008)
 
 	# --- back jersey number (readable from behind / chase cam) ---
 	var number := Label3D.new()
@@ -115,7 +143,7 @@ func build_visuals() -> void:
 	number.outline_size = 8
 	number.outline_modulate = INK
 	number.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	number.position = Vector3(0, 1.05, -0.33)
+	number.position = Vector3(0, 1.08, -0.34)
 	number.rotation_degrees = Vector3(0, 180, 0)
 	add_child(number)
 

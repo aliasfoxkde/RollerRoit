@@ -73,7 +73,7 @@ func _setup_skaters() -> void:
 	for i in range(10):
 		var controller = SkaterController.new()
 		controller.skater_id = i
-		controller.team_id = i if i < 5 else 1  # 0-4 Riot, 5-9 Blitz
+		controller.team_id = 0 if i < 5 else 1  # 0-4 Riot, 5-9 Blitz
 		controller.set_config(config)
 		add_child(controller)
 		skater_controllers[i] = controller
@@ -125,7 +125,7 @@ func _position_skaters() -> void:
 
 
 func _get_spawn_position(skater_id: int) -> Vector3:
-	var team_id = skater_id if skater_id < 5 else 1
+	var team_id = 0 if skater_id < 5 else 1
 	var index_in_team = skater_id if skater_id < 5 else skater_id - 5
 
 	var z_offset = (
@@ -312,6 +312,7 @@ func _process(delta: float) -> void:
 	# Animate the crowd.
 	_polish_time += delta
 	arena_polish.animate_crowd(_polish_time)
+
 
 
 func _get_all_skater_data() -> Dictionary:

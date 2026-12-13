@@ -85,7 +85,6 @@ func _setup_zone_tracking() -> void:
 func _process_kickoff(delta: float) -> void:
 	kickoff_timer -= delta
 	_events.match_timer_updated.emit(match_timer)
-
 	if kickoff_timer <= 0.0:
 		_start_playing()
 
