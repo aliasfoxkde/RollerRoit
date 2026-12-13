@@ -24,7 +24,9 @@ var zone_progress_blitz: ProgressBar
 var zone_label_riot: Label
 var zone_label_blitz: Label
 var banner_label: Label
-
+var minimap: Minimap
+var character_name_label: Label
+var character_role_label: Label
 # Telemetry / reference-matching extras.
 var speed_label: Label
 var speed_bar: ProgressBar
@@ -141,6 +143,8 @@ func _create_ui() -> void:
 	_create_phase()
 	_create_speed_panel()
 	_create_bottom_right()
+	_create_minimap()
+	_create_character_card()
 	_create_banner()
 
 
@@ -330,6 +334,31 @@ func _create_banner() -> void:
 	banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(banner_label)
 
+# Top-right circular minimap (reference: arena oval, zone rings, team dots).
+func _create_minimap() -> void:
+	minimap = Minimap.new()
+	minimap.name = "Minimap"
+	minimap.custom_minimum_size = Vector2(120, 120)
+	_apply_anchors(minimap, [1.0, 0.0, 1.0, 0.0], [-140.0, 16.0, -16.0, 136.0])
+	add_child(minimap)
+
+# Bottom-left character card (reference: name + role under portrait).
+func _create_character_card() -> void:
+	var panel := _make_panel([0.0, 1.0, 0.0, 1.0], [16.0, -176.0, 220.0, -116.0],
+		Color(INK.r, INK.g, INK.b, 0.78), RIOT_PINK)
+	panel.name = "CharacterPanel"
+	add_child(panel)
+	character_name_label = _make_label("VOLT", CHALK, 26)
+	character_name_label.name = "CharacterName"
+	character_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_apply_anchors(character_name_label, [0.0, 0.0, 1.0, 0.6], [14.0, 6.0, -14.0, 0.0])
+	panel.add_child(character_name_label)
+	character_role_label = _make_label("SPEEDSTER", RIOT_PINK, 14, false)
+	character_role_label.name = "CharacterRole"
+	character_role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_apply_anchors(character_role_label, [0.0, 0.6, 1.0, 1.0], [14.0, 0.0, -14.0, -6.0])
+	panel.add_child(character_role_label)
+
 
 # --- event wiring (idempotent) ---------------------------------------------
 
@@ -414,6 +443,19 @@ func update_telemetry(speed_kmh: float, boost: float) -> void:
 	if boost_pct_label:
 		boost_pct_label.text = "%d%%" % int(round(boost))
 
+# Per-frame minimap feed from the game root (read-only positions).
+func update_minimap(skater_positions: Dictionary, ball_position: Vector3) -> void:
+	if minimap:
+		minimap.skater_positions = skater_positions
+		minimap.ball_position = ball_position
+		minimap.queue_redraw()
+
+func set_character(name: String, role: String) -> void:
+	if character_name_label:
+		character_name_label.text = name
+	if character_role_label:
+		character_role_label.text = role
+
 
 # --- circular boost gauge ---------------------------------------------------
 
@@ -430,3 +472,36 @@ class BoostGauge extends Control:
 		if frac > 0.001:
 			var start := -PI / 2.0
 			draw_arc(c, r, start, start + TAU * frac, 64, fill_color, 9.0, true)
+
+# --- circular arena minimap --------------------------------------------------
+
+class Minimap extends Control:
+	var skater_positions: Dictionary = {}
+	var ball_position := Vector3.ZERO
+	var arena_half_width := 30.0
+	var arena_half_length := 45.0
+	var zone_center_offset := 30.0
+	var zone_radius := 8.0
+
+	func _draw() -> void:
+		var c := size / 2.0
+		var r := minf(size.x, size.y) / 2.0 - 4.0
+		# Backing disc + ink ring.
+		draw_circle(c, r, Color(0.06, 0.07, 0.09, 0.72))
+		draw_arc(c, r, 0.0, TAU, 48, Color(0.96, 0.94, 0.91, 0.5), 2.0, true)
+		# World -> minimap: x maps to horizontal, z maps to vertical.
+		var map_scale := (r - 6.0) / arena_half_length
+		var to_map := func(p: Vector3) -> Vector2:
+			return Vector2(c.x + p.x * map_scale, c.y + p.z * map_scale)
+		# Zone rings (Riot pink at -z, Blitz lime at +z).
+		draw_circle(to_map.call(Vector3(0, 0, -zone_center_offset)), zone_radius * map_scale,
+			Color(1.0, 0.18, 0.57, 0.25))
+		draw_circle(to_map.call(Vector3(0, 0, zone_center_offset)), zone_radius * map_scale,
+			Color(0.72, 0.96, 0.17, 0.25))
+		# Skater dots.
+		for id in skater_positions:
+			var pos: Vector3 = skater_positions[id]
+			var col := Color(1.0, 0.18, 0.57) if id < 5 else Color(0.72, 0.96, 0.17)
+			draw_circle(to_map.call(pos), 3.5, col)
+		# Ball dot (chalk).
+		draw_circle(to_map.call(ball_position), 3.0, Color(0.96, 0.94, 0.91))

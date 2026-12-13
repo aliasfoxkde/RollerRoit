@@ -253,6 +253,9 @@ func _test_match_scene_instantiates() -> void:
 		and hud.phase_label != null
 		and hud.zone_progress_riot != null
 		and hud.zone_progress_blitz != null
+		and hud.minimap != null
+		and hud.character_name_label != null
+		and hud.character_role_label != null
 	)
 
 	# Events must be connected exactly once (the old "already connected" path).

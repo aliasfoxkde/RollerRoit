@@ -98,6 +98,11 @@ func _setup_ui() -> void:
 	hud = HudPresenter.new()
 	hud.set_match_director(match_director)
 	add_child(hud)
+	hud.minimap.arena_half_width = config.arena_half_width
+	hud.minimap.arena_half_length = config.arena_half_length
+	hud.minimap.zone_center_offset = config.zone_center_offset
+	hud.minimap.zone_radius = config.zone_radius
+	hud.set_character("VOLT", skater_controllers[0].get_data().get_role_name().to_upper())
 
 	# Ball visuals
 	ball_visuals = BallVisuals.new()
@@ -308,6 +313,15 @@ func _process(delta: float) -> void:
 	# Update ball visual
 	var ball_data = ball_controller.get_data()
 	ball_visuals.update_position(ball_data.position)
+
+	# HUD telemetry (read-only): player speed, boost, minimap positions.
+	var player_data = skater_controllers[0].get_data()
+	var speed_kmh = player_data.velocity.length() * 3.6
+	hud.update_telemetry(speed_kmh, player_data.boost_meter)
+	var minimap_positions := {}
+	for player_id in skater_controllers:
+		minimap_positions[player_id] = skater_controllers[player_id].get_data().position
+	hud.update_minimap(minimap_positions, ball_data.position)
 
 	# Animate the crowd.
 	_polish_time += delta
