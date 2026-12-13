@@ -8,7 +8,7 @@ const RIOT_PINK := Color("#FF2E91")
 const RIOT_DEEP := Color("#8F1459")
 const BLITZ_LIME := Color("#B7F52B")
 const BLITZ_DEEP := Color("#527D16")
-const ASPHALT := Color("#3A3C48")
+const ASPHALT := Color("#2E303C")
 const CONCRETE := Color("#B9B4AA")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
@@ -116,6 +116,12 @@ func _build_markings(hw: float, hl: float) -> void:
 	_box(Vector3(0.35, 0.02, hl * 2 - 1), Vector3(-hw + 0.6, y, 0), chalk)
 	_box(Vector3(hw * 2 - 1, 0.02, 0.35), Vector3(0, y, hl - 0.6), chalk)
 	_box(Vector3(hw * 2 - 1, 0.02, 0.35), Vector3(0, y, -hl + 0.6), chalk)
+
+	# Team-colored edge stripes along the sidelines (reference: pink/lime track
+	# markings framing the dark asphalt).
+	var stripe_y := 0.012
+	_box(Vector3(0.5, 0.02, hl * 2 - 1), Vector3(hw - 1.6, stripe_y, 0), ToonMaterials.neon(RIOT_PINK, 0.5))
+	_box(Vector3(0.5, 0.02, hl * 2 - 1), Vector3(-hw + 1.6, stripe_y, 0), ToonMaterials.neon(BLITZ_LIME, 0.5))
 
 
 # --- score zones (neon bullseye) ---------------------------------------------
@@ -230,10 +236,10 @@ func _wall_with_trim(pos: Vector3, size: Vector3, trim_color: Color, wall_mat: M
 # --- lighting + sky ----------------------------------------------------------
 
 func _setup_lighting() -> void:
-	# Strong key light with shadows for readable cel-style contrast.
+	# Bright daytime key light with shadows for readable cel-style contrast.
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-50, -35, 0)
-	key.light_energy = 0.45
+	key.light_energy = 1.1
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 200.0
 	add_child(key)
@@ -241,7 +247,7 @@ func _setup_lighting() -> void:
 	# Soft cool fill from the opposite side.
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-30, 145, 0)
-	fill.light_energy = 0.15
+	fill.light_energy = 0.35
 	add_child(fill)
 
 	var env := Environment.new()
@@ -255,12 +261,12 @@ func _setup_lighting() -> void:
 	sky.sky_material = proc
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.63, 0.7)
-	env.ambient_light_energy = 0.35
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 1.0
+	# Daytime haze: light blue fog so the skyline reads through the distance.
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.16, 0.17, 0.20)
-	env.fog_density = 0.0012
+	env.fog_light_color = Color(0.72, 0.82, 0.92)
+	env.fog_density = 0.0008
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
