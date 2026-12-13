@@ -6,6 +6,7 @@ extends Node
 
 signal ai_decision_made(player_id: int, new_state: AIState, target_pos: Vector3)
 signal pass_requested(player_id: int, target_id: int)
+signal push_requested(player_id: int, target_id: int)
 
 enum AIState {
 	RECOVER,
@@ -107,8 +108,9 @@ func _process_find_ball(skater: SkaterData, ball: BallData, all_skaters: Diction
 			# Support teammate with ball
 			_set_state(AIState.SUPPORT_CARRIER)
 		else:
-			# Opponent has ball - try to intercept or defend
-			_set_state(AIState.DEFEND_ZONE)
+			# Opponent has ball - chase the carrier and push to win it back.
+			target_player_id = carrier_id
+			_set_state(AIState.MARK_OPPONENT)
 	elif ball.is_in_flight():
 		# Try to intercept pass
 		target_position = ball.position
@@ -165,25 +167,32 @@ func _process_attack_zone(_skater: SkaterData, _ball: BallData, _all_skaters: Di
 
 
 func _process_defend_zone(_skater: SkaterData, _ball: BallData, _all_skaters: Dictionary) -> void:
-	# Move to defend own zone
+	# Guard own scoring zone (Riot +Z, Blitz -Z) against the enemy carrier.
 	if config:
 		var zone_center = (
-			Vector3(0, 0, -config.zone_center_offset)
+			Vector3(0, 0, config.zone_center_offset)
 			if team_id == Team.TeamId.RIOT
-			else Vector3(0, 0, config.zone_center_offset)
+			else Vector3(0, 0, -config.zone_center_offset)
 		)
 		target_position = zone_center
 
 
-func _process_mark_opponent(_skater: SkaterData, _ball: BallData, all_skaters: Dictionary) -> void:
-	if target_player_id != -1:
-		var target = all_skaters.get(target_player_id)
-		if target:
-			target_position = target.position
-		else:
-			_set_state(AIState.FIND_BALL)
-	else:
+func _process_mark_opponent(skater: SkaterData, ball: BallData, all_skaters: Dictionary) -> void:
+	if not ball.is_carried():
 		_set_state(AIState.FIND_BALL)
+		return
+	if target_player_id == -1:
+		_set_state(AIState.FIND_BALL)
+		return
+	var target = all_skaters.get(target_player_id)
+	if not target:
+		_set_state(AIState.FIND_BALL)
+		return
+	target_position = target.position
+	# Push the carrier when in range to win the ball back.
+	var push_range = config.push_range if config else 2.0
+	if skater.position.distance_to(target.position) <= push_range and skater.can_push():
+		push_requested.emit(skater_id, target_player_id)
 
 
 func _process_intercept(_skater: SkaterData, ball: BallData, _all_skaters: Dictionary) -> void:

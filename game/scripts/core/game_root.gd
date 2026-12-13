@@ -207,9 +207,10 @@ func _connect_systems() -> void:
 	ball_controller.ball_state_changed.connect(_sync_carrier_flags)
 	contact_resolver.carrier_dropped.connect(_on_carrier_dropped)
 
-	# AI pass requests are routed to the ball controller.
+	# AI pass and push requests are routed to the ball controller and contact resolver.
 	for player_id in skater_brains:
 		skater_brains[player_id].pass_requested.connect(_on_ai_pass_requested)
+		skater_brains[player_id].push_requested.connect(_on_ai_push_requested)
 
 	# Player actions (skater 0): push and pass.
 	var player_controller = skater_controllers[0]
@@ -222,6 +223,11 @@ func _connect_systems() -> void:
 
 func _on_ai_pass_requested(player_id: int, target_id: int) -> void:
 	ball_controller.throw_pass(player_id, target_id)
+
+
+func _on_ai_push_requested(player_id: int, target_id: int) -> void:
+	var attacker = skater_controllers[player_id].get_data()
+	contact_resolver.attempt_push(attacker, skater_controllers[target_id].get_data())
 
 
 func _on_player_push_requested(player_id: int, _direction: Vector3) -> void:
@@ -316,11 +322,17 @@ func _check_ball_pickup() -> void:
 		return
 
 	var ball_pos = ball_controller.get_data().position
+	# Nearest skater in range claims the ball (no iteration-order bias).
+	var nearest_id := -1
+	var nearest_dist := INF
 	for player_id in skater_controllers:
 		var skater = skater_controllers[player_id].get_data()
-		if skater.position.distance_to(ball_pos) < config.catch_radius:
-			ball_controller.pickup(player_id)
-			break
+		var dist = skater.position.distance_to(ball_pos)
+		if dist < config.catch_radius and dist < nearest_dist:
+			nearest_dist = dist
+			nearest_id = player_id
+	if nearest_id != -1:
+		ball_controller.pickup(nearest_id)
 
 
 func _check_zone_control(delta: float) -> void:

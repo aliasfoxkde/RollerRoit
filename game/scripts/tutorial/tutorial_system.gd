@@ -13,7 +13,7 @@ const STEP_TEXT := {
 	TutorialStep.BALL_POSSESSION: "Skate over the ball to pick it up. Maintain possession!",
 	TutorialStep.PASSING: "Press E to pass to your nearest teammate.",
 	TutorialStep.CONTACT: "Press Q to push opponents and break their zone control.",
-	TutorialStep.SCORING: "Hold the ball in the enemy zone for 3 seconds to score!",
+	TutorialStep.SCORING: "Hold the ball in your team's zone for 3 seconds to score!",
 	TutorialStep.COMPLETE: "Tutorial complete! Good luck, skater!",
 }
 

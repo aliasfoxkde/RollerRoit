@@ -15,10 +15,16 @@ var tests_passed: int = 0
 var tests_failed: int = 0
 var simulation_ticks: int = 0
 var max_ticks: int = 15000
+var match_seed: int = 12345
 
 
 func _ready() -> void:
 	print("=== Improved Seeded 5v5 Match Test ===")
+	# Balance evidence runs can override the seed: RR_SEED=777.
+	var env_seed := OS.get_environment("RR_SEED")
+	if env_seed != "":
+		match_seed = int(env_seed)
+	print("Match seed: %d" % match_seed)
 
 	_setup_systems()
 	_run_simulation()
@@ -76,7 +82,15 @@ func _setup_systems() -> void:
 		brain.set_config(config)
 		brain.set_coordinator(team_coordinator)
 		add_child(brain)
+		# Vary AI decisions per match seed (brain rng is per-skater by default).
+		brain.rng.seed = match_seed * 31 + i
+		brain.push_requested.connect(_on_ai_push_requested)
 		skater_brains[i] = brain
+
+	# AI pushes resolve through the contact resolver; drops free the ball.
+	contact_resolver.carrier_dropped.connect(
+		func(player_id: int) -> void: ball_controller.drop(player_id)
+	)
 
 	_assert_bool("systems_initialized", true)
 
@@ -158,15 +172,18 @@ func _check_ball_pickup() -> void:
 
 	var ball_pos = ball_controller.get_data().position
 
+	# Nearest skater in range claims the ball (no iteration-order bias).
+	var nearest_id := -1
+	var nearest_dist := INF
 	for player_id in skater_controllers:
-		var controller = skater_controllers[player_id]
-		var skater = controller.get_data()
-
-		var distance = skater.position.distance_to(ball_pos)
-		if distance < config.catch_radius:
-			ball_controller.pickup(player_id)
-			skater.is_carrier = true
-			break
+		var skater = skater_controllers[player_id].get_data()
+		var dist = skater.position.distance_to(ball_pos)
+		if dist < config.catch_radius and dist < nearest_dist:
+			nearest_dist = dist
+			nearest_id = player_id
+	if nearest_id != -1:
+		ball_controller.pickup(nearest_id)
+		skater_controllers[nearest_id].get_data().is_carrier = true
 
 
 func _check_zone_control(delta: float) -> void:
@@ -185,6 +202,12 @@ func _check_zone_control(delta: float) -> void:
 		director.update_zone_control(team_id, carrier_id, delta)
 	else:
 		director.clear_zone_control(team_id)
+
+
+func _on_ai_push_requested(player_id: int, target_id: int) -> void:
+	contact_resolver.attempt_push(
+		skater_controllers[player_id].get_data(), skater_controllers[target_id].get_data()
+	)
 
 
 func _get_all_skater_data() -> Dictionary:
