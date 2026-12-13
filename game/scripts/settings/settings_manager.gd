@@ -26,7 +26,8 @@ var settings: Dictionary = {
 	"colorblind_mode": "none",  # none, protanopia, deuteranopia, tritanopia
 	"ui_scale": 1.0,
 	"reduce_flashing": false,
-	"high_contrast": false
+	"high_contrast": false,
+	"tutorial_done": false
 }
 
 
@@ -102,5 +103,6 @@ func reset_to_defaults() -> void:
 		"colorblind_mode": "none",
 		"ui_scale": 1.0,
 		"reduce_flashing": false,
-		"high_contrast": false
+		"high_contrast": false,
+		"tutorial_done": false
 	}

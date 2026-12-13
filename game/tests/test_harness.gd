@@ -17,7 +17,7 @@ func _ready() -> void:
 	# Run test suites
 	_run_pure_rule_tests()
 	_run_integration_tests()
-	_run_scene_smoke_tests()
+	await _run_scene_smoke_tests()
 
 	# Print summary
 	print("")
@@ -63,7 +63,33 @@ func _run_scene_smoke_tests() -> void:
 	_test_arena_instantiates()
 	_test_input_map_valid()
 	_test_input_actions_bound()
+	await _test_match_scene_instantiates()
+	await _test_ten_skater_performance()
 
+
+## RR-0406: ten-skater match must sustain >= 55 FPS over a 3-second window.
+func _test_ten_skater_performance() -> void:
+	total_tests += 1
+	var scene = load("res://scenes/match/match.tscn")
+	var root = scene.instantiate()
+	add_child(root)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var frame_count := 0
+	var start_msec := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start_msec < 3000:
+		await get_tree().process_frame
+		frame_count += 1
+	var elapsed_sec := float(Time.get_ticks_msec() - start_msec) / 1000.0
+	var fps := float(frame_count) / elapsed_sec if elapsed_sec > 0.0 else 0.0
+
+	var passed := fps >= 55.0
+	var message := "Ten-skater perf: %.1f FPS over %.1fs (threshold 55)" % [fps, elapsed_sec]
+	if not passed:
+		message = "Ten-skater perf below threshold: %.1f FPS (threshold 55)" % fps
+	_record_test("ten_skater_performance", passed, message)
+	root.queue_free()
 
 func _test_config_validation() -> void:
 	total_tests += 1
@@ -228,6 +254,54 @@ func _test_arena_instantiates() -> void:
 
 	var has_zones = arena.get_zone_center(Team.TeamId.RIOT) != Vector3.ZERO
 	_record_test("arena_instantiates", has_zones, "Arena zones initialize")
+
+
+func _test_match_scene_instantiates() -> void:
+	total_tests += 1
+	var scene = load("res://scenes/match/match.tscn")
+	var root = scene.instantiate()
+	add_child(root)
+	# Let the tree settle so every _ready() (GameRoot + HudPresenter) has fired.
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var has_systems = root.match_director != null and root.ball_controller != null
+	var has_skaters = root.skater_controllers.size() == 10 and root.skater_brains.size() == 10
+
+	# HudPresenter must have built its HUD procedurally (the old "Node not found" path).
+	var hud = root.hud
+	var has_hud = hud != null
+	var has_hud_nodes = has_hud and (
+		hud.score_riot_label != null
+		and hud.score_blitz_label != null
+		and hud.timer_label != null
+		and hud.phase_label != null
+		and hud.zone_progress_riot != null
+		and hud.zone_progress_blitz != null
+		and hud.minimap != null
+		and hud.character_name_label != null
+		and hud.character_role_label != null
+	)
+
+	# Events must be connected exactly once (the old "already connected" path).
+	var events_connected = false
+	if has_hud and root.match_director:
+		var events = root.match_director.get_events()
+		events_connected = (
+			events.score_changed.is_connected(hud._on_score_changed)
+			and events.match_timer_updated.is_connected(hud._on_timer_updated)
+			and events.match_phase_changed.is_connected(hud._on_phase_changed)
+			and events.zone_control_progress.is_connected(hud._on_zone_progress)
+		)
+
+	var passed = has_systems and has_skaters and has_hud and has_hud_nodes and events_connected
+	var message = "Match scene instantiates: systems, 10 skaters, HUD nodes, events wired once"
+	if not passed:
+		message = "Wiring incomplete (systems=%s skaters=%s hud=%s hud_nodes=%s events=%s)" % [
+			has_systems, has_skaters, has_hud, has_hud_nodes, events_connected
+		]
+	_record_test("match_scene_instantiates", passed, message)
+	root.queue_free()
 
 
 func _test_input_map_valid() -> void:

@@ -6,13 +6,15 @@ extends Camera3D
 @export var follow_distance: float = 8.0
 @export var follow_height: float = 4.0
 @export var damping: float = 5.0
-@export var look_ahead: float = 2.0
+@export var look_ahead: float = 3.0
+@export var field_of_view: float = 70.0
 
 var _current_position: Vector3
 var _current_target: Vector3
 
 
 func _ready() -> void:
+	fov = field_of_view
 	if target:
 		_current_position = target.global_position + Vector3(0, follow_height, follow_distance)
 		_current_target = target.global_position

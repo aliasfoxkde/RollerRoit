@@ -72,3 +72,7 @@ func reset_for_kickoff(spawn_pos: Vector3) -> void:
 	stun_timer = 0.0
 	push_cooldown = 0.0
 	boost_meter = 100.0
+	# Face the ball at center so kickoff reads as "about to contest".
+	var to_center = Vector3.ZERO - spawn_pos
+	if to_center.length() > 0.01:
+		facing = atan2(to_center.x, to_center.z)

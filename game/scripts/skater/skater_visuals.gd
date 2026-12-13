@@ -1,74 +1,159 @@
 class_name SkaterVisuals
 extends Node3D
-## Skater representation: team-colored body, deep-tone helmet, chalk facing
-## cone and a carrier ring. Readability per docs/art/art-bible.md: team ID and
-## possession must read at gameplay distance.
+## Comic cel-shaded roller-derby skater matching the art reference:
+## black tank top with team-colored RR logo, team shorts, skin legs with
+## ink knee/elbow pads, team headband over spiky hair, team-colored skate
+## boots with neon wheels. Built facing +Z at local origin (feet on ground).
+## The parent SkaterController drives position and facing (rotation.y); this
+## node only builds geometry. Ink outlines via ToonMaterials for the comic look.
 
+const RIOT_PINK := Color("#FF2E91")
+const RIOT_DEEP := Color("#8F1459")
+const BLITZ_LIME := Color("#B7F52B")
+const BLITZ_DEEP := Color("#527D16")
+const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
+const SKIN := Color("#E8B892")
+const SKIN_SHADE := Color("#C99873")
+const HAIR := Color("#2A2028")
 
 var skater_id: int = 0
 var team_id: int = 0
-var body_mesh: MeshInstance3D
-var direction_indicator: MeshInstance3D
-var carrier_ring: MeshInstance3D
+
+var _team_color: Color
+var _team_deep: Color
 
 
 func _ready() -> void:
+	if team_id == Team.TeamId.RIOT:
+		_team_color = RIOT_PINK
+		_team_deep = RIOT_DEEP
+	else:
+		_team_color = BLITZ_LIME
+		_team_deep = BLITZ_DEEP
 	build_visuals()
 
 
+func _add(mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO,
+		outline := 0.0) -> MeshInstance3D:
+	return ToonMaterials.outlined(self, mesh, pos, mat, rot_deg, outline)
+
+
 func build_visuals() -> void:
-	var team_color: Color = Team.TEAM_COLORS[team_id]
-	var deep_color: Color = Team.TEAM_DEEP_COLORS[team_id]
+	var ink := ToonMaterials.ink(INK)
+	var team := ToonMaterials.toon(_team_color, 3.0, 0.35)
+	var deep := ToonMaterials.toon(_team_deep, 3.0, 0.25)
+	var chalk := ToonMaterials.toon(CHALK, 2.0, 0.2)
+	var skin := ToonMaterials.toon(SKIN, 3.0, 0.2)
+	var skin_shade := ToonMaterials.toon(SKIN_SHADE, 3.0, 0.15)
+	var hair := ToonMaterials.toon(HAIR, 2.0, 0.15)
+	var neon_team := ToonMaterials.neon(_team_color, 0.7)
 
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.4
-	capsule.height = 1.8
-	body_mesh = MeshInstance3D.new()
-	body_mesh.mesh = capsule
-	body_mesh.position = Vector3(0, 0.9, 0)
-	body_mesh.material_override = _mat(team_color)
-	add_child(body_mesh)
+	# --- skates: team-colored boot + neon wheels each (left/right) ---
+	for side in [-1.0, 1.0]:
+		var x: float = side * 0.24
+		# Boot (team color with ink sole)
+		_add(BoxMesh.new(), Vector3(x, 0.18, 0.02), team, Vector3.ZERO, 0.015)
+		var sole := BoxMesh.new()
+		sole.size = Vector3(0.22, 0.06, 0.44)
+		_add(sole, Vector3(x, 0.06, 0.0), ink, Vector3.ZERO, 0.01)
+		# Wheels (front/back pairs), cylinder axis along X so they roll forward.
+		var wheel := CylinderMesh.new()
+		wheel.top_radius = 0.075
+		wheel.bottom_radius = 0.075
+		wheel.height = 0.07
+		wheel.radial_segments = 12
+		for wz in [0.18, -0.18]:
+			_add(wheel, Vector3(x, 0.075, wz), neon_team, Vector3(0, 0, 90), 0.01)
 
-	var helmet := SphereMesh.new()
-	helmet.radius = 0.24
-	helmet.height = 0.48
-	var head := MeshInstance3D.new()
-	head.mesh = helmet
-	head.position = Vector3(0, 1.85, 0)
-	head.material_override = _mat(deep_color)
-	add_child(head)
+	# --- legs: skin with ink knee pads (reference: bare legs, dark pads) ---
+	var leg := BoxMesh.new()
+	leg.size = Vector3(0.17, 0.44, 0.19)
+	var knee := BoxMesh.new()
+	knee.size = Vector3(0.19, 0.14, 0.21)
+	for side in [-1.0, 1.0]:
+		_add(leg, Vector3(side * 0.19, 0.50, 0.0), skin, Vector3.ZERO, 0.015)
+		_add(knee, Vector3(side * 0.19, 0.42, 0.02), ink, Vector3.ZERO, 0.012)
 
-	var cone := PrismMesh.new()
-	cone.size = Vector3(0.3, 0.3, 0.6)
-	direction_indicator = MeshInstance3D.new()
-	direction_indicator.mesh = cone
-	direction_indicator.position = Vector3(0, 1.2, 0.5)
-	direction_indicator.material_override = _mat(Color(1, 1, 1, 0.85))
-	add_child(direction_indicator)
+	# --- hips (team shorts) ---
+	var hips := BoxMesh.new()
+	hips.size = Vector3(0.44, 0.22, 0.26)
+	_add(hips, Vector3(0, 0.74, 0), team, Vector3.ZERO, 0.015)
 
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.5
-	ring.outer_radius = 0.62
-	carrier_ring = MeshInstance3D.new()
-	carrier_ring.mesh = ring
-	carrier_ring.position = Vector3(0, 0.06, 0)
-	carrier_ring.rotation_degrees = Vector3(-90, 0, 0)
-	carrier_ring.material_override = _mat(CHALK)
-	carrier_ring.visible = false
-	add_child(carrier_ring)
+	# --- torso (black tank top, cel-shaded) ---
+	var torso := CapsuleMesh.new()
+	torso.radius = 0.33
+	torso.height = 0.72
+	_add(torso, Vector3(0, 1.06, 0), ink, Vector3.ZERO, 0.02)
+
+	# --- chest logo (RR, team color on black tank) ---
+	var logo := Label3D.new()
+	logo.text = "RR"
+	logo.font_size = 56
+	logo.pixel_size = 0.0045
+	logo.modulate = _team_color
+	logo.outline_size = 8
+	logo.outline_modulate = INK
+	logo.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	logo.position = Vector3(0, 1.14, 0.34)
+	add_child(logo)
+
+	# --- arms (skin with ink elbow pads) ---
+	var arm := BoxMesh.new()
+	arm.size = Vector3(0.13, 0.4, 0.15)
+	var elbow := BoxMesh.new()
+	elbow.size = Vector3(0.15, 0.12, 0.17)
+	for side in [-1.0, 1.0]:
+		_add(arm, Vector3(side * 0.42, 1.12, 0), skin, Vector3.ZERO, 0.012)
+		_add(elbow, Vector3(side * 0.42, 1.0, 0.02), ink, Vector3.ZERO, 0.01)
+
+	# --- head: skin sphere, team headband, spiky hair (reference look) ---
+	var head := SphereMesh.new()
+	head.radius = 0.2
+	head.height = 0.4
+	head.radial_segments = 16
+	head.rings = 8
+	_add(head, Vector3(0, 1.60, 0), skin, Vector3.ZERO, 0.015)
+
+	# Headband (team color) around the forehead.
+	var band := CylinderMesh.new()
+	band.top_radius = 0.205
+	band.bottom_radius = 0.205
+	band.height = 0.07
+	band.radial_segments = 16
+	_add(band, Vector3(0, 1.70, 0), neon_team, Vector3.ZERO, 0.01)
+
+	# Spiky hair: dark prisms fanning back from the crown.
+	var spike: PrismMesh = PrismMesh.new()
+	spike.size = Vector3(0.12, 0.22, 0.12)
+	for i in range(5):
+		var t := float(i) / 4.0
+		var sx := lerpf(-0.14, 0.14, t)
+		var lean := lerpf(-35.0, 35.0, t)
+		_add(spike, Vector3(sx, 1.82, -0.04), hair, Vector3(-55.0, lean, 0), 0.008)
+
+	# --- eyes (ink, forward direction cue, +Z) ---
+	var eye := BoxMesh.new()
+	eye.size = Vector3(0.05, 0.06, 0.03)
+	_add(eye, Vector3(-0.08, 1.62, 0.18), ink, Vector3.ZERO, 0.006)
+	_add(eye, Vector3(0.08, 1.62, 0.18), ink, Vector3.ZERO, 0.006)
+
+	# --- back jersey number (readable from behind / chase cam) ---
+	var number := Label3D.new()
+	number.text = str(skater_id + 1)
+	number.font_size = 64
+	number.pixel_size = 0.006
+	number.modulate = CHALK
+	number.outline_size = 8
+	number.outline_modulate = INK
+	number.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	number.position = Vector3(0, 1.08, -0.34)
+	number.rotation_degrees = Vector3(0, 180, 0)
+	add_child(number)
 
 
-func _mat(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	return mat
-
-
-func update_visuals(position: Vector3, facing: float) -> void:
+func update_visuals(position: Vector3, _facing: float) -> void:
+	# Position sync. Facing is driven by the parent SkaterController
+	# (rotation.y = data.facing); re-applying it here would double-rotate,
+	# so this node keeps local rotation at zero and inherits the parent's.
 	global_position = position
-	rotation.y = facing
-
-
-func set_carrier(is_carrier: bool) -> void:
-	carrier_ring.visible = is_carrier

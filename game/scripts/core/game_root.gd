@@ -15,9 +15,16 @@ var skater_visuals: Dictionary = {}  # player_id -> SkaterVisuals
 var hud: HudPresenter
 var chase_camera: ChaseCamera
 var arena_visuals: ArenaVisuals
+var arena_polish: ArenaPolish
+var _polish_time := 0.0
 var ball_visuals: BallVisuals
-var impact_vfx: ImpactVFX
+var vfx_director: VfxDirector
 var player_input: PlayerInput
+var settings_manager: SettingsManager
+var tutorial: TutorialSystem
+var tutorial_panel: Panel
+var tutorial_label: Label
+var _tutorial_started := false
 
 
 func _ready() -> void:
@@ -33,6 +40,12 @@ func _ready() -> void:
 
 func _setup_config() -> void:
 	config = GameConfig.new()
+	# Persisted settings override match defaults before validation.
+	settings_manager = SettingsManager.new()
+	add_child(settings_manager)
+	settings_manager.load_settings()
+	config.match_duration_seconds = settings_manager.get_setting("match_duration")
+	config.target_score = settings_manager.get_setting("target_score")
 	config.validate()
 
 
@@ -57,11 +70,20 @@ func _setup_systems() -> void:
 	ball_controller.set_config(config)
 	add_child(ball_controller)
 
+	vfx_director = VfxDirector.new()
+	vfx_director.set_match_director(match_director)
+	vfx_director.set_ball_controller(ball_controller)
+	vfx_director.set_contact_resolver(contact_resolver)
+	add_child(vfx_director)
+
 
 func _setup_arena() -> void:
 	arena_visuals = ArenaVisuals.new()
 	arena_visuals.set_config(config)
 	add_child(arena_visuals)
+
+	arena_polish = ArenaPolish.new()
+	add_child(arena_polish)
 
 
 func _setup_skaters() -> void:
@@ -69,7 +91,7 @@ func _setup_skaters() -> void:
 	for i in range(10):
 		var controller = SkaterController.new()
 		controller.skater_id = i
-		controller.team_id = Team.TeamId.RIOT if i < 5 else Team.TeamId.BLITZ
+		controller.team_id = 0 if i < 5 else 1  # 0-4 Riot, 5-9 Blitz
 		controller.set_config(config)
 		add_child(controller)
 		skater_controllers[i] = controller
@@ -94,14 +116,13 @@ func _setup_ui() -> void:
 	hud = HudPresenter.new()
 	hud.set_match_director(match_director)
 	add_child(hud)
+	hud.minimap.arena_half_width = config.arena_half_width
+	hud.minimap.arena_half_length = config.arena_half_length
+	_setup_tutorial_overlay()
 
 	# Ball visuals
 	ball_visuals = BallVisuals.new()
 	add_child(ball_visuals)
-
-	# Impact/score/pass VFX
-	impact_vfx = ImpactVFX.new()
-	add_child(impact_vfx)
 
 	chase_camera = ChaseCamera.new()
 	add_child(chase_camera)
@@ -117,7 +138,7 @@ func _setup_input() -> void:
 
 
 func _position_skaters() -> void:
-	# Position skaters at spawn locations
+	# Position skaters at spawn locations (data position drives AI and visuals).
 	for i in range(10):
 		var controller = skater_controllers[i]
 		var spawn_pos = _get_spawn_position(i)
@@ -126,8 +147,42 @@ func _position_skaters() -> void:
 		controller.get_data().velocity = Vector3.ZERO
 
 
+func _setup_tutorial_overlay() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	tutorial_panel = Panel.new()
+	tutorial_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	tutorial_panel.offset_left = -420.0
+	tutorial_panel.offset_top = 120.0
+	tutorial_panel.offset_right = 420.0
+	tutorial_panel.offset_bottom = 176.0
+	tutorial_panel.visible = false
+	layer.add_child(tutorial_panel)
+	tutorial_label = Label.new()
+	tutorial_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tutorial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tutorial_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tutorial_label.add_theme_font_size_override("font_size", 20)
+	tutorial_panel.add_child(tutorial_label)
+	tutorial = TutorialSystem.new()
+	add_child(tutorial)
+	tutorial.tutorial_step_changed.connect(_on_tutorial_step)
+	tutorial.tutorial_completed.connect(_on_tutorial_completed)
+
+
+func _on_tutorial_step(_step: int) -> void:
+	tutorial_panel.visible = tutorial.is_tutorial_active()
+	tutorial_label.text = tutorial.get_step_text()
+
+
+func _on_tutorial_completed() -> void:
+	tutorial_panel.visible = false
+	settings_manager.set_setting("tutorial_done", true)
+	settings_manager.save_settings()
+
+
 func _get_spawn_position(skater_id: int) -> Vector3:
-	var team_id = Team.TeamId.RIOT if skater_id < 5 else Team.TeamId.BLITZ
+	var team_id = 0 if skater_id < 5 else 1
 	var index_in_team = skater_id if skater_id < 5 else skater_id - 5
 
 	var z_offset = (
@@ -151,8 +206,6 @@ func _connect_systems() -> void:
 	# Possession flags derive from ball state (single source of truth).
 	ball_controller.ball_state_changed.connect(_sync_carrier_flags)
 	contact_resolver.carrier_dropped.connect(_on_carrier_dropped)
-	contact_resolver.push_landed.connect(_on_push_landed)
-	match_director.get_events().score_changed.connect(_on_score_vfx)
 
 	# AI pass requests are routed to the ball controller.
 	for player_id in skater_brains:
@@ -169,7 +222,6 @@ func _connect_systems() -> void:
 
 func _on_ai_pass_requested(player_id: int, target_id: int) -> void:
 	ball_controller.throw_pass(player_id, target_id)
-	_emit_pass_trail(player_id, target_id)
 
 
 func _on_player_push_requested(player_id: int, _direction: Vector3) -> void:
@@ -198,31 +250,6 @@ func _on_player_pass_requested(player_id: int) -> void:
 	var target_id = _select_pass_target(player_id)
 	if target_id != -1:
 		ball_controller.throw_pass(player_id, target_id)
-		_emit_pass_trail(player_id, target_id)
-
-
-func _emit_pass_trail(from_id: int, to_id: int) -> void:
-	var from_pos = skater_controllers[from_id].global_position
-	var to_pos = skater_controllers[to_id].global_position
-	var team_id: int = skater_controllers[from_id].team_id
-	impact_vfx.emit_pass_trail(
-		from_pos + Vector3(0, 1.0, 0), to_pos + Vector3(0, 1.0, 0), Team.TEAM_COLORS[team_id]
-	)
-
-
-func _on_push_landed(attacker_id: int, target_id: int) -> void:
-	var target = skater_controllers[target_id]
-	var attacker_team: int = skater_controllers[attacker_id].team_id
-	impact_vfx.emit_impact(
-		target.global_position + Vector3(0, 1.0, 0), Team.TEAM_COLORS[attacker_team], 1.2
-	)
-
-
-func _on_score_vfx(team_id: int, _score: int) -> void:
-	var zone_center = arena_rules.get_zone_center(team_id)
-	impact_vfx.emit_score_effect(
-		Vector3(zone_center.x, 1.0, zone_center.z), Team.TEAM_COLORS[team_id]
-	)
 
 
 func _select_pass_target(passer_id: int) -> int:
@@ -273,14 +300,15 @@ func _sync_carrier_flags(_new_state: BallData.State) -> void:
 
 func _on_carrier_dropped(player_id: int) -> void:
 	ball_controller.drop(player_id)
-	impact_vfx.emit_impact(
-		ball_controller.get_data().position, Color("#F4F0E8"), 0.6
-	)
 
 
 func _on_match_phase_changed(new_phase: int) -> void:
 	if new_phase == MatchEvents.MatchPhase.KICKOFF:
 		ball_controller.reset_ball()
+	if new_phase == MatchEvents.MatchPhase.PLAYING and not _tutorial_started:
+		_tutorial_started = true
+		if not settings_manager.get_setting("tutorial_done"):
+			tutorial.start_tutorial()
 
 
 func _check_ball_pickup() -> void:
@@ -339,11 +367,15 @@ func _process(delta: float) -> void:
 		var controller = skater_controllers[player_id]
 		var visuals = skater_visuals[player_id]
 		visuals.update_visuals(controller.global_position, controller.data.facing)
-		visuals.set_carrier(controller.get_data().is_carrier)
 
 	# Update ball visual
 	var ball_data = ball_controller.get_data()
 	ball_visuals.update_position(ball_data.position)
+
+	# Animate the crowd.
+	_polish_time += delta
+	arena_polish.animate_crowd(_polish_time)
+
 
 
 func _get_all_skater_data() -> Dictionary:

@@ -1,88 +1,353 @@
 class_name ArenaPolish
 extends Node3D
-## Arena decoration and polish elements.
+## Stadium atmosphere matching the art reference: packed tiered stands with a
+## dense multimesh crowd, neon "ROLLER RIOT" billboards and team banners,
+## jumbotron screens, corner floodlight towers, sky clouds and a close,
+## colorful city skyline. Decorative only — never mutates gameplay state.
 
-var graffiti_instances: Array[Node3D] = []
-var signage_instances: Array[Node3D] = []
-var crowd_instances: Array[Node3D] = []
+const INK := Color("#101116")
+const CHALK := Color("#F4F0E8")
+const RIOT := Color("#FF2E91")
+const BLITZ := Color("#B7F52B")
+const CYAN := Color("#36D9F2")
+const CONCRETE := Color("#3B3835")
+const CONCRETE_DARK := Color("#262422")
+const SKYLINE := Color("#4A5A78")
+const SKYLINE_FAR := Color("#6E7E9C")
+
+# Match the greybox arena extents (see GameConfig defaults).
+const ARENA_HALF_WIDTH := 30.0
+const ARENA_HALF_LENGTH := 45.0
+
+# Crowd: one multimesh per palette color (body) + one ink head multimesh.
+const CROWD_COLORS := [RIOT, BLITZ, CYAN, CHALK, Color("#FFB13D"), Color("#9B5DE5")]
+var _body_meshes: Array[MultiMeshInstance3D] = []
+var _head_mesh: MultiMeshInstance3D
+var _crowd_base: Array[Vector3] = []
+var _crowd_phase: Array[float] = []
+var _crowd_color_at: Array[int] = []
+var _crowd_cursor_at: Array[int] = []
 
 
 func _ready() -> void:
-	_create_graffiti()
-	_create_signage()
-	_create_crowd_silhouettes()
+	_create_stands()
+	_create_crowd()
+	_create_billboards()
+	_create_floodlights()
+	_create_clouds()
+	_create_skyline()
 
 
-func _create_graffiti() -> void:
-	# Create graffiti decals on walls
-	# Note: SVG assets are outside the Godot project; use procedural geometry instead
+# --- tiered stands -----------------------------------------------------------
 
-	for i in range(8):
-		var sprite = Sprite3D.new()
-		sprite.name = "Graffiti%d" % i
+func _create_stands() -> void:
+	# Concrete tiers rising outward/upward around the arena perimeter, with
+	# neon team trim on the front edge of each tier for signage density.
+	var tiers := 6
+	var tier_h := 1.2
+	var tier_d := 2.6
+	for t in range(tiers):
+		var y := t * tier_h + tier_h / 2.0
+		var out := 4.0 + t * tier_d
+		var mat := _concrete_mat() if t % 2 == 0 else _concrete_mat(CONCRETE_DARK)
+		# Long sides (east/west)
+		var side_len := ARENA_HALF_LENGTH * 2 + out * 2
+		_box(Vector3(tier_d, tier_h, side_len), Vector3(ARENA_HALF_WIDTH + out, y, 0), mat)
+		_box(Vector3(tier_d, tier_h, side_len), Vector3(-ARENA_HALF_WIDTH - out, y, 0), mat)
+		# Short ends (north/south)
+		var end_len := ARENA_HALF_WIDTH * 2 + 2.0
+		_box(Vector3(end_len, tier_h, tier_d), Vector3(0, y, ARENA_HALF_LENGTH + out), mat)
+		_box(Vector3(end_len, tier_h, tier_d), Vector3(0, y, -ARENA_HALF_LENGTH - out), mat)
+		# Neon trim strip on the inner face of every tier.
+		var trim := ToonMaterials.neon(CYAN if t % 2 == 0 else RIOT, 0.5)
+		_box(Vector3(0.15, 0.12, side_len), Vector3(ARENA_HALF_WIDTH + out - tier_d / 2.0, y + tier_h / 2.0, 0), trim)
+		_box(Vector3(0.15, 0.12, side_len), Vector3(-ARENA_HALF_WIDTH - out + tier_d / 2.0, y + tier_h / 2.0, 0), trim)
+		_box(Vector3(end_len, 0.12, 0.15), Vector3(0, y + tier_h / 2.0, ARENA_HALF_LENGTH + out - tier_d / 2.0), trim)
+		_box(Vector3(end_len, 0.12, 0.15), Vector3(0, y + tier_h / 2.0, -ARENA_HALF_LENGTH + out - tier_d / 2.0 + tier_d), trim)
 
-		# Position around arena walls
-		var angle = (float(i) / 8.0) * TAU
-		var radius = 28.0
-		sprite.position = Vector3(cos(angle) * radius, 2.0 + randf() * 2.0, sin(angle) * radius)
-		sprite.rotation = Vector3(0, -angle + PI / 2, 0)
-		sprite.scale = Vector3(3, 3, 3)
 
-		add_child(sprite)
-		graffiti_instances.append(sprite)
-
-
-func _create_signage() -> void:
-	# Create team signage and score displays
-	var riot_sign = _create_team_sign("RIOT", Color("#FF2E91"), Vector3(0, 8, -35))
-	var blitz_sign = _create_team_sign("BLITZ", Color("#B7F52B"), Vector3(0, 8, 35))
-
-	signage_instances.append(riot_sign)
-	signage_instances.append(blitz_sign)
+func _concrete_mat(color := CONCRETE) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	# Reference stands read as flat dark masses; unshaded keeps them quiet
+	# behind the colorful crowd.
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.roughness = 0.95
+	m.metallic = 0.0
+	return m
 
 
-func _create_team_sign(team_name: String, color: Color, position: Vector3) -> Node3D:
-	var sign_node = Node3D.new()
-	sign_node.position = position
+func _box(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var inst := MeshInstance3D.new()
+	inst.mesh = mesh
+	inst.position = pos
+	inst.material_override = mat
+	add_child(inst)
+	return inst
 
-	var label = Label3D.new()
-	label.text = team_name
-	label.font_size = 64
+
+# --- crowd (multimesh, dense) -------------------------------------------------
+
+func _create_crowd() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1337
+	# Gather member positions first so bodies/heads share one transform list.
+	var positions: Array[Vector3] = []
+	var color_idx: Array[int] = []
+	# Long sides (east/west): 6 rows x 48 per row.
+	for side in [-1.0, 1.0]:
+		for row in range(6):
+			var x: float = side * (ARENA_HALF_WIDTH + 4.6 + row * 2.6)
+			var y: float = row * 1.2 + 0.5
+			for i in range(48):
+				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 47.0)
+				positions.append(Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6)))
+				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
+	# Short ends (north/south): 5 rows x 36 per row.
+	for side in [-1.0, 1.0]:
+		for row in range(5):
+			var z: float = side * (ARENA_HALF_LENGTH + 4.6 + row * 2.6)
+			var y: float = row * 1.2 + 0.5
+			for i in range(36):
+				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 35.0)
+				positions.append(Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6)))
+				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
+
+	# One multimesh per palette color for bodies; heads share one ink multimesh.
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.height = 1.0
+	body_mesh.radius = 0.24
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.15
+	head_mesh.height = 0.3
+	var head_mat := ToonMaterials.ink(Color(0.15, 0.15, 0.18))
+
+	for ci in range(CROWD_COLORS.size()):
+		var count := 0
+		for k in range(color_idx.size()):
+			if color_idx[k] == ci:
+				count += 1
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = body_mesh
+		mm.instance_count = count
+		var inst := MultiMeshInstance3D.new()
+		inst.multimesh = mm
+		inst.material_override = ToonMaterials.ink(CROWD_COLORS[ci])
+		add_child(inst)
+		_body_meshes.append(inst)
+
+	_head_mesh = MultiMeshInstance3D.new()
+	var hm := MultiMesh.new()
+	hm.transform_format = MultiMesh.TRANSFORM_3D
+	hm.mesh = head_mesh
+	hm.instance_count = positions.size()
+	_head_mesh.multimesh = hm
+	_head_mesh.material_override = head_mat
+	add_child(_head_mesh)
+
+	# Fill transforms; remember base positions for the bob animation.
+	var body_cursor := {}
+	for ci in range(CROWD_COLORS.size()):
+		body_cursor[ci] = 0
+	for k in range(positions.size()):
+		var p: Vector3 = positions[k]
+		var ci: int = color_idx[k]
+		var body_inst: MultiMeshInstance3D = _body_meshes[ci]
+		var bm: MultiMesh = body_inst.multimesh
+		bm.set_instance_transform(body_cursor[ci], Transform3D(Basis(), p + Vector3(0, 0.5, 0)))
+		_crowd_color_at.append(ci)
+		_crowd_cursor_at.append(body_cursor[ci])
+		body_cursor[ci] += 1
+		_head_mesh.multimesh.set_instance_transform(k, Transform3D(Basis(), p + Vector3(0, 1.15, 0)))
+		_crowd_base.append(p)
+		_crowd_phase.append(float(k) * 0.37)
+
+
+# --- neon billboards + jumbotrons ---------------------------------------------
+
+func _create_billboards() -> void:
+	# Large "ROLLER RIOT" neon signs above the stands on both long sides.
+	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(ARENA_HALF_WIDTH + 16, 13, -20), -PI / 2.0)
+	_add_billboard("ROLLER\nRIOT", BLITZ, Vector3(ARENA_HALF_WIDTH + 16, 13, 20), -PI / 2.0)
+	_add_billboard("ROLLER\nRIOT", BLITZ, Vector3(-ARENA_HALF_WIDTH - 16, 13, -20), PI / 2.0)
+	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(-ARENA_HALF_WIDTH - 16, 13, 20), PI / 2.0)
+	# Team banners above each home end.
+	_add_billboard("RIOT", RIOT, Vector3(0, 12, -ARENA_HALF_LENGTH - 10), 0.0)
+	_add_billboard("BLITZ", BLITZ, Vector3(0, 12, ARENA_HALF_LENGTH + 10), PI)
+	# Small sponsor boards ringing the track.
+	_add_billboard("RR", CYAN, Vector3(ARENA_HALF_WIDTH + 6, 4.5, -34), -PI / 2.0, 6.0, 2.4)
+	_add_billboard("RR", CHALK, Vector3(-ARENA_HALF_WIDTH - 6, 4.5, 34), PI / 2.0, 6.0, 2.4)
+	_add_billboard("5v5", BLITZ, Vector3(14, 4.5, -ARENA_HALF_LENGTH - 6), 0.0, 6.0, 2.4)
+	_add_billboard("5v5", RIOT, Vector3(-14, 4.5, ARENA_HALF_LENGTH + 6), PI, 6.0, 2.4)
+	# Jumbotron screens at the corners.
+	_add_jumbotron(Vector3(ARENA_HALF_WIDTH + 10, 11, ARENA_HALF_LENGTH + 6))
+	_add_jumbotron(Vector3(-ARENA_HALF_WIDTH - 10, 11, -ARENA_HALF_LENGTH - 6))
+
+
+func _add_billboard(text: String, color: Color, pos: Vector3, yaw: float,
+		w := 14.0, h := 6.0) -> void:
+	var sign_node := Node3D.new()
+	sign_node.position = pos
+	sign_node.rotation.y = yaw
+
+	# Dark panel backing.
+	var panel := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(w, h, 0.4)
+	panel.mesh = box
+	panel.material_override = ToonMaterials.ink(INK)
+	sign_node.add_child(panel)
+
+	# Neon frame.
+	var frame := MeshInstance3D.new()
+	var fbox := BoxMesh.new()
+	fbox.size = Vector3(w + 0.6, h + 0.6, 0.3)
+	frame.mesh = fbox
+	frame.position = Vector3(0, 0, -0.1)
+	frame.material_override = ToonMaterials.neon(color, 0.8)
+	sign_node.add_child(frame)
+
+	# Glowing text.
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 110
+	label.pixel_size = 0.025 * (w / 14.0)
 	label.modulate = color
-	label.outline_size = 8
+	label.outline_size = 14
+	label.outline_modulate = INK
+	label.position = Vector3(0, 0, 0.3)
 	sign_node.add_child(label)
 
-	return sign_node
+	add_child(sign_node)
 
 
-func _create_crowd_silhouettes() -> void:
-	# Create simple crowd silhouettes around arena
-	for i in range(40):
-		var silhouette = MeshInstance3D.new()
-		silhouette.name = "Crowd%d" % i
+func _add_jumbotron(pos: Vector3) -> void:
+	var node := Node3D.new()
+	node.position = pos
+	# Screen backing.
+	var screen := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(8, 5, 0.5)
+	screen.mesh = box
+	screen.material_override = ToonMaterials.ink(Color(0.05, 0.05, 0.08))
+	node.add_child(screen)
+	# Cyan glow border.
+	var border := MeshInstance3D.new()
+	var bbox := BoxMesh.new()
+	bbox.size = Vector3(8.5, 5.5, 0.4)
+	border.mesh = bbox
+	border.position = Vector3(0, 0, -0.1)
+	border.material_override = ToonMaterials.neon(CYAN, 0.7)
+	node.add_child(border)
+	# Support pole.
+	var pole := MeshInstance3D.new()
+	var pbox := BoxMesh.new()
+	pbox.size = Vector3(0.5, 8, 0.5)
+	pole.mesh = pbox
+	pole.position = Vector3(0, -6.5, 0)
+	pole.material_override = ToonMaterials.ink(Color(0.2, 0.2, 0.24))
+	node.add_child(pole)
+	add_child(node)
 
-		var mesh = CapsuleMesh.new()
-		mesh.height = 1.5
-		mesh.radius = 0.3
-		silhouette.mesh = mesh
 
-		# Position in stands around arena
-		var angle = (float(i) / 40.0) * TAU
-		var radius = 32.0 + randf() * 3.0
-		silhouette.position = Vector3(cos(angle) * radius, 1.0 + randf() * 2.0, sin(angle) * radius)
+# --- corner floodlight towers --------------------------------------------------
 
-		var material = StandardMaterial3D.new()
-		material.albedo_color = Color(0.2, 0.2, 0.2, 0.8)
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		silhouette.material_override = material
+func _create_floodlights() -> void:
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			var pos := Vector3(sx * (ARENA_HALF_WIDTH + 18), 0, sz * (ARENA_HALF_LENGTH + 14))
+			var pole := _box(Vector3(0.8, 22, 0.8), pos + Vector3(0, 11, 0),
+					ToonMaterials.ink(Color(0.22, 0.22, 0.26)))
+			pole.rotation.y = 0.0
+			# Light head: chalk panel with neon rim, aimed at the arena.
+			var head := _box(Vector3(4.5, 2.6, 0.6), pos + Vector3(0, 22.5, 0),
+					ToonMaterials.neon(CHALK, 0.9))
+			head.rotation.y = atan2(-pos.x, -pos.z)
+			var rim := _box(Vector3(5.0, 3.1, 0.4), pos + Vector3(0, 22.5, 0),
+					ToonMaterials.neon(CYAN, 0.6))
+			rim.rotation.y = head.rotation.y
+			rim.position += Vector3(sin(head.rotation.y), 0, cos(head.rotation.y)) * -0.2
 
-		add_child(silhouette)
-		crowd_instances.append(silhouette)
 
+# --- sky clouds ----------------------------------------------------------------
+
+func _create_clouds() -> void:
+	# Flat chalk puffs high in the sky for the bright daytime reference look.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1, 1, 1, 0.85)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	for i in range(10):
+		var angle := (float(i) / 10.0) * TAU + rng.randf_range(-0.2, 0.2)
+		var dist := rng.randf_range(150.0, 260.0)
+		var puff := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = rng.randf_range(10.0, 22.0)
+		sphere.height = sphere.radius * 0.5
+		puff.mesh = sphere
+		puff.position = Vector3(cos(angle) * dist, rng.randf_range(60.0, 110.0), sin(angle) * dist)
+		puff.material_override = mat
+		puff.scale = Vector3(1.6, 0.5, 1.0)
+		add_child(puff)
+
+
+# --- city skyline --------------------------------------------------------------
+
+func _create_skyline() -> void:
+	# Two rings of daytime city buildings with neon window strips and rooftop
+	# signs, close enough to read behind the stands like the reference.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 777
+	var near_mat := ToonMaterials.ink(SKYLINE)
+	var far_mat := ToonMaterials.ink(SKYLINE_FAR)
+	var window_colors := [RIOT, BLITZ, CYAN, Color("#FFB13D"), CHALK]
+	for ring in range(2):
+		var count := 46 if ring == 0 else 34
+		var dist_min := 75.0 if ring == 0 else 150.0
+		var dist_max := 130.0 if ring == 0 else 240.0
+		var h_min := 18.0 if ring == 0 else 30.0
+		var h_max := 60.0 if ring == 0 else 95.0
+		for i in range(count):
+			var angle := (float(i) / float(count)) * TAU + rng.randf_range(-0.06, 0.06)
+			var dist := rng.randf_range(dist_min, dist_max)
+			var x := cos(angle) * dist
+			var z := sin(angle) * dist
+			var h := rng.randf_range(h_min, h_max)
+			var w := rng.randf_range(8.0, 20.0)
+			var d := rng.randf_range(8.0, 20.0)
+			var b := _box(Vector3(w, h, d), Vector3(x, h / 2.0, z), near_mat if ring == 0 else far_mat)
+			b.rotation.y = rng.randf_range(0, TAU)
+			# Neon window strips.
+			var wins := rng.randi_range(2, 4)
+			for wi in range(wins):
+				var win := _box(Vector3(w * 0.85, 0.7, d * 0.85),
+						Vector3(x, h * rng.randf_range(0.25, 0.92), z),
+						ToonMaterials.neon(window_colors[rng.randi_range(0, window_colors.size() - 1)], 0.6))
+				win.rotation.y = b.rotation.y
+			# Rooftop neon sign on tall near buildings.
+			if ring == 0 and h > 45.0 and rng.randf() < 0.5:
+				var sign_mat := ToonMaterials.neon(window_colors[rng.randi_range(0, window_colors.size() - 1)], 0.8)
+				var sign := _box(Vector3(w * 0.6, 2.0, 0.4), Vector3(x, h + 1.5, z), sign_mat)
+				sign.rotation.y = b.rotation.y
+
+
+# --- animation ------------------------------------------------------------------
 
 func animate_crowd(time: float) -> void:
-	# Simple crowd animation - bob up and down
-	for i in range(crowd_instances.size()):
-		var silhouette = crowd_instances[i]
-		var offset = float(i) * 0.1
-		silhouette.position.y = 1.0 + sin(time * 2.0 + offset) * 0.2
+	# Gentle bob around each member's tier so the crowd reads as alive.
+	for k in range(_crowd_base.size()):
+		var base: Vector3 = _crowd_base[k]
+		var bob := (sin(time * 2.0 + _crowd_phase[k]) * 0.5 + 0.5) * 0.12
+		var p := base + Vector3(0, bob, 0)
+		_head_mesh.multimesh.set_instance_transform(k, Transform3D(Basis(), p + Vector3(0, 1.15, 0)))
+		# Bodies live in per-color multimeshes; recompute their cursor cheaply
+		# by storing it once at build time.
+		var ci: int = _crowd_color_at[k]
+		_body_meshes[ci].multimesh.set_instance_transform(
+				_crowd_cursor_at[k], Transform3D(Basis(), p + Vector3(0, 0.5, 0)))
