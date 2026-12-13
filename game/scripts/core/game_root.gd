@@ -20,6 +20,11 @@ var _polish_time := 0.0
 var ball_visuals: BallVisuals
 var vfx_director: VfxDirector
 var player_input: PlayerInput
+var settings_manager: SettingsManager
+var tutorial: TutorialSystem
+var tutorial_panel: Panel
+var tutorial_label: Label
+var _tutorial_started := false
 
 
 func _ready() -> void:
@@ -35,6 +40,12 @@ func _ready() -> void:
 
 func _setup_config() -> void:
 	config = GameConfig.new()
+	# Persisted settings override match defaults before validation.
+	settings_manager = SettingsManager.new()
+	add_child(settings_manager)
+	settings_manager.load_settings()
+	config.match_duration_seconds = settings_manager.get_setting("match_duration")
+	config.target_score = settings_manager.get_setting("target_score")
 	config.validate()
 
 
@@ -107,9 +118,7 @@ func _setup_ui() -> void:
 	add_child(hud)
 	hud.minimap.arena_half_width = config.arena_half_width
 	hud.minimap.arena_half_length = config.arena_half_length
-	hud.minimap.zone_center_offset = config.zone_center_offset
-	hud.minimap.zone_radius = config.zone_radius
-	hud.set_character("VOLT", skater_controllers[0].get_data().get_role_name().to_upper())
+	_setup_tutorial_overlay()
 
 	# Ball visuals
 	ball_visuals = BallVisuals.new()
@@ -129,11 +138,47 @@ func _setup_input() -> void:
 
 
 func _position_skaters() -> void:
-	# Position skaters at spawn locations
+	# Position skaters at spawn locations (data position drives AI and visuals).
 	for i in range(10):
 		var controller = skater_controllers[i]
 		var spawn_pos = _get_spawn_position(i)
 		controller.global_position = spawn_pos
+		controller.get_data().position = spawn_pos
+		controller.get_data().velocity = Vector3.ZERO
+
+
+func _setup_tutorial_overlay() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	tutorial_panel = Panel.new()
+	tutorial_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	tutorial_panel.offset_left = -420.0
+	tutorial_panel.offset_top = 120.0
+	tutorial_panel.offset_right = 420.0
+	tutorial_panel.offset_bottom = 176.0
+	tutorial_panel.visible = false
+	layer.add_child(tutorial_panel)
+	tutorial_label = Label.new()
+	tutorial_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tutorial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tutorial_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tutorial_label.add_theme_font_size_override("font_size", 20)
+	tutorial_panel.add_child(tutorial_label)
+	tutorial = TutorialSystem.new()
+	add_child(tutorial)
+	tutorial.tutorial_step_changed.connect(_on_tutorial_step)
+	tutorial.tutorial_completed.connect(_on_tutorial_completed)
+
+
+func _on_tutorial_step(_step: int) -> void:
+	tutorial_panel.visible = tutorial.is_tutorial_active()
+	tutorial_label.text = tutorial.get_step_text()
+
+
+func _on_tutorial_completed() -> void:
+	tutorial_panel.visible = false
+	settings_manager.set_setting("tutorial_done", true)
+	settings_manager.save_settings()
 
 
 func _get_spawn_position(skater_id: int) -> Vector3:
@@ -162,9 +207,10 @@ func _connect_systems() -> void:
 	ball_controller.ball_state_changed.connect(_sync_carrier_flags)
 	contact_resolver.carrier_dropped.connect(_on_carrier_dropped)
 
-	# AI pass requests are routed to the ball controller.
+	# AI pass and push requests are routed to the ball controller and contact resolver.
 	for player_id in skater_brains:
 		skater_brains[player_id].pass_requested.connect(_on_ai_pass_requested)
+		skater_brains[player_id].push_requested.connect(_on_ai_push_requested)
 
 	# Player actions (skater 0): push and pass.
 	var player_controller = skater_controllers[0]
@@ -177,6 +223,11 @@ func _connect_systems() -> void:
 
 func _on_ai_pass_requested(player_id: int, target_id: int) -> void:
 	ball_controller.throw_pass(player_id, target_id)
+
+
+func _on_ai_push_requested(player_id: int, target_id: int) -> void:
+	var attacker = skater_controllers[player_id].get_data()
+	contact_resolver.attempt_push(attacker, skater_controllers[target_id].get_data())
 
 
 func _on_player_push_requested(player_id: int, _direction: Vector3) -> void:
@@ -260,6 +311,10 @@ func _on_carrier_dropped(player_id: int) -> void:
 func _on_match_phase_changed(new_phase: int) -> void:
 	if new_phase == MatchEvents.MatchPhase.KICKOFF:
 		ball_controller.reset_ball()
+	if new_phase == MatchEvents.MatchPhase.PLAYING and not _tutorial_started:
+		_tutorial_started = true
+		if not settings_manager.get_setting("tutorial_done"):
+			tutorial.start_tutorial()
 
 
 func _check_ball_pickup() -> void:
@@ -267,11 +322,19 @@ func _check_ball_pickup() -> void:
 		return
 
 	var ball_pos = ball_controller.get_data().position
+	# Nearest skater in range claims the ball (no iteration-order bias).
+	var nearest_id := -1
+	var nearest_dist := INF
 	for player_id in skater_controllers:
 		var skater = skater_controllers[player_id].get_data()
-		if skater.position.distance_to(ball_pos) < config.catch_radius:
-			ball_controller.pickup(player_id)
-			break
+		if skater.is_stunned:
+			continue
+		var dist = skater.position.distance_to(ball_pos)
+		if dist < config.catch_radius and dist < nearest_dist:
+			nearest_dist = dist
+			nearest_id = player_id
+	if nearest_id != -1:
+		ball_controller.pickup(nearest_id)
 
 
 func _check_zone_control(delta: float) -> void:
@@ -290,26 +353,28 @@ func _check_zone_control(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	# Update AI for all skaters
-	for player_id in skater_brains:
-		var brain = skater_brains[player_id]
-		var controller = skater_controllers[player_id]
-		brain.update_ai(
-			controller.get_data(), ball_controller.get_data(), _get_all_skater_data(), delta
-		)
+	# Countdown and post-whistle phases hold positions: no AI, no pickup.
+	if match_director.phase == MatchEvents.MatchPhase.PLAYING:
+		# Update AI for all skaters
+		for player_id in skater_brains:
+			var brain = skater_brains[player_id]
+			var controller = skater_controllers[player_id]
+			brain.update_ai(
+				controller.get_data(), ball_controller.get_data(), _get_all_skater_data(), delta
+			)
 
-	# Apply AI target positions to skater controllers (except player skater 0)
-	for player_id in range(1, 10):
-		var brain = skater_brains[player_id]
-		var controller = skater_controllers[player_id]
-		var target_pos = brain.get_target_position()
-		if target_pos != Vector3.ZERO:
-			var direction = (target_pos - controller.global_position).normalized()
-			controller.input_direction = Vector2(direction.x, direction.z)
+		# Apply AI target positions to skater controllers (except player skater 0)
+		for player_id in range(1, 10):
+			var brain = skater_brains[player_id]
+			var controller = skater_controllers[player_id]
+			var target_pos = brain.get_target_position()
+			if target_pos != Vector3.ZERO:
+				var direction = (target_pos - controller.global_position).normalized()
+				controller.input_direction = Vector2(direction.x, direction.z)
 
-	# Ball pickup and zone control (match loop).
-	_check_ball_pickup()
-	_check_zone_control(delta)
+		# Ball pickup and zone control (match loop).
+		_check_ball_pickup()
+		_check_zone_control(delta)
 
 	# Update visuals
 	for player_id in skater_visuals:
@@ -320,15 +385,6 @@ func _process(delta: float) -> void:
 	# Update ball visual
 	var ball_data = ball_controller.get_data()
 	ball_visuals.update_position(ball_data.position)
-
-	# HUD telemetry (read-only): player speed, boost, minimap positions.
-	var player_data = skater_controllers[0].get_data()
-	var speed_kmh = player_data.velocity.length() * 3.6
-	hud.update_telemetry(speed_kmh, player_data.boost_meter)
-	var minimap_positions := {}
-	for player_id in skater_controllers:
-		minimap_positions[player_id] = skater_controllers[player_id].get_data().position
-	hud.update_minimap(minimap_positions, ball_data.position)
 
 	# Animate the crowd.
 	_polish_time += delta

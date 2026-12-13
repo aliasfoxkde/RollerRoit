@@ -151,6 +151,8 @@ func _test_ball_possession() -> void:
 	var ball_ctrl = BallController.new()
 	ball_ctrl.set_config(GameConfig.new())
 	ball_ctrl._ready()
+	# Pass targets must be registered controllers (as game_root does).
+	ball_ctrl.set_skater_controllers({0: null, 1: null})
 	
 	# Test pickup
 	ball_ctrl.pickup(0)
@@ -167,7 +169,6 @@ func _test_contact_resolution() -> void:
 	total_tests += 1
 	var resolver = ContactResolver.new()
 	resolver.set_config(GameConfig.new())
-	resolver._ready()
 	
 	var attacker = SkaterData.new(0, 0, SkaterData.Role.JAMMER)
 	var target = SkaterData.new(5, 1, SkaterData.Role.BLOCKER)

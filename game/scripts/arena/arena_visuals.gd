@@ -130,12 +130,21 @@ func _build_markings(hw: float, hl: float) -> void:
 
 func _build_zones() -> void:
 	# Riot attacks +Z (north), Blitz attacks -Z (south).
-	_build_zone(Vector3(0, 0, config.zone_center_offset), RIOT_PINK, RIOT_DEEP)
-	_build_zone(Vector3(0, 0, -config.zone_center_offset), BLITZ_LIME, BLITZ_DEEP)
+	_build_zone(Vector3(0, 0, config.zone_center_offset), RIOT_PINK, RIOT_DEEP, "RIOT ZONE")
+	_build_zone(Vector3(0, 0, -config.zone_center_offset), BLITZ_LIME, BLITZ_DEEP, "BLITZ ZONE")
 
 
-func _build_zone(center: Vector3, bright: Color, deep: Color) -> void:
+func _build_zone(center: Vector3, bright: Color, deep: Color, label_text: String) -> void:
 	var r := config.zone_radius
+	var label := Label3D.new()
+	label.text = label_text
+	label.font_size = 48
+	label.modulate = CHALK
+	label.outline_size = 8
+	label.outline_modulate = INK
+	label.position = Vector3(center.x, 3.4, center.z)
+	label.rotation_degrees = Vector3(-90, 0, 0)
+	add_child(label)
 	# Neon concentric bullseye: glowing boundary ring, deep base, glowing mid
 	# ring, chalk center dot. Emissive so the zones read as neon signage.
 	_disc(r + 0.4, center + Vector3(0, 0.010, 0), ToonMaterials.neon(bright, 0.9))

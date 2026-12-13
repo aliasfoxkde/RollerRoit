@@ -111,10 +111,14 @@ func drop(player_id: int) -> void:
 
 
 func throw_pass(from_id: int, target_id: int) -> void:
-	if data.is_carried() and data.carrier_id == from_id:
-		var travel_time = config.pass_travel_time if config else 0.8
-		data.set_in_flight(from_id, target_id, travel_time)
-		ball_state_changed.emit(data.state)
+	if not data.is_carried() or data.carrier_id != from_id:
+		return
+	# Unknown or self targets are ignored: in-flight follow needs a live controller.
+	if target_id == from_id or not skater_controllers.has(target_id):
+		return
+	var travel_time = config.pass_travel_time if config else 0.8
+	data.set_in_flight(from_id, target_id, travel_time)
+	ball_state_changed.emit(data.state)
 
 
 func reset_ball() -> void:

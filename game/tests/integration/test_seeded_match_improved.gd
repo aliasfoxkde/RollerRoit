@@ -15,10 +15,16 @@ var tests_passed: int = 0
 var tests_failed: int = 0
 var simulation_ticks: int = 0
 var max_ticks: int = 15000
+var match_seed: int = 12345
 
 
 func _ready() -> void:
 	print("=== Improved Seeded 5v5 Match Test ===")
+	# Balance evidence runs can override the seed: RR_SEED=777.
+	var env_seed := OS.get_environment("RR_SEED")
+	if env_seed != "":
+		match_seed = int(env_seed)
+	print("Match seed: %d" % match_seed)
 
 	_setup_systems()
 	_run_simulation()
@@ -76,13 +82,25 @@ func _setup_systems() -> void:
 		brain.set_config(config)
 		brain.set_coordinator(team_coordinator)
 		add_child(brain)
+		# Vary AI decisions per match seed (brain rng is per-skater by default).
+		brain.rng.seed = match_seed * 31 + i
+		brain.push_requested.connect(_on_ai_push_requested)
 		skater_brains[i] = brain
+
+	# AI pushes resolve through the contact resolver; drops free the ball.
+	contact_resolver.carrier_dropped.connect(
+		func(player_id: int) -> void: ball_controller.drop(player_id)
+	)
 
 	_assert_bool("systems_initialized", true)
 
 
 func _run_simulation() -> void:
 	print("--- Running Simulation ---")
+
+	# Position skaters at kickoff lanes and wire phase changes (as game_root does).
+	_position_kickoff_lanes()
+	director.get_events().match_phase_changed.connect(_on_match_phase_changed)
 
 	# Start match
 	director._start_playing()
@@ -110,7 +128,35 @@ func _run_simulation() -> void:
 	print("Simulation completed in %d ticks" % simulation_ticks)
 
 
+func _position_kickoff_lanes() -> void:
+	for i in range(10):
+		var team_id = 0 if i < 5 else 1
+		var spawn_z = (
+			-config.arena_half_length + 10.0
+			if team_id == Team.TeamId.RIOT
+			else config.arena_half_length - 10.0
+		)
+		var spawn = Vector3((i % 5 - 2) * 5.0, 0, spawn_z)
+		var controller = skater_controllers[i]
+		controller.global_position = spawn
+		controller.get_data().position = spawn
+		controller.get_data().velocity = Vector3.ZERO
+
+
+func _on_match_phase_changed(new_phase: int) -> void:
+	if new_phase == MatchEvents.MatchPhase.KICKOFF:
+		_position_kickoff_lanes()
+		ball_controller.reset_ball()
+
+
 func _simulate_tick(delta: float) -> void:
+	# Director owns the clock and phase machine; it always advances.
+	director._physics_process(delta)
+
+	# The sim only drives play: countdown and post-whistle pauses hold positions.
+	if director.phase != MatchEvents.MatchPhase.PLAYING:
+		return
+
 	# Update AI for all skaters
 	for player_id in skater_brains:
 		var brain = skater_brains[player_id]
@@ -124,9 +170,6 @@ func _simulate_tick(delta: float) -> void:
 
 	# Update ball
 	ball_controller._physics_process(delta)
-
-	# Update match director
-	director._physics_process(delta)
 
 	# Simple ball pickup logic
 	_check_ball_pickup()
@@ -158,15 +201,18 @@ func _check_ball_pickup() -> void:
 
 	var ball_pos = ball_controller.get_data().position
 
+	# Nearest skater in range claims the ball (no iteration-order bias).
+	var nearest_id := -1
+	var nearest_dist := INF
 	for player_id in skater_controllers:
-		var controller = skater_controllers[player_id]
-		var skater = controller.get_data()
-
-		var distance = skater.position.distance_to(ball_pos)
-		if distance < config.catch_radius:
-			ball_controller.pickup(player_id)
-			skater.is_carrier = true
-			break
+		var skater = skater_controllers[player_id].get_data()
+		var dist = skater.position.distance_to(ball_pos)
+		if dist < config.catch_radius and dist < nearest_dist:
+			nearest_dist = dist
+			nearest_id = player_id
+	if nearest_id != -1:
+		ball_controller.pickup(nearest_id)
+		skater_controllers[nearest_id].get_data().is_carrier = true
 
 
 func _check_zone_control(delta: float) -> void:
@@ -185,6 +231,12 @@ func _check_zone_control(delta: float) -> void:
 		director.update_zone_control(team_id, carrier_id, delta)
 	else:
 		director.clear_zone_control(team_id)
+
+
+func _on_ai_push_requested(player_id: int, target_id: int) -> void:
+	contact_resolver.attempt_push(
+		skater_controllers[player_id].get_data(), skater_controllers[target_id].get_data()
+	)
 
 
 func _get_all_skater_data() -> Dictionary:
