@@ -278,13 +278,12 @@ func _test_match_scene_instantiates() -> void:
 	var has_hud_nodes = has_hud and (
 		hud.score_riot_label != null
 		and hud.score_blitz_label != null
-		and hud.timer_label != null
-		and hud.phase_label != null
-		and hud.zone_progress_riot != null
-		and hud.zone_progress_blitz != null
+		and hud.clock_label != null
+		and hud.zone_status_label != null
+		and hud.speed_label != null
+		and hud.boost_ring != null
 		and hud.minimap != null
-		and hud.character_name_label != null
-		and hud.character_role_label != null
+		and hud.banner_label != null
 	)
 
 	# Events must be connected exactly once (the old "already connected" path).
