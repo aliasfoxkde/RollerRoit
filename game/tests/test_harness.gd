@@ -64,7 +64,32 @@ func _run_scene_smoke_tests() -> void:
 	_test_input_map_valid()
 	_test_input_actions_bound()
 	await _test_match_scene_instantiates()
+	await _test_ten_skater_performance()
 
+
+## RR-0406: ten-skater match must sustain >= 55 FPS over a 3-second window.
+func _test_ten_skater_performance() -> void:
+	total_tests += 1
+	var scene = load("res://scenes/match/match.tscn")
+	var root = scene.instantiate()
+	add_child(root)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var frame_count := 0
+	var start_msec := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start_msec < 3000:
+		await get_tree().process_frame
+		frame_count += 1
+	var elapsed_sec := float(Time.get_ticks_msec() - start_msec) / 1000.0
+	var fps := float(frame_count) / elapsed_sec if elapsed_sec > 0.0 else 0.0
+
+	var passed := fps >= 55.0
+	var message := "Ten-skater perf: %.1f FPS over %.1fs (threshold 55)" % [fps, elapsed_sec]
+	if not passed:
+		message = "Ten-skater perf below threshold: %.1f FPS (threshold 55)" % fps
+	_record_test("ten_skater_performance", passed, message)
+	root.queue_free()
 
 func _test_config_validation() -> void:
 	total_tests += 1
