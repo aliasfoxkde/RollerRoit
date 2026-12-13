@@ -173,27 +173,8 @@ func _chevron(pos: Vector3, yaw: float, mat: Material) -> void:
 # --- neon floor graffiti (scattered decals for density) ----------------------
 
 func _build_floor_graffiti(hw: float, hl: float) -> void:
-	# Scattered neon paint splashes, arrows and team marks on the asphalt so the
-	# floor reads as a lived-in underground derby court, not a blank slab.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4242
-	var palette := [RIOT_PINK, BLITZ_LIME, CYAN, Color("#FFB13D"), Color("#9B5DE5")]
+	# Sparse, deliberate team marks only. Random splashes read as garbage pills.
 	var y := 0.008
-	# Paint splashes: flat neon discs of varying size.
-	for i in range(26):
-		var x := rng.randf_range(-hw + 4.0, hw - 4.0)
-		var z := rng.randf_range(-hl + 4.0, hl - 4.0)
-		var r := rng.randf_range(0.5, 1.6)
-		var c: Color = palette[rng.randi_range(0, palette.size() - 1)]
-		_disc(r, Vector3(x, y, z), ToonMaterials.neon(c, 0.35), 0.012)
-	# Directional spray strokes: thin neon bars at random angles.
-	for i in range(18):
-		var x := rng.randf_range(-hw + 5.0, hw - 5.0)
-		var z := rng.randf_range(-hl + 5.0, hl - 5.0)
-		var c: Color = palette[rng.randi_range(0, palette.size() - 1)]
-		var bar := _box(Vector3(rng.randf_range(1.5, 3.5), 0.012, 0.22), Vector3(x, y, z), ToonMaterials.neon(c, 0.4))
-		bar.rotation.y = rng.randf_range(0, TAU)
-	# Team crown marks near each end.
 	_crown_mark(Vector3(0, y, hl - 6.0), RIOT_PINK)
 	_crown_mark(Vector3(0, y, -hl + 6.0), BLITZ_LIME)
 
