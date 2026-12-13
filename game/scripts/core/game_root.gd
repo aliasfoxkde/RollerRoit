@@ -18,6 +18,7 @@ var arena_visuals: ArenaVisuals
 var arena_polish: ArenaPolish
 var _polish_time := 0.0
 var ball_visuals: BallVisuals
+var vfx_director: VfxDirector
 var player_input: PlayerInput
 
 
@@ -57,6 +58,12 @@ func _setup_systems() -> void:
 	ball_controller = BallController.new()
 	ball_controller.set_config(config)
 	add_child(ball_controller)
+
+	vfx_director = VfxDirector.new()
+	vfx_director.set_match_director(match_director)
+	vfx_director.set_ball_controller(ball_controller)
+	vfx_director.set_contact_resolver(contact_resolver)
+	add_child(vfx_director)
 
 
 func _setup_arena() -> void:

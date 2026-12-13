@@ -45,7 +45,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0402 Stable outlines** — done (2026-12-13): `game/shaders/outline.gdshader` (inverted-hull ink outline) + `ToonMaterials.outlined()` helper. Applied in skater_visuals.gd line 39. Verified in build.
 - **RR-0403 Material library** — done (2026-12-13): `toon_materials.gd` provides toon(), neon(), ink(), outlined() and team color helpers. Arena uses asphalt/concrete/ink/chalk palette from art-bible.md. Team palettes in team.gd.
 - **RR-0404 HUD/match feedback** — done (2026-12-13): `hud_presenter.gd` implements unified scoreboard (Riot | timer + FIRST TO 5 | Blitz), zone-hold bars, phase panel, speed bar, ability icons, circular boost gauge, standings, center banner, plus reference-match additions: top-right circular minimap (arena zones, team dots, ball), bottom-left character card (name + role), and live telemetry wiring in game_root (speed km/h, boost %, minimap positions). Harness `match_scene_instantiates` asserts all HUD nodes incl. minimap/character. 101/101 tests green.
-- **RR-0405 VFX/audio** — in_progress: `impact_vfx.gd` (ui/) and `audio_manager.gd` exist. Missing: vfx_director.gd, audio_director.gd, boost trail, pass/catch/score effects, reduced-motion controls.
+- **RR-0405 VFX/audio** — in_progress: `vfx_director.gd` wires ImpactVFX to match events (push_landed, score_changed, zone_control_started, ball_caught/dropped) via game_root; ImpactVFX particle pool + AudioManager exist. Remaining: boost trail, pass trail on throw, reduced-motion controls, real audio streams (currently log-only stub).
 - **RR-0406 Visual/performance regression** — ready: no fixed-screenshot regression and no ten-skater profiling exist; `tests/scenarios/` is empty.
 
 ## Phase 5 — asset factory/content
