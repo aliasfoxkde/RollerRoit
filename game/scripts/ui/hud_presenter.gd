@@ -77,11 +77,13 @@ class Portrait extends Control:
 		draw_rect(Rect2(Vector2.ZERO, size), HudPresenter.RIOT)
 		# Head: skin circle, ink hair cap, pink headband stripe, ink eyes.
 		var head_c := Vector2(w / 2.0, h * 0.55)
-		draw_circle(head_c, w * 0.32, Color("#E8B892"))
-		draw_circle(head_c + Vector2(0, -w * 0.16), w * 0.30, Color("#2A2028"))
-		draw_rect(Rect2(head_c + Vector2(-w * 0.30, -w * 0.10), Vector2(w * 0.60, w * 0.10)), HudPresenter.RIOT)
-		draw_circle(head_c + Vector2(-w * 0.11, 0), w * 0.045, HudPresenter.INK)
-		draw_circle(head_c + Vector2(w * 0.11, 0), w * 0.045, HudPresenter.INK)
+		draw_circle(head_c, w * 0.35, Color("#E8B892"))
+		draw_circle(head_c + Vector2(0, -w * 0.18), w * 0.32, Color("#2A2028"))
+		draw_rect(Rect2(head_c + Vector2(-w * 0.32, -w * 0.12), Vector2(w * 0.64, w * 0.12)), HudPresenter.RIOT)
+		draw_circle(head_c + Vector2(-w * 0.12, 0), w * 0.05, HudPresenter.INK)
+		draw_circle(head_c + Vector2(w * 0.12, 0), w * 0.05, HudPresenter.INK)
+		# Mouth.
+		draw_rect(Rect2(head_c + Vector2(-w * 0.08, w * 0.12), Vector2(w * 0.16, w * 0.04)), HudPresenter.INK)
 
 
 ## Circular action icon with a drawn glyph (reference comp icon row).

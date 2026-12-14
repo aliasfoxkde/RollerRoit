@@ -19,9 +19,9 @@ func _ready() -> void:
 func build_visuals() -> void:
 	# Main puck body: flat magenta cylinder, cel-shaded with neon glow.
 	var puck := CylinderMesh.new()
-	puck.top_radius = 0.32
-	puck.bottom_radius = 0.32
-	puck.height = 0.16
+	puck.top_radius = 0.4
+	puck.bottom_radius = 0.4
+	puck.height = 0.18
 	puck.radial_segments = 32
 	ball_mesh = MeshInstance3D.new()
 	ball_mesh.mesh = puck
@@ -32,9 +32,9 @@ func build_visuals() -> void:
 
 	# Deep magenta rim ring around the puck edge.
 	var rim := CylinderMesh.new()
-	rim.top_radius = 0.34
-	rim.bottom_radius = 0.34
-	rim.height = 0.1
+	rim.top_radius = 0.42
+	rim.bottom_radius = 0.42
+	rim.height = 0.12
 	rim.radial_segments = 32
 	var rim_inst := MeshInstance3D.new()
 	rim_inst.mesh = rim
@@ -47,7 +47,7 @@ func build_visuals() -> void:
 	star.text = "★"
 	star.font_size = 96
 	star.pixel_size = 0.004
-	star.modulate = CHALK
+	star.modulate = PUCK_DEEP
 	star.outline_size = 6
 	star.outline_modulate = INK
 	star.billboard = BaseMaterial3D.BILLBOARD_DISABLED

@@ -13,8 +13,8 @@ const CONCRETE := Color("#B9B4AA")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
 const CYAN := Color("#36D9F2")
-const SKY_TOP := Color("#3E7CD6")
-const SKY_HORIZON := Color("#A8D8F0")
+const SKY_TOP := Color("#1E90FF")
+const SKY_HORIZON := Color("#87CEEB")
 
 var config: GameConfig
 var _floor_mat: Material
@@ -267,3 +267,20 @@ func _setup_lighting() -> void:
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
+	# Cloud layer: white semi-transparent boxes at high altitude.
+	_add_clouds()
+
+func _add_clouds() -> void:
+	var cloud_mat := ToonMaterials.ink(Color(1, 1, 1, 0.6))
+	for i in range(12):
+		var cloud := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(randf_range(8, 15), randf_range(2, 4), randf_range(6, 10))
+		cloud.mesh = box
+		cloud.position = Vector3(
+			randf_range(-80, 80),
+			randf_range(35, 50),
+			randf_range(-80, 80)
+		)
+		cloud.material_override = cloud_mat
+		add_child(cloud)

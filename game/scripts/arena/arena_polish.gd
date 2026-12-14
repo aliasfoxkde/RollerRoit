@@ -174,9 +174,9 @@ func _create_billboards() -> void:
 	_add_billboard("ROLLER\nRIOT", BLITZ, Vector3(ARENA_HALF_WIDTH + 16, 13, 20), -PI / 2.0)
 	_add_billboard("ROLLER\nRIOT", BLITZ, Vector3(-ARENA_HALF_WIDTH - 16, 13, -20), PI / 2.0)
 	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(-ARENA_HALF_WIDTH - 16, 13, 20), PI / 2.0)
-	# Team banners above each home end.
-	_add_billboard("RIOT", RIOT, Vector3(0, 12, -ARENA_HALF_LENGTH - 10), 0.0)
-	_add_billboard("BLITZ", BLITZ, Vector3(0, 12, ARENA_HALF_LENGTH + 10), PI)
+	# Team banners on side ends (avoid HUD clock overlap).
+	_add_billboard("RIOT", RIOT, Vector3(-ARENA_HALF_WIDTH - 10, 12, 0), PI / 2.0)
+	_add_billboard("BLITZ", BLITZ, Vector3(ARENA_HALF_WIDTH + 10, 12, 0), -PI / 2.0)
 	# Small sponsor boards ringing the track.
 	_add_billboard("RR", CYAN, Vector3(ARENA_HALF_WIDTH + 6, 4.5, -34), -PI / 2.0, 6.0, 2.4)
 	_add_billboard("RR", CHALK, Vector3(-ARENA_HALF_WIDTH - 6, 4.5, 34), PI / 2.0, 6.0, 2.4)
@@ -215,13 +215,14 @@ func _add_billboard(text: String, color: Color, pos: Vector3, yaw: float,
 	# Glowing text.
 	var label := Label3D.new()
 	label.text = text
-	label.font_size = 110
-	label.pixel_size = 0.025 * (w / 14.0)
+	label.font_size = 90
+	label.pixel_size = 0.02 * (w / 14.0)
 	label.modulate = color
-	label.outline_size = 14
+	label.outline_size = 12
 	label.outline_modulate = INK
 	label.position = Vector3(0, 0, 0.3)
-	sign_node.add_child(label)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 	add_child(sign_node)
 

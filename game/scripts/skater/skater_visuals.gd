@@ -108,9 +108,9 @@ func build_visuals() -> void:
 	var shoulder := BoxMesh.new()
 	shoulder.size = Vector3(0.18, 0.12, 0.19)
 	for side in [-1.0, 1.0]:
-		_add(arm, Vector3(side * 0.42, 1.12, 0), skin, Vector3.ZERO, 0.012)
-		_add(elbow, Vector3(side * 0.42, 1.0, 0.02), ink, Vector3.ZERO, 0.01)
-		_add(shoulder, Vector3(side * 0.42, 1.30, 0), ink, Vector3.ZERO, 0.01)
+		_add(arm, Vector3(side * 0.38, 1.12, 0), skin, Vector3.ZERO, 0.012)
+		_add(elbow, Vector3(side * 0.38, 1.0, 0.02), ink, Vector3.ZERO, 0.01)
+		_add(shoulder, Vector3(side * 0.38, 1.30, 0), ink, Vector3.ZERO, 0.01)
 
 	# --- head: skin sphere, team headband, spiky hair (reference look) ---
 	var head := SphereMesh.new()
