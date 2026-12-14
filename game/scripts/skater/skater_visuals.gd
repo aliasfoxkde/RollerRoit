@@ -100,14 +100,17 @@ func build_visuals() -> void:
 	logo.position = Vector3(0, 1.14, 0.34)
 	add_child(logo)
 
-	# --- arms (skin with ink elbow pads) ---
+	# --- arms (skin with ink elbow pads + shoulder pads) ---
 	var arm := BoxMesh.new()
 	arm.size = Vector3(0.13, 0.4, 0.15)
 	var elbow := BoxMesh.new()
 	elbow.size = Vector3(0.15, 0.12, 0.17)
+	var shoulder := BoxMesh.new()
+	shoulder.size = Vector3(0.18, 0.12, 0.19)
 	for side in [-1.0, 1.0]:
 		_add(arm, Vector3(side * 0.42, 1.12, 0), skin, Vector3.ZERO, 0.012)
 		_add(elbow, Vector3(side * 0.42, 1.0, 0.02), ink, Vector3.ZERO, 0.01)
+		_add(shoulder, Vector3(side * 0.42, 1.30, 0), ink, Vector3.ZERO, 0.01)
 
 	# --- head: skin sphere, team headband, spiky hair (reference look) ---
 	var head := SphereMesh.new()
@@ -134,11 +137,14 @@ func build_visuals() -> void:
 		var lean := lerpf(-35.0, 35.0, t)
 		_add(spike, Vector3(sx, 1.82, -0.04), hair, Vector3(-55.0, lean, 0), 0.008)
 
-	# --- eyes (ink, forward direction cue, +Z) ---
-	var eye := BoxMesh.new()
-	eye.size = Vector3(0.05, 0.06, 0.03)
-	_add(eye, Vector3(-0.08, 1.62, 0.18), ink, Vector3.ZERO, 0.006)
-	_add(eye, Vector3(0.08, 1.62, 0.18), ink, Vector3.ZERO, 0.006)
+	# --- goggles: ink strap band + team neon lenses (reference visor look) ---
+	var strap := BoxMesh.new()
+	strap.size = Vector3(0.42, 0.09, 0.42)
+	_add(strap, Vector3(0, 1.63, 0), ink, Vector3.ZERO, 0.008)
+	var lens := BoxMesh.new()
+	lens.size = Vector3(0.13, 0.07, 0.04)
+	_add(lens, Vector3(-0.09, 1.63, 0.20), neon_team, Vector3.ZERO, 0.006)
+	_add(lens, Vector3(0.09, 1.63, 0.20), neon_team, Vector3.ZERO, 0.006)
 
 	# --- back jersey number (readable from behind / chase cam) ---
 	var number := Label3D.new()

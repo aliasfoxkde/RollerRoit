@@ -185,6 +185,8 @@ func _create_billboards() -> void:
 	# Jumbotron screens at the corners.
 	_add_jumbotron(Vector3(ARENA_HALF_WIDTH + 10, 11, ARENA_HALF_LENGTH + 6))
 	_add_jumbotron(Vector3(-ARENA_HALF_WIDTH - 10, 11, -ARENA_HALF_LENGTH - 6))
+	# Huge center "ROLLER RIOT" screen above the north stand (reference hero).
+	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(0, 16, -ARENA_HALF_LENGTH - 14), 0.0, 22.0, 9.0)
 
 
 func _add_billboard(text: String, color: Color, pos: Vector3, yaw: float,
@@ -242,6 +244,16 @@ func _add_jumbotron(pos: Vector3) -> void:
 	border.position = Vector3(0, 0, -0.1)
 	border.material_override = ToonMaterials.neon(CYAN, 0.7)
 	node.add_child(border)
+	# Glowing RR logo on the screen (reference jumbotrons show team branding).
+	var logo := Label3D.new()
+	logo.text = "RR"
+	logo.font_size = 120
+	logo.pixel_size = 0.03
+	logo.modulate = RIOT
+	logo.outline_size = 14
+	logo.outline_modulate = INK
+	logo.position = Vector3(0, 0, 0.35)
+	node.add_child(logo)
 	# Support pole.
 	var pole := MeshInstance3D.new()
 	var pbox := BoxMesh.new()
@@ -308,11 +320,11 @@ func _create_skyline() -> void:
 	var far_mat := ToonMaterials.ink(SKYLINE_FAR)
 	var window_colors := [RIOT, BLITZ, CYAN, Color("#FFB13D"), CHALK]
 	for ring in range(2):
-		var count := 46 if ring == 0 else 34
-		var dist_min := 75.0 if ring == 0 else 150.0
-		var dist_max := 130.0 if ring == 0 else 240.0
-		var h_min := 18.0 if ring == 0 else 30.0
-		var h_max := 60.0 if ring == 0 else 95.0
+		var count := 72 if ring == 0 else 40
+		var dist_min := 62.0 if ring == 0 else 150.0
+		var dist_max := 120.0 if ring == 0 else 240.0
+		var h_min := 22.0 if ring == 0 else 34.0
+		var h_max := 70.0 if ring == 0 else 100.0
 		for i in range(count):
 			var angle := (float(i) / float(count)) * TAU + rng.randf_range(-0.06, 0.06)
 			var dist := rng.randf_range(dist_min, dist_max)
@@ -324,7 +336,7 @@ func _create_skyline() -> void:
 			var b := _box(Vector3(w, h, d), Vector3(x, h / 2.0, z), near_mat if ring == 0 else far_mat)
 			b.rotation.y = rng.randf_range(0, TAU)
 			# Neon window strips.
-			var wins := rng.randi_range(2, 4)
+			var wins := rng.randi_range(3, 6)
 			for wi in range(wins):
 				var win := _box(Vector3(w * 0.85, 0.7, d * 0.85),
 						Vector3(x, h * rng.randf_range(0.25, 0.92), z),

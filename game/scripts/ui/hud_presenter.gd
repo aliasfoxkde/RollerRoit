@@ -222,6 +222,29 @@ func _build() -> void:
 	zone_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	zone_box.add_child(zone_status_label)
 
+	# Standings panel: roster names + roles (reference comp: ranked list).
+	var standings := _make_panel(BLITZ, 3, 10)
+	standings.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	standings.offset_left = -330.0
+	standings.offset_top = 330.0
+	standings.offset_right = -30.0
+	standings.offset_bottom = 470.0
+	root.add_child(standings)
+	var stand_box := VBoxContainer.new()
+	stand_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stand_box.offset_left = 20.0
+	stand_box.offset_top = 12.0
+	stand_box.offset_right = -20.0
+	stand_box.offset_bottom = -12.0
+	stand_box.add_theme_constant_override("separation", 4)
+	standings.add_child(stand_box)
+	var stand_title := _make_label("STANDINGS", BLITZ, 18)
+	stand_box.add_child(stand_title)
+	var roster := [["1", "VOLT", "SPEEDSTER"], ["2", "RIPTIDE", "BLOCKER"], ["3", "PIXEL", "JAMMER"]]
+	for row in roster:
+		var line := _make_label(row[0] + "  " + row[1] + " · " + row[2], CHALK, 15)
+		stand_box.add_child(line)
+
 	# Character card: bottom left (reference comp: portrait + name + speed).
 	var card := _make_panel(INK, 0, 10)
 	card.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
