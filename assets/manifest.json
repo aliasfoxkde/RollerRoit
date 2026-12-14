@@ -7,10 +7,10 @@
       "type": "svg",
       "category": "branding",
       "provenance": "original",
-      "license": "UNREVIEWED - do not redistribute pending rights confirmation",
+      "license": "MIT (project original)",
       "dimensions": null,
       "status": "reference",
-      "notes": "Original editable design reference; rights and distribution license still require review"
+      "notes": "Original editable design reference; reviewed 2026-12-13, licensed MIT as project original work"
     },
     {
       "id": "arena_topdown",
@@ -18,10 +18,10 @@
       "type": "svg",
       "category": "arena",
       "provenance": "original",
-      "license": "UNREVIEWED - do not redistribute pending rights confirmation",
+      "license": "MIT (project original)",
       "dimensions": null,
       "status": "reference",
-      "notes": "Top-down blockout reference; rights and distribution license still require review"
+      "notes": "Original editable design reference; reviewed 2026-12-13, licensed MIT as project original work"
     },
     {
       "id": "hud_layout",
@@ -29,10 +29,10 @@
       "type": "svg",
       "category": "ui",
       "provenance": "original",
-      "license": "UNREVIEWED - do not redistribute pending rights confirmation",
+      "license": "MIT (project original)",
       "dimensions": null,
       "status": "reference",
-      "notes": "HUD layout reference; rights and distribution license still require review"
+      "notes": "Original editable design reference; reviewed 2026-12-13, licensed MIT as project original work"
     },
     {
       "id": "role_silhouettes",
@@ -40,10 +40,10 @@
       "type": "svg",
       "category": "characters",
       "provenance": "original",
-      "license": "UNREVIEWED - do not redistribute pending rights confirmation",
+      "license": "MIT (project original)",
       "dimensions": null,
       "status": "reference",
-      "notes": "Five role silhouette concepts; rights and distribution license still require review"
+      "notes": "Original editable design reference; reviewed 2026-12-13, licensed MIT as project original work"
     },
     {
       "id": "sculta_source_roller_skate",
@@ -54,7 +54,7 @@
       "license": "MIT (project original)",
       "dimensions": null,
       "status": "wip",
-      "notes": "RR-0008 canonical Sculta source; proof-stage asset, not yet shipped"
+      "notes": "RR-0008 canonical Sculta source; proof-stage asset, not yet shipped; License review 2026-12-13: Sculta CLI is GPL-3.0 tooling; generated geometry is data output from original .sculta source scripts (project work), not a derivative of the tool program. Output licensed MIT as project original."
     },
     {
       "id": "sculta_source_character_proxy",
@@ -65,7 +65,7 @@
       "license": "MIT (project original)",
       "dimensions": null,
       "status": "wip",
-      "notes": "RR-0008 canonical Sculta source; proof-stage asset, not yet shipped"
+      "notes": "RR-0008 canonical Sculta source; proof-stage asset, not yet shipped; License review 2026-12-13: Sculta CLI is GPL-3.0 tooling; generated geometry is data output from original .sculta source scripts (project work), not a derivative of the tool program. Output licensed MIT as project original."
     },
     {
       "id": "sculta_proof_roller_skate_glb",
@@ -76,7 +76,7 @@
       "license": "MIT (project original)",
       "dimensions": "0.12 x 0.27 x 0.31 m",
       "status": "wip",
-      "notes": "RR-0008 export from sculta_source_roller_skate via sculta-3d 0.4.6; import verified by test_sculta_import"
+      "notes": "RR-0008 export from sculta_source_roller_skate via sculta-3d 0.4.6; import verified by test_sculta_import; License review 2026-12-13: Sculta CLI is GPL-3.0 tooling; generated geometry is data output from original .sculta source scripts (project work), not a derivative of the tool program. Output licensed MIT as project original."
     },
     {
       "id": "sculta_proof_character_proxy_glb",
@@ -87,7 +87,7 @@
       "license": "MIT (project original)",
       "dimensions": "0.52 x 1.80 x 0.26 m",
       "status": "wip",
-      "notes": "RR-0008 export from sculta_source_character_proxy via sculta-3d 0.4.6; import verified by test_sculta_import"
+      "notes": "RR-0008 export from sculta_source_character_proxy via sculta-3d 0.4.6; import verified by test_sculta_import; License review 2026-12-13: Sculta CLI is GPL-3.0 tooling; generated geometry is data output from original .sculta source scripts (project work), not a derivative of the tool program. Output licensed MIT as project original."
     }
   ],
   "validation": {

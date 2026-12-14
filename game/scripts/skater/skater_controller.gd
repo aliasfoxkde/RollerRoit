@@ -50,9 +50,9 @@ func _update_boost(delta: float) -> void:
 
 
 func _update_movement(delta: float) -> void:
-	var accel = config.acceleration if config else 25.0
-	var top_speed = config.top_speed if config else 14.0
-	var turn_resp = config.turn_response if config else 0.4
+	var accel = (config.acceleration if config else 25.0) * data.get_role_modifier("accel")
+	var top_speed = (config.top_speed if config else 14.0) * data.get_role_modifier("top_speed")
+	var turn_resp = (config.turn_response if config else 0.4) * data.get_role_modifier("turn")
 
 	if is_boosting:
 		top_speed *= config.boost_multiplier if config else 1.8

@@ -1,0 +1,51 @@
+# Roller Riot — Playmaker Character (Sculta)
+# Z-up, meters. 1.78 m tall, feet at z=0.
+# Role: Passing/awareness. Balanced build, tactical gear.
+# Distinctive: visor helmet, arm guards, utility belt.
+
+# Base body (balanced proportions)
+head = sphere(0.10, segs=24, at=(0, 0, 1.68)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+neck = cyl(0.045, 0.07, segs=16, at=(0, 0, 1.545)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+torso = box(0.34, 0.20, 0.47, at=(0, 0, 0), z0=1.04) | bevel(vertical, 0.05) | mat("suit", color=(1.0, 0.18, 0.57), roughness=0.5)
+pelvis = box(0.30, 0.18, 0.16, at=(0, 0, 0), z0=0.88) | bevel(vertical, 0.04) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+
+def upper_arm(side) = cyl(0.042, 0.30, segs=16, at=(side * 0.215, 0, 1.33)) | mat("suit", color=(1.0, 0.18, 0.57), roughness=0.5)
+def forearm(side) = cyl(0.036, 0.28, segs=16, at=(side * 0.215, 0, 1.04)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+def hand(side) = sphere(0.045, segs=16, at=(side * 0.215, 0, 0.855)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+def thigh(side) = cyl(0.065, 0.42, segs=16, at=(side * 0.09, 0, 0.67)) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+def shin(side) = cyl(0.052, 0.40, segs=16, at=(side * 0.09, 0, 0.27)) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+def foot(side) = box(0.09, 0.24, 0.07, at=(side * 0.09, 0.04, 0), z0=0) | bevel(vertical, 0.02) | mat("boot", color=(0.15, 0.15, 0.17), roughness=0.6)
+
+upper_arm_l = upper_arm(-1)
+upper_arm_r = upper_arm(1)
+forearm_l = forearm(-1)
+forearm_r = forearm(1)
+hand_l = hand(-1)
+hand_r = hand(1)
+thigh_l = thigh(-1)
+thigh_r = thigh(1)
+shin_l = shin(-1)
+shin_r = shin(1)
+foot_l = foot(-1)
+foot_r = foot(1)
+
+# Playmaker-specific gear: tactical visor, arm guards, utility belt
+helmet = sphere(0.105, segs=24, at=(0, 0, 1.70)) | mat("helmet", color=(0.56, 0.08, 0.35), roughness=0.3)
+helmet_visor = box(0.17, 0.015, 0.055, at=(0, 0.08, 1.68)) | mat("visor", color=(0.1, 0.1, 0.12), roughness=0.2, alpha=0.7)
+
+# Arm guards (forearm protection)
+def arm_guard(side) = box(0.05, 0.06, 0.20, at=(side * 0.215, 0, 1.04)) | mat("guard", color=(0.3, 0.3, 0.32), roughness=0.5)
+arm_guard_l = arm_guard(-1)
+arm_guard_r = arm_guard(1)
+
+# Utility belt
+belt = box(0.32, 0.20, 0.06, at=(0, 0, 0.88)) | mat("belt", color=(0.2, 0.2, 0.22), roughness=0.6)
+
+# Standard elbow/knee pads
+def elbow_pad(side) = sphere(0.048, segs=12, at=(side * 0.215, 0, 1.19)) | mat("pad", color=(0.15, 0.15, 0.17), roughness=0.7)
+def knee_pad(side) = sphere(0.058, segs=12, at=(side * 0.09, 0.02, 0.47)) | mat("pad", color=(0.15, 0.15, 0.17), roughness=0.7)
+
+elbow_pad_l = elbow_pad(-1)
+elbow_pad_r = elbow_pad(1)
+knee_pad_l = knee_pad(-1)
+knee_pad_r = knee_pad(1)

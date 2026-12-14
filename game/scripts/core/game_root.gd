@@ -100,6 +100,7 @@ func _setup_skaters() -> void:
 		controller.team_id = 0 if i < 5 else 1  # 0-4 Riot, 5-9 Blitz
 		controller.set_config(config)
 		add_child(controller)
+		controller.get_data().role = MatchDirector.ROLE_LINEUP[i % 5]
 		skater_controllers[i] = controller
 
 		var brain = SkaterBrain.new()
@@ -371,7 +372,8 @@ func _check_ball_pickup() -> void:
 		if skater.is_stunned:
 			continue
 		var dist = skater.position.distance_to(ball_pos)
-		if dist < config.catch_radius and dist < nearest_dist:
+		var catch_range = config.catch_radius * skater.get_role_modifier("catch")
+		if dist < catch_range and dist < nearest_dist:
 			nearest_dist = dist
 			nearest_id = player_id
 	if nearest_id != -1:
