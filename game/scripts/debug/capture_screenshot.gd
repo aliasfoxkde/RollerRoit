@@ -1,23 +1,21 @@
 extends Node
-## Debug helper: runs the match scene, waits for the match to be live, then
-## captures viewport screenshots to build/screenshots/. Used with xvfb-run.
+## Debug helper: runs the match scene, waits for N rendered frames, then
+## captures viewport screenshots to user://screenshots/. Used with xvfb-run.
 
 const OUT_DIR := "user://screenshots"
+const FRAMES := 5
+var _frames := 0
 var _shot_count := 0
 
 
-func _ready() -> void:
-	print("CAPTURE: _ready called")
-	# Capture after one frame.
-	await get_tree().process_frame
-	# Debug: check camera
-	var cam := get_viewport().get_camera_3d()
-	if cam:
-		print("CAPTURE: camera at ", cam.global_position, " current=", cam.is_current())
-	else:
-		print("CAPTURE: no camera")
-	_capture("match_start")
-	get_tree().quit(0)
+func _process(_delta: float) -> void:
+	_frames += 1
+	if _frames == FRAMES:
+		var cam := get_viewport().get_camera_3d()
+		if cam:
+			print("CAPTURE: camera at ", cam.global_position)
+		_capture("match_start")
+		get_tree().quit(0)
 
 
 func _capture(name: String) -> void:

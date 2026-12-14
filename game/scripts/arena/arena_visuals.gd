@@ -48,13 +48,11 @@ func _get_team_color(team_id: int) -> Color:
 func build_arena() -> void:
 	if not config:
 		return
-	print("ARENA: building arena")
 	for child in get_children():
 		child.queue_free()
 
 	var hw := config.arena_half_width
 	var hl := config.arena_half_length
-	print("ARENA: half_width=", hw, " half_length=", hl)
 
 	# Reference floor is a flat dark charcoal mass (no shading gradient):
 	# unshaded ink keeps the painted markings the only bright elements.
@@ -66,7 +64,6 @@ func build_arena() -> void:
 	_build_floor_graffiti(hw, hl)
 	_build_walls(hw, hl)
 	_setup_lighting()
-	print("ARENA: built, children=", get_child_count())
 
 # --- geometry helpers -------------------------------------------------------
 

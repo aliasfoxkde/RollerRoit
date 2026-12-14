@@ -22,6 +22,10 @@ Acceptance mapped to checks; formatter/linter pass; targeted/regression tests pa
 ## Pull request
 Clean headless import; full tests; scene smoke; static/dependency checks; relevant gameplay scenario; screenshots for visible changes; independent spec/test review.
 
+## Local tooling notes
+- **GitForge `check`**: not applicable to Godot projects. GitForge's dependency-graph detection assumes Rust/Cargo workspaces and fails on Godot projects (tries to run `cargo fmt`/`clippy`/`test`). The authoritative CI gate is the GitHub Actions workflow (`.github/workflows/ci.yml`), which runs gdlint + Godot headless tests. GitForge is used for repo operations (auth, sync, review), not quality gates, for this project.
+- **Aegis**: security scanner with baseline (`assets/reports/aegis_baseline.json`). Scans `game/scripts` only (excludes `.godot` cache). Baseline records 5 false-positive findings (game tuning values misidentified as currency/SQL). Pre-commit hook runs baseline filter.
+
 ## Phase
 Tasks done or deferred with reason; milestone criteria verified; performance reviewed; no unresolved P0/P1 defects; evidence stored; next tasks actionable.
 
