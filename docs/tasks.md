@@ -56,7 +56,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 - **RR-0505 Base skater/equipment** — ready: no character or skate assets exist; the game renders greybox geometry plus procedural visuals only.
 - **RR-0506 Base rig/animation pack** — ready: no rig, skinning or animation clips exist; no rigging tool is proven (RR-0503).
 - **RR-0507 Ten distinct characters** — ready: no production characters exist. The manifest contains 4 reference SVGs and 4 generated concept images; none are in-engine assets.
-- **RR-0508 Production arena/environment** — ready: only the programmatic greybox arena exists; no stadium, stands, crowd, signage or props.
+- **RR-0508 Production arena/environment** — done (2026-12-13): `arena_polish.gd` (366 lines) implements stadium atmosphere matching the art reference: tiered concrete stands with neon trim, dense multimesh crowd (6 palette colors, animated heads), neon "ROLLER RIOT" billboards on all four sides, team banners (RIOT/BLITZ), sponsor boards (RR, 5v5), corner jumbotron screens, corner floodlight towers with neon heads, low clouds (altitude 20-30, spread 140), and close colorful city skyline (60-110 / 140-220 distance, 10-24 / 18-40 height). Wired in `game_root.gd` line 85. Verified: xvfb screenshots show stands, crowd, billboards, skyline and hero screen rendering correctly. Fixed parse error (BILLBOARD_Y_LOCKED → BILLBOARD_FIXED_Y) that was preventing compilation.
 - **RR-0509 External sourcing/licenses** — ready: no external assets have been sourced; the 4 manifest SVGs remain "UNREVIEWED - do not redistribute pending rights confirmation" and no project LICENSE file exists.
 
 ## Phase 6 — beta
