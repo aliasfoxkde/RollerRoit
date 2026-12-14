@@ -65,6 +65,7 @@ func build_arena() -> void:
 	_build_walls(hw, hl)
 	_setup_lighting()
 
+
 # --- geometry helpers -------------------------------------------------------
 
 
