@@ -12,8 +12,6 @@ const BLITZ := Color("#B7F52B")
 const CYAN := Color("#36D9F2")
 const CONCRETE := Color("#3B3835")
 const CONCRETE_DARK := Color("#262422")
-const SKYLINE := Color("#7E93B8")
-const SKYLINE_FAR := Color("#9FB4D4")
 
 # Match the greybox arena extents (see GameConfig defaults).
 const ARENA_HALF_WIDTH := 30.0
@@ -96,22 +94,22 @@ func _create_crowd() -> void:
 	# Gather member positions first so bodies/heads share one transform list.
 	var positions: Array[Vector3] = []
 	var color_idx: Array[int] = []
-	# Long sides (east/west): 6 rows x 48 per row.
+	# Long sides (east/west): 6 rows x 64 per row (reference crowd is dense).
 	for side in [-1.0, 1.0]:
 		for row in range(6):
 			var x: float = side * (ARENA_HALF_WIDTH + 4.6 + row * 2.6)
 			var y: float = row * 1.2 + 0.5
-			for i in range(48):
-				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 47.0)
+			for i in range(64):
+				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 63.0)
 				positions.append(Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6)))
 				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
-	# Short ends (north/south): 5 rows x 36 per row.
+	# Short ends (north/south): 6 rows x 48 per row.
 	for side in [-1.0, 1.0]:
-		for row in range(5):
+		for row in range(6):
 			var z: float = side * (ARENA_HALF_LENGTH + 4.6 + row * 2.6)
 			var y: float = row * 1.2 + 0.5
-			for i in range(36):
-				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 35.0)
+			for i in range(48):
+				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 47.0)
 				positions.append(Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6)))
 				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
 
@@ -186,7 +184,7 @@ func _create_billboards() -> void:
 	_add_jumbotron(Vector3(ARENA_HALF_WIDTH + 10, 11, ARENA_HALF_LENGTH + 6))
 	_add_jumbotron(Vector3(-ARENA_HALF_WIDTH - 10, 11, -ARENA_HALF_LENGTH - 6))
 	# Huge center "ROLLER RIOT" screen above the north stand (reference hero).
-	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(0, 14, ARENA_HALF_LENGTH + 2), 0.0, 22.0, 9.0)
+	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(0, 14, ARENA_HALF_LENGTH + 2), PI, 22.0, 9.0)
 
 
 func _add_billboard(text: String, color: Color, pos: Vector3, yaw: float,
@@ -223,14 +221,16 @@ func _add_billboard(text: String, color: Color, pos: Vector3, yaw: float,
 	label.position = Vector3(0, 0, 0.3)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 
+	sign_node.add_child(label)
 	add_child(sign_node)
 
 
 func _add_jumbotron(pos: Vector3) -> void:
 	var node := Node3D.new()
 	node.position = pos
+	node.rotation.y = atan2(-pos.x, -pos.z)
 	# Screen backing.
 	var screen := MeshInstance3D.new()
 	var box := BoxMesh.new()
@@ -255,6 +255,7 @@ func _add_jumbotron(pos: Vector3) -> void:
 	logo.outline_size = 14
 	logo.outline_modulate = INK
 	logo.position = Vector3(0, 0, 0.35)
+	logo.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	node.add_child(logo)
 	# Support pole.
 	var pole := MeshInstance3D.new()
@@ -314,12 +315,14 @@ func _create_clouds() -> void:
 # --- city skyline --------------------------------------------------------------
 
 func _create_skyline() -> void:
-	# Two rings of daytime city buildings with neon window strips and rooftop
-	# signs, close enough to read behind the stands like the reference.
+	# Two rings of daytime city buildings with colorful facades, neon window
+	# strips and rooftop signs, close enough to read behind the stands.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 777
-	var near_mat := ToonMaterials.ink(SKYLINE)
-	var far_mat := ToonMaterials.ink(SKYLINE_FAR)
+	var facade_colors := [
+		Color("#5A6E9E"), Color("#7E93B8"), Color("#4A5A82"),
+		Color("#6E86B0"), Color("#8FA6C8"), Color("#3E4E74"),
+	]
 	var window_colors := [RIOT, BLITZ, CYAN, Color("#FFB13D"), CHALK]
 	for ring in range(2):
 		var count := 72 if ring == 0 else 40
@@ -335,7 +338,10 @@ func _create_skyline() -> void:
 			var h := rng.randf_range(h_min, h_max)
 			var w := rng.randf_range(8.0, 20.0)
 			var d := rng.randf_range(8.0, 20.0)
-			var b := _box(Vector3(w, h, d), Vector3(x, h / 2.0, z), near_mat if ring == 0 else far_mat)
+			var facade: Color = facade_colors[rng.randi_range(0, facade_colors.size() - 1)]
+			if ring == 1:
+				facade = facade.lightened(0.25)
+			var b := _box(Vector3(w, h, d), Vector3(x, h / 2.0, z), ToonMaterials.ink(facade))
 			b.rotation.y = rng.randf_range(0, TAU)
 			# Neon window strips.
 			var wins := rng.randi_range(3, 6)

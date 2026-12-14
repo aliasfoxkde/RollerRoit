@@ -16,6 +16,8 @@ var match_director: MatchDirector
 
 var riot_bug: Panel
 var blitz_bug: Panel
+var score_riot_chip: Label
+var score_blitz_chip: Label
 var score_riot_label: Label
 var score_blitz_label: Label
 var clock_label: Label
@@ -199,6 +201,28 @@ func _build() -> void:
 	first_to.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	first_to.offset_bottom = -10.0
 	plate.add_child(first_to)
+
+	# Reference top-center bug: team score chips flank the clock plate.
+	var riot_chip := _make_label("0", RIOT, 40)
+	riot_chip.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	riot_chip.offset_left = 12.0
+	riot_chip.offset_top = 26.0
+	riot_chip.offset_right = 72.0
+	riot_chip.offset_bottom = 86.0
+	riot_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	riot_chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	plate.add_child(riot_chip)
+	score_riot_chip = riot_chip
+	var blitz_chip := _make_label("0", BLITZ, 40)
+	blitz_chip.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	blitz_chip.offset_left = -72.0
+	blitz_chip.offset_top = 26.0
+	blitz_chip.offset_right = -12.0
+	blitz_chip.offset_bottom = 86.0
+	blitz_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	blitz_chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	plate.add_child(blitz_chip)
+	score_blitz_chip = blitz_chip
 
 	# Score zone panel: right side, explains the scoring rule live.
 	var zone_panel := _make_panel(RIOT, 3, 10)
@@ -451,9 +475,11 @@ func _process(_delta: float) -> void:
 func _on_score_changed(team_id: int, new_score: int) -> void:
 	if team_id == Team.TeamId.RIOT:
 		score_riot_label.text = str(new_score)
+		score_riot_chip.text = str(new_score)
 		_pulse(riot_bug)
 	else:
 		score_blitz_label.text = str(new_score)
+		score_blitz_chip.text = str(new_score)
 		_pulse(blitz_bug)
 	_show_banner("%s SCORE" % Team.TEAM_NAMES[team_id].to_upper(), Team.TEAM_COLORS[team_id])
 
