@@ -1,0 +1,51 @@
+# Roller Riot — Blocker Character (Sculta)
+# Z-up, meters. 1.82 m tall (broad/sturdy), feet at z=0.
+# Role: Positioning/recovery. Wide stance, defensive gear.
+# Distinctive: wide shoulders, reinforced chest, leg guards.
+
+# Base body (broad/sturdy proportions)
+head = sphere(0.10, segs=24, at=(0, 0, 1.72)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+neck = cyl(0.048, 0.075, segs=16, at=(0, 0, 1.585)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+torso = box(0.36, 0.21, 0.48, at=(0, 0, 0), z0=1.05) | bevel(vertical, 0.055) | mat("suit", color=(1.0, 0.18, 0.57), roughness=0.5)
+pelvis = box(0.32, 0.19, 0.17, at=(0, 0, 0), z0=0.88) | bevel(vertical, 0.045) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+
+def upper_arm(side) = cyl(0.045, 0.31, segs=16, at=(side * 0.23, 0, 1.35)) | mat("suit", color=(1.0, 0.18, 0.57), roughness=0.5)
+def forearm(side) = cyl(0.038, 0.29, segs=16, at=(side * 0.23, 0, 1.05)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+def hand(side) = sphere(0.048, segs=16, at=(side * 0.23, 0, 0.86)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+def thigh(side) = cyl(0.070, 0.43, segs=16, at=(side * 0.095, 0, 0.67)) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+def shin(side) = cyl(0.055, 0.41, segs=16, at=(side * 0.095, 0, 0.26)) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+def foot(side) = box(0.095, 0.25, 0.075, at=(side * 0.095, 0.04, 0), z0=0) | bevel(vertical, 0.022) | mat("boot", color=(0.15, 0.15, 0.17), roughness=0.6)
+
+upper_arm_l = upper_arm(-1)
+upper_arm_r = upper_arm(1)
+forearm_l = forearm(-1)
+forearm_r = forearm(1)
+hand_l = hand(-1)
+hand_r = hand(1)
+thigh_l = thigh(-1)
+thigh_r = thigh(1)
+shin_l = shin(-1)
+shin_r = shin(1)
+foot_l = foot(-1)
+foot_r = foot(1)
+
+# Blocker-specific gear: reinforced chest plate, leg guards, helmet with crest
+helmet = sphere(0.108, segs=24, at=(0, 0, 1.74)) | mat("helmet", color=(0.56, 0.08, 0.35), roughness=0.3)
+helmet_crest = box(0.04, 0.12, 0.08, at=(0, 0, 1.80)) | mat("crest", color=(1.0, 1.0, 1.0), roughness=0.4)
+
+# Reinforced chest plate
+chest_plate = box(0.32, 0.035, 0.38, at=(0, 0.10, 1.20)) | bevel(vertical, 0.04) | mat("armor", color=(0.3, 0.3, 0.32), roughness=0.4, metallic=0.5)
+
+# Leg guards (shin protection)
+def leg_guard(side) = box(0.06, 0.07, 0.30, at=(side * 0.095, 0.03, 0.26)) | mat("guard", color=(0.3, 0.3, 0.32), roughness=0.5)
+leg_guard_l = leg_guard(-1)
+leg_guard_r = leg_guard(1)
+
+# Standard elbow/knee pads
+def elbow_pad(side) = sphere(0.050, segs=12, at=(side * 0.23, 0, 1.20)) | mat("pad", color=(0.15, 0.15, 0.17), roughness=0.7)
+def knee_pad(side) = sphere(0.060, segs=12, at=(side * 0.095, 0.02, 0.47)) | mat("pad", color=(0.15, 0.15, 0.17), roughness=0.7)
+
+elbow_pad_l = elbow_pad(-1)
+elbow_pad_r = elbow_pad(1)
+knee_pad_l = knee_pad(-1)
+knee_pad_r = knee_pad(1)

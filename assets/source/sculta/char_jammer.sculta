@@ -1,0 +1,47 @@
+# Roller Riot — Jammer Character (Sculta)
+# Z-up, meters. 1.80 m tall, feet at z=0.
+# Role: Acceleration/evasion. Low center of gravity, agile silhouette.
+# Distinctive: streamlined helmet, lightweight pads, racing stripes.
+
+# Base body (shared proportions)
+head = sphere(0.10, segs=24, at=(0, 0, 1.70)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+neck = cyl(0.045, 0.07, segs=16, at=(0, 0, 1.565)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+torso = box(0.32, 0.18, 0.46, at=(0, 0, 0), z0=1.05) | bevel(vertical, 0.05) | mat("suit", color=(1.0, 0.18, 0.57), roughness=0.5)
+pelvis = box(0.28, 0.16, 0.14, at=(0, 0, 0), z0=0.89) | bevel(vertical, 0.04) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+
+def upper_arm(side) = cyl(0.040, 0.28, segs=16, at=(side * 0.20, 0, 1.34)) | mat("suit", color=(1.0, 0.18, 0.57), roughness=0.5)
+def forearm(side) = cyl(0.034, 0.26, segs=16, at=(side * 0.20, 0, 1.06)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+def hand(side) = sphere(0.042, segs=16, at=(side * 0.20, 0, 0.88)) | mat("skin", color=(0.85, 0.65, 0.5), roughness=0.6)
+def thigh(side) = cyl(0.060, 0.40, segs=16, at=(side * 0.085, 0, 0.68)) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+def shin(side) = cyl(0.048, 0.38, segs=16, at=(side * 0.085, 0, 0.28)) | mat("suit_dark", color=(0.56, 0.08, 0.35), roughness=0.5)
+def foot(side) = box(0.085, 0.22, 0.065, at=(side * 0.085, 0.04, 0), z0=0) | bevel(vertical, 0.02) | mat("boot", color=(0.15, 0.15, 0.17), roughness=0.6)
+
+upper_arm_l = upper_arm(-1)
+upper_arm_r = upper_arm(1)
+forearm_l = forearm(-1)
+forearm_r = forearm(1)
+hand_l = hand(-1)
+hand_r = hand(1)
+thigh_l = thigh(-1)
+thigh_r = thigh(1)
+shin_l = shin(-1)
+shin_r = shin(1)
+foot_l = foot(-1)
+foot_r = foot(1)
+
+# Jammer-specific gear: streamlined helmet with visor, lightweight pads
+helmet = sphere(0.105, segs=24, at=(0, 0, 1.72)) | mat("helmet", color=(1.0, 0.18, 0.57), roughness=0.3)
+helmet_visor = box(0.16, 0.015, 0.05, at=(0, 0.08, 1.70)) | mat("visor", color=(0.1, 0.1, 0.12), roughness=0.2, alpha=0.7)
+
+# Racing stripes on torso (decorative geometry)
+stripe_l = box(0.02, 0.19, 0.44, at=(-0.12, 0, 1.06)) | mat("stripe", color=(1.0, 1.0, 1.0), roughness=0.4)
+stripe_r = box(0.02, 0.19, 0.44, at=(0.12, 0, 1.06)) | mat("stripe", color=(1.0, 1.0, 1.0), roughness=0.4)
+
+# Lightweight elbow/knee pads (smaller than base)
+def elbow_pad(side) = sphere(0.045, segs=12, at=(side * 0.20, 0, 1.20)) | mat("pad", color=(0.15, 0.15, 0.17), roughness=0.7)
+def knee_pad(side) = sphere(0.055, segs=12, at=(side * 0.085, 0.02, 0.48)) | mat("pad", color=(0.15, 0.15, 0.17), roughness=0.7)
+
+elbow_pad_l = elbow_pad(-1)
+elbow_pad_r = elbow_pad(1)
+knee_pad_l = knee_pad(-1)
+knee_pad_r = knee_pad(1)
