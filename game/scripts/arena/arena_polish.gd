@@ -38,6 +38,7 @@ func _ready() -> void:
 
 # --- tiered stands -----------------------------------------------------------
 
+
 func _create_stands() -> void:
 	# Concrete tiers rising outward/upward around the arena perimeter, with
 	# neon team trim on the front edge of each tier for signage density.
@@ -58,10 +59,26 @@ func _create_stands() -> void:
 		_box(Vector3(end_len, tier_h, tier_d), Vector3(0, y, -ARENA_HALF_LENGTH - out), mat)
 		# Neon trim strip on the inner face of every tier.
 		var trim := ToonMaterials.neon(CYAN if t % 2 == 0 else RIOT, 0.5)
-		_box(Vector3(0.15, 0.12, side_len), Vector3(ARENA_HALF_WIDTH + out - tier_d / 2.0, y + tier_h / 2.0, 0), trim)
-		_box(Vector3(0.15, 0.12, side_len), Vector3(-ARENA_HALF_WIDTH - out + tier_d / 2.0, y + tier_h / 2.0, 0), trim)
-		_box(Vector3(end_len, 0.12, 0.15), Vector3(0, y + tier_h / 2.0, ARENA_HALF_LENGTH + out - tier_d / 2.0), trim)
-		_box(Vector3(end_len, 0.12, 0.15), Vector3(0, y + tier_h / 2.0, -(ARENA_HALF_LENGTH + out - tier_d / 2.0)), trim)
+		_box(
+			Vector3(0.15, 0.12, side_len),
+			Vector3(ARENA_HALF_WIDTH + out - tier_d / 2.0, y + tier_h / 2.0, 0),
+			trim
+		)
+		_box(
+			Vector3(0.15, 0.12, side_len),
+			Vector3(-ARENA_HALF_WIDTH - out + tier_d / 2.0, y + tier_h / 2.0, 0),
+			trim
+		)
+		_box(
+			Vector3(end_len, 0.12, 0.15),
+			Vector3(0, y + tier_h / 2.0, ARENA_HALF_LENGTH + out - tier_d / 2.0),
+			trim
+		)
+		_box(
+			Vector3(end_len, 0.12, 0.15),
+			Vector3(0, y + tier_h / 2.0, -(ARENA_HALF_LENGTH + out - tier_d / 2.0)),
+			trim
+		)
 
 
 func _concrete_mat(color := CONCRETE) -> StandardMaterial3D:
@@ -88,6 +105,7 @@ func _box(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 
 # --- crowd (multimesh, dense) -------------------------------------------------
 
+
 func _create_crowd() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1337
@@ -101,7 +119,9 @@ func _create_crowd() -> void:
 			var y: float = row * 1.2 + 0.5
 			for i in range(64):
 				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 63.0)
-				positions.append(Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6)))
+				positions.append(
+					Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6))
+				)
 				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
 	# Short ends (north/south): 6 rows x 48 per row.
 	for side in [-1.0, 1.0]:
@@ -110,7 +130,9 @@ func _create_crowd() -> void:
 			var y: float = row * 1.2 + 0.5
 			for i in range(48):
 				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 47.0)
-				positions.append(Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6)))
+				positions.append(
+					Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6))
+				)
 				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
 
 	# One multimesh per palette color for bodies; heads share one ink multimesh.
@@ -159,12 +181,15 @@ func _create_crowd() -> void:
 		_crowd_color_at.append(ci)
 		_crowd_cursor_at.append(body_cursor[ci])
 		body_cursor[ci] += 1
-		_head_mesh.multimesh.set_instance_transform(k, Transform3D(Basis(), p + Vector3(0, 1.15, 0)))
+		_head_mesh.multimesh.set_instance_transform(
+			k, Transform3D(Basis(), p + Vector3(0, 1.15, 0))
+		)
 		_crowd_base.append(p)
 		_crowd_phase.append(float(k) * 0.37)
 
 
 # --- neon billboards + jumbotrons ---------------------------------------------
+
 
 func _create_billboards() -> void:
 	# Large "ROLLER RIOT" neon signs above the stands on both long sides.
@@ -187,8 +212,9 @@ func _create_billboards() -> void:
 	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(0, 14, ARENA_HALF_LENGTH + 2), PI, 22.0, 9.0)
 
 
-func _add_billboard(text: String, color: Color, pos: Vector3, yaw: float,
-		w := 14.0, h := 6.0) -> void:
+func _add_billboard(
+	text: String, color: Color, pos: Vector3, yaw: float, w := 14.0, h := 6.0
+) -> void:
 	var sign_node := Node3D.new()
 	sign_node.position = pos
 	sign_node.rotation.y = yaw
@@ -270,24 +296,31 @@ func _add_jumbotron(pos: Vector3) -> void:
 
 # --- corner floodlight towers --------------------------------------------------
 
+
 func _create_floodlights() -> void:
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
 			var pos := Vector3(sx * (ARENA_HALF_WIDTH + 18), 0, sz * (ARENA_HALF_LENGTH + 14))
-			var pole := _box(Vector3(0.8, 22, 0.8), pos + Vector3(0, 11, 0),
-					ToonMaterials.ink(Color(0.22, 0.22, 0.26)))
+			var pole := _box(
+				Vector3(0.8, 22, 0.8),
+				pos + Vector3(0, 11, 0),
+				ToonMaterials.ink(Color(0.22, 0.22, 0.26))
+			)
 			pole.rotation.y = 0.0
 			# Light head: chalk panel with neon rim, aimed at the arena.
-			var head := _box(Vector3(4.5, 2.6, 0.6), pos + Vector3(0, 22.5, 0),
-					ToonMaterials.neon(CHALK, 0.9))
+			var head := _box(
+				Vector3(4.5, 2.6, 0.6), pos + Vector3(0, 22.5, 0), ToonMaterials.neon(CHALK, 0.9)
+			)
 			head.rotation.y = atan2(-pos.x, -pos.z)
-			var rim := _box(Vector3(5.0, 3.1, 0.4), pos + Vector3(0, 22.5, 0),
-					ToonMaterials.neon(CYAN, 0.6))
+			var rim := _box(
+				Vector3(5.0, 3.1, 0.4), pos + Vector3(0, 22.5, 0), ToonMaterials.neon(CYAN, 0.6)
+			)
 			rim.rotation.y = head.rotation.y
 			rim.position += Vector3(sin(head.rotation.y), 0, cos(head.rotation.y)) * -0.2
 
 
 # --- sky clouds ----------------------------------------------------------------
+
 
 func _create_clouds() -> void:
 	# Flat chalk puffs high in the sky for the bright daytime reference look.
@@ -314,14 +347,19 @@ func _create_clouds() -> void:
 
 # --- city skyline --------------------------------------------------------------
 
+
 func _create_skyline() -> void:
 	# Two rings of daytime city buildings with colorful facades, neon window
 	# strips and rooftop signs, close enough to read behind the stands.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 777
 	var facade_colors := [
-		Color("#5A6E9E"), Color("#7E93B8"), Color("#4A5A82"),
-		Color("#6E86B0"), Color("#8FA6C8"), Color("#3E4E74"),
+		Color("#5A6E9E"),
+		Color("#7E93B8"),
+		Color("#4A5A82"),
+		Color("#6E86B0"),
+		Color("#8FA6C8"),
+		Color("#3E4E74"),
 	]
 	var window_colors := [RIOT, BLITZ, CYAN, Color("#FFB13D"), CHALK]
 	for ring in range(2):
@@ -346,18 +384,25 @@ func _create_skyline() -> void:
 			# Neon window strips.
 			var wins := rng.randi_range(3, 6)
 			for wi in range(wins):
-				var win := _box(Vector3(w * 0.85, 0.7, d * 0.85),
-						Vector3(x, h * rng.randf_range(0.25, 0.92), z),
-						ToonMaterials.neon(window_colors[rng.randi_range(0, window_colors.size() - 1)], 0.6))
+				var win := _box(
+					Vector3(w * 0.85, 0.7, d * 0.85),
+					Vector3(x, h * rng.randf_range(0.25, 0.92), z),
+					ToonMaterials.neon(
+						window_colors[rng.randi_range(0, window_colors.size() - 1)], 0.6
+					)
+				)
 				win.rotation.y = b.rotation.y
 			# Rooftop neon sign on tall near buildings.
 			if ring == 0 and h > 18.0 and rng.randf() < 0.5:
-				var sign_mat := ToonMaterials.neon(window_colors[rng.randi_range(0, window_colors.size() - 1)], 0.8)
+				var sign_mat := ToonMaterials.neon(
+					window_colors[rng.randi_range(0, window_colors.size() - 1)], 0.8
+				)
 				var sign := _box(Vector3(w * 0.6, 2.0, 0.4), Vector3(x, h + 1.5, z), sign_mat)
 				sign.rotation.y = b.rotation.y
 
 
 # --- animation ------------------------------------------------------------------
+
 
 func animate_crowd(time: float) -> void:
 	# Gentle bob around each member's tier so the crowd reads as alive.
@@ -365,9 +410,12 @@ func animate_crowd(time: float) -> void:
 		var base: Vector3 = _crowd_base[k]
 		var bob := (sin(time * 2.0 + _crowd_phase[k]) * 0.5 + 0.5) * 0.12
 		var p := base + Vector3(0, bob, 0)
-		_head_mesh.multimesh.set_instance_transform(k, Transform3D(Basis(), p + Vector3(0, 1.15, 0)))
+		_head_mesh.multimesh.set_instance_transform(
+			k, Transform3D(Basis(), p + Vector3(0, 1.15, 0))
+		)
 		# Bodies live in per-color multimeshes; recompute their cursor cheaply
 		# by storing it once at build time.
 		var ci: int = _crowd_color_at[k]
 		_body_meshes[ci].multimesh.set_instance_transform(
-				_crowd_cursor_at[k], Transform3D(Basis(), p + Vector3(0, 0.5, 0)))
+			_crowd_cursor_at[k], Transform3D(Basis(), p + Vector3(0, 0.5, 0))
+		)

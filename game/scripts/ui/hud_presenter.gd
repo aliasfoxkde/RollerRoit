@@ -12,7 +12,16 @@ const GRID := Color("#777982")
 const CYAN := Color("#36D9F2")
 const PANEL_TRACK := Color("#2A2B33")
 
+# Colorblind-safe team palettes (protanopia/deuteranopia: blue vs orange;
+# tritanopia: red vs cyan). Selected by settings_manager.colorblind_mode.
+const CB_PALETTES := {
+	"protanopia": {"riot": Color("#0072B2"), "blitz": Color("#E69F00")},
+	"deuteranopia": {"riot": Color("#0072B2"), "blitz": Color("#E69F00")},
+	"tritanopia": {"riot": Color("#D55E00"), "blitz": Color("#56B4E9")},
+}
+
 var match_director: MatchDirector
+var settings_manager: SettingsManager
 
 var riot_bug: Panel
 var blitz_bug: Panel
@@ -28,28 +37,37 @@ var minimap: Minimap
 var banner_label: Label
 var banner_tween: Tween
 
+var _riot_color: Color = RIOT
+var _blitz_color: Color = BLITZ
+
 
 func _ready() -> void:
 	_build()
 
 
 ## Trapezoid clock plate, comp path M500 18 H940 L900 112 H540 Z.
-class TrapezoidPlate extends Control:
+class TrapezoidPlate:
+	extends Control
+
 	func _draw() -> void:
 		var inset := 40.0
-		var points := PackedVector2Array([
-			Vector2(0, 0), Vector2(size.x, 0),
-			Vector2(size.x - inset, size.y), Vector2(inset, size.y),
-		])
+		var points := PackedVector2Array(
+			[
+				Vector2(0, 0),
+				Vector2(size.x, 0),
+				Vector2(size.x - inset, size.y),
+				Vector2(inset, size.y),
+			]
+		)
 		draw_polygon(points, PackedColorArray([HudPresenter.INK]))
 		draw_polyline(
-			PackedVector2Array(points + PackedVector2Array([points[0]])),
-			HudPresenter.CHALK, 4.0
+			PackedVector2Array(points + PackedVector2Array([points[0]])), HudPresenter.CHALK, 4.0
 		)
 
 
 ## Circular boost meter, comp: r74 ring at bottom center.
-class BoostRing extends Control:
+class BoostRing:
+	extends Control
 	var value: float = 1.0
 
 	func _draw() -> void:
@@ -57,21 +75,34 @@ class BoostRing extends Control:
 		var radius := minf(size.x, size.y) / 2.0 - 6.0
 		draw_arc(center, radius, 0.0, TAU, 64, HudPresenter.PANEL_TRACK, 8.0, true)
 		draw_arc(
-			center, radius, -PI / 2.0,
-			-PI / 2.0 + TAU * clampf(value, 0.0, 1.0), 64,
-			HudPresenter.BLITZ, 8.0, true
+			center,
+			radius,
+			-PI / 2.0,
+			-PI / 2.0 + TAU * clampf(value, 0.0, 1.0),
+			64,
+			HudPresenter.BLITZ,
+			8.0,
+			true
 		)
 		# Lightning glyph inside the ring (reference comp).
 		var c := center + Vector2(0, -14.0)
-		var bolt := PackedVector2Array([
-			c + Vector2(4, -22), c + Vector2(-10, 4), c + Vector2(-1, 4),
-			c + Vector2(-5, 22), c + Vector2(10, -4), c + Vector2(1, -4),
-		])
+		var bolt := PackedVector2Array(
+			[
+				c + Vector2(4, -22),
+				c + Vector2(-10, 4),
+				c + Vector2(-1, 4),
+				c + Vector2(-5, 22),
+				c + Vector2(10, -4),
+				c + Vector2(1, -4),
+			]
+		)
 		draw_polygon(bolt, PackedColorArray([HudPresenter.BLITZ]))
 
 
 ## Flat character portrait for the card (reference: stylized derby face).
-class Portrait extends Control:
+class Portrait:
+	extends Control
+
 	func _draw() -> void:
 		var w := size.x
 		var h := size.y
@@ -81,15 +112,22 @@ class Portrait extends Control:
 		var head_c := Vector2(w / 2.0, h * 0.55)
 		draw_circle(head_c, w * 0.35, Color("#E8B892"))
 		draw_circle(head_c + Vector2(0, -w * 0.18), w * 0.32, Color("#2A2028"))
-		draw_rect(Rect2(head_c + Vector2(-w * 0.32, -w * 0.12), Vector2(w * 0.64, w * 0.12)), HudPresenter.RIOT)
+		draw_rect(
+			Rect2(head_c + Vector2(-w * 0.32, -w * 0.12), Vector2(w * 0.64, w * 0.12)),
+			HudPresenter.RIOT
+		)
 		draw_circle(head_c + Vector2(-w * 0.12, 0), w * 0.05, HudPresenter.INK)
 		draw_circle(head_c + Vector2(w * 0.12, 0), w * 0.05, HudPresenter.INK)
 		# Mouth.
-		draw_rect(Rect2(head_c + Vector2(-w * 0.08, w * 0.12), Vector2(w * 0.16, w * 0.04)), HudPresenter.INK)
+		draw_rect(
+			Rect2(head_c + Vector2(-w * 0.08, w * 0.12), Vector2(w * 0.16, w * 0.04)),
+			HudPresenter.INK
+		)
 
 
 ## Circular action icon with a drawn glyph (reference comp icon row).
-class ActionIcon extends Control:
+class ActionIcon:
+	extends Control
 	var kind: String = "boost"
 
 	func _draw() -> void:
@@ -99,20 +137,30 @@ class ActionIcon extends Control:
 		draw_arc(center, radius, 0.0, TAU, 32, HudPresenter.CHALK, 3.0, true)
 		match kind:
 			"boost":
-				var bolt := PackedVector2Array([
-					center + Vector2(3, -12), center + Vector2(-6, 2), center + Vector2(-1, 2),
-					center + Vector2(-3, 12), center + Vector2(6, -2), center + Vector2(1, -2),
-				])
+				var bolt := PackedVector2Array(
+					[
+						center + Vector2(3, -12),
+						center + Vector2(-6, 2),
+						center + Vector2(-1, 2),
+						center + Vector2(-3, 12),
+						center + Vector2(6, -2),
+						center + Vector2(1, -2),
+					]
+				)
 				draw_polygon(bolt, PackedColorArray([HudPresenter.BLITZ]))
 			"dodge":
 				for i in range(2):
 					var ox := -6.0 + i * 8.0
 					draw_polyline(
-						PackedVector2Array([
-							center + Vector2(ox - 4, -8), center + Vector2(ox + 4, 0),
-							center + Vector2(ox - 4, 8),
-						]),
-						HudPresenter.CYAN, 3.0
+						PackedVector2Array(
+							[
+								center + Vector2(ox - 4, -8),
+								center + Vector2(ox + 4, 0),
+								center + Vector2(ox - 4, 8),
+							]
+						),
+						HudPresenter.CYAN,
+						3.0
 					)
 			"block":
 				draw_arc(center, radius * 0.55, 0.0, TAU, 24, HudPresenter.CHALK, 3.0, true)
@@ -129,7 +177,8 @@ class ActionIcon extends Control:
 
 
 ## Tactical minimap, comp: r105 circle bottom right with pitch ellipse and dots.
-class Minimap extends Control:
+class Minimap:
+	extends Control
 	var dots: Array = []  # {pos: Vector3, color: Color, carrier: bool}
 	var ball_pos: Vector3 = Vector3.ZERO
 	var arena_half_width: float = 30.0
@@ -160,9 +209,11 @@ class Minimap extends Control:
 		return points
 
 	func _to_map(pos: Vector3, center: Vector2, radius: float) -> Vector2:
-		return center + Vector2(
-			pos.x / arena_half_width * radius * 0.65,
-			pos.z / arena_half_length * radius * 0.83
+		return (
+			center
+			+ Vector2(
+				pos.x / arena_half_width * radius * 0.65, pos.z / arena_half_length * radius * 0.83
+			)
 		)
 
 
@@ -266,7 +317,9 @@ func _build() -> void:
 	standings.add_child(stand_box)
 	var stand_title := _make_label("STANDINGS", BLITZ, 18)
 	stand_box.add_child(stand_title)
-	var roster := [["1", "VOLT", "SPEEDSTER"], ["2", "RIPTIDE", "BLOCKER"], ["3", "PIXEL", "JAMMER"]]
+	var roster := [
+		["1", "VOLT", "SPEEDSTER"], ["2", "RIPTIDE", "BLOCKER"], ["3", "PIXEL", "JAMMER"]
+	]
 	for row in roster:
 		var line := _make_label(row[0] + "  " + row[1] + " · " + row[2], CHALK, 15)
 		stand_box.add_child(line)
@@ -376,7 +429,7 @@ func _build() -> void:
 
 
 func _make_bug(team_id: int, preset: int, offsets: Vector4) -> Panel:
-	var team_color: Color = Team.TEAM_COLORS[team_id]
+	var team_color: Color = _get_team_color(team_id)
 	var bug := _make_panel(team_color, 5, 12)
 	bug.set_anchors_preset(preset)
 	bug.offset_left = offsets.x
@@ -406,6 +459,13 @@ func _make_bug(team_id: int, preset: int, offsets: Vector4) -> Panel:
 		score_blitz_label = score_label
 		blitz_bug = bug
 	return bug
+
+
+func _get_team_color(team_id: int) -> Color:
+	if settings_manager == null:
+		return Team.TEAM_COLORS[team_id]
+	var cb_mode: String = settings_manager.get_setting("colorblind_mode")
+	return Team.get_color_for_mode(team_id, cb_mode)
 
 
 func _make_panel(border_color: Color, border_width: int, radius: int) -> Panel:
@@ -439,6 +499,46 @@ func set_match_director(director: MatchDirector) -> void:
 	_connect_events()
 
 
+func set_settings_manager(manager: SettingsManager) -> void:
+	settings_manager = manager
+	_apply_accessibility_settings()
+
+
+func _apply_accessibility_settings() -> void:
+	if settings_manager == null:
+		return
+	# Colorblind mode: swap team palette before building widgets.
+	var cb_mode: String = settings_manager.get_setting("colorblind_mode")
+	if cb_mode != "none" and CB_PALETTES.has(cb_mode):
+		_riot_color = CB_PALETTES[cb_mode]["riot"]
+		_blitz_color = CB_PALETTES[cb_mode]["blitz"]
+	# UI scale: scale the root control.
+	var scale: float = settings_manager.get_setting("ui_scale")
+	if scale and scale != 1.0:
+		for child in get_children():
+			if child is Control:
+				child.scale = Vector2(scale, scale)
+	# High contrast: increase outline weight on labels.
+	if settings_manager.get_setting("high_contrast"):
+		for child in get_children():
+			if child is Control:
+				_apply_high_contrast_recursive(child)
+
+
+func _apply_high_contrast_recursive(node: Node) -> void:
+	if node is Label:
+		node.add_theme_constant_override("outline_size", 4)
+	elif node is Panel:
+		var style: StyleBox = node.get_theme_stylebox("panel")
+		if style and style is StyleBoxFlat:
+			style.border_width_left *= 2
+			style.border_width_right *= 2
+			style.border_width_top *= 2
+			style.border_width_bottom *= 2
+	for child in node.get_children():
+		_apply_high_contrast_recursive(child)
+
+
 func _connect_events() -> void:
 	if match_director == null:
 		return
@@ -461,11 +561,16 @@ func _process(_delta: float) -> void:
 	var dots: Array = []
 	for player_id in match_director.skaters:
 		var skater = match_director.skaters[player_id]
-		dots.append({
-			"pos": skater.position,
-			"color": Team.TEAM_COLORS[skater.team_id],
-			"carrier": skater.is_carrier,
-		})
+		(
+			dots
+			. append(
+				{
+					"pos": skater.position,
+					"color": _get_team_color(skater.team_id),
+					"carrier": skater.is_carrier,
+				}
+			)
+		)
 	minimap.dots = dots
 	minimap.ball_pos = match_director.ball.position
 	minimap.queue_redraw()
@@ -481,7 +586,7 @@ func _on_score_changed(team_id: int, new_score: int) -> void:
 		score_blitz_label.text = str(new_score)
 		score_blitz_chip.text = str(new_score)
 		_pulse(blitz_bug)
-	_show_banner("%s SCORE" % Team.TEAM_NAMES[team_id].to_upper(), Team.TEAM_COLORS[team_id])
+	_show_banner("%s SCORE" % Team.TEAM_NAMES[team_id].to_upper(), _get_team_color(team_id))
 
 
 func _on_timer_updated(remaining: float) -> void:
@@ -502,9 +607,9 @@ func _on_phase_changed(new_phase: MatchEvents.MatchPhase) -> void:
 
 func _on_zone_progress(team_id: int, progress: float) -> void:
 	if progress > 0.0:
-		zone_status_label.text = "%s HOLDING %.1fs / 3.0s" % [
-			Team.TEAM_NAMES[team_id].to_upper(), progress * 3.0
-		]
+		zone_status_label.text = (
+			"%s HOLDING %.1fs / 3.0s" % [Team.TEAM_NAMES[team_id].to_upper(), progress * 3.0]
+		)
 	else:
 		zone_status_label.text = "HOLD CONTROL FOR 3 SEC"
 

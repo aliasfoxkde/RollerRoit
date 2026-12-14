@@ -108,8 +108,8 @@ func _process_find_ball(skater: SkaterData, ball: BallData, all_skaters: Diction
 			# Support teammate with ball
 			_set_state(AIState.SUPPORT_CARRIER)
 		else:
-			# Opponent has the ball: the two nearest teammates chase and push;
-			# the rest guard their own zone.
+			# Opponent has the ball: the nearest teammate is the primary
+			# challenger; the rest guard their own zone.
 			var carrier = all_skaters.get(carrier_id)
 			if carrier == null:
 				_set_state(AIState.FIND_BALL)
@@ -124,7 +124,7 @@ func _process_find_ball(skater: SkaterData, ball: BallData, all_skaters: Diction
 					and other.position.distance_to(carrier.position) < dist_to_carrier
 				):
 					closer_teammates += 1
-			if closer_teammates < 2:
+			if closer_teammates < 1:
 				target_player_id = carrier_id
 				_set_state(AIState.MARK_OPPONENT)
 			else:

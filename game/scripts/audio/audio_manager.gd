@@ -43,7 +43,7 @@ func _generate_sfx_stream(sfx_name: String) -> AudioStreamWAV:
 	var stream = AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = 22050
-	
+
 	match sfx_name:
 		"push_hit":
 			# Short noise burst
@@ -60,7 +60,7 @@ func _generate_sfx_stream(sfx_name: String) -> AudioStreamWAV:
 		_:
 			# Default: short noise
 			stream.data = _generate_noise(0.1, 0.2)
-	
+
 	return stream
 
 
@@ -68,11 +68,11 @@ func _generate_noise(duration: float, amplitude: float) -> PackedByteArray:
 	var samples = int(22050 * duration)
 	var data = PackedByteArray()
 	data.resize(samples * 2)
-	
+
 	for i in range(samples):
 		var value = int((randf() * 2.0 - 1.0) * amplitude * 32767.0)
 		data.encode_s16(i * 2, value)
-	
+
 	return data
 
 
@@ -80,28 +80,30 @@ func _generate_tone(frequency: float, duration: float, amplitude: float) -> Pack
 	var samples = int(22050 * duration)
 	var data = PackedByteArray()
 	data.resize(samples * 2)
-	
+
 	for i in range(samples):
 		var t = float(i) / 22050.0
 		var envelope = 1.0 - (t / duration)  # Simple fade out
 		var value = int(sin(t * frequency * TAU) * amplitude * envelope * 32767.0)
 		data.encode_s16(i * 2, value)
-	
+
 	return data
 
 
-func _generate_sweep(start_freq: float, end_freq: float, duration: float, amplitude: float) -> PackedByteArray:
+func _generate_sweep(
+	start_freq: float, end_freq: float, duration: float, amplitude: float
+) -> PackedByteArray:
 	var samples = int(22050 * duration)
 	var data = PackedByteArray()
 	data.resize(samples * 2)
-	
+
 	for i in range(samples):
 		var t = float(i) / 22050.0
 		var freq = lerpf(start_freq, end_freq, t / duration)
 		var envelope = 1.0 - (t / duration)
 		var value = int(sin(t * freq * TAU) * amplitude * envelope * 32767.0)
 		data.encode_s16(i * 2, value)
-	
+
 	return data
 
 
@@ -118,14 +120,14 @@ func _generate_music_stream(music_name: String) -> AudioStreamWAV:
 	var stream = AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = 22050
-	
+
 	match music_name:
 		"match_theme":
 			# Simple 4-bar loop with bass and lead
 			stream.data = _generate_music_loop(8.0, 0.25)
 		_:
 			stream.data = _generate_music_loop(4.0, 0.2)
-	
+
 	return stream
 
 
@@ -133,33 +135,33 @@ func _generate_music_loop(duration: float, amplitude: float) -> PackedByteArray:
 	var samples = int(22050 * duration)
 	var data = PackedByteArray()
 	data.resize(samples * 2)
-	
+
 	# Simple chord progression: C, G, Am, F (each 1 bar)
 	var chords = [
 		[261.63, 329.63, 392.00],  # C major
 		[196.00, 246.94, 293.66],  # G major
 		[220.00, 261.63, 329.63],  # A minor
-		[174.61, 220.00, 261.63]   # F major
+		[174.61, 220.00, 261.63]  # F major
 	]
-	
+
 	var bar_duration = duration / 4.0
-	
+
 	for i in range(samples):
 		var t = float(i) / 22050.0
 		var bar_index = int(t / bar_duration) % 4
 		var chord = chords[bar_index]
-		
+
 		var value = 0.0
 		# Bass (root note, octave down)
 		value += sin(t * chord[0] * 0.5 * TAU) * 0.3
 		# Lead (chord tones)
 		for freq in chord:
 			value += sin(t * freq * TAU) * 0.15
-		
+
 		value *= amplitude
 		var int_value = int(clamp(value, -1.0, 1.0) * 32767.0)
 		data.encode_s16(i * 2, int_value)
-	
+
 	return data
 
 

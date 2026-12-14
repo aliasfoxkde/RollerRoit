@@ -36,8 +36,9 @@ func _ready() -> void:
 	build_visuals()
 
 
-func _add(mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO,
-		outline := 0.0) -> MeshInstance3D:
+func _add(
+	mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO, outline := 0.0
+) -> MeshInstance3D:
 	return ToonMaterials.outlined(self, mesh, pos, mat, rot_deg, outline)
 
 

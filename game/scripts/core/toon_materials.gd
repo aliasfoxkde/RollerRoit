@@ -69,8 +69,9 @@ static func add_outline(inst: MeshInstance3D, size := 0.02) -> void:
 
 
 ## Builds a mesh instance under `parent` and gives it an ink outline.
-static func outlined(parent: Node, mesh: Mesh, pos: Vector3, mat: Material,
-		rot_deg := Vector3.ZERO, outline := 0.02) -> MeshInstance3D:
+static func outlined(
+	parent: Node, mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO, outline := 0.02
+) -> MeshInstance3D:
 	var inst := MeshInstance3D.new()
 	inst.mesh = mesh
 	inst.position = pos

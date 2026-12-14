@@ -3,6 +3,8 @@ extends Node
 ## Core match simulation: phases, clock, scoring, restart.
 ## Fixed-step deterministic simulation. Publishes events; never mutates UI.
 
+signal events_ready
+
 const ROLE_LINEUP := [
 	SkaterData.Role.JAMMER,
 	SkaterData.Role.ENFORCER,
@@ -10,8 +12,6 @@ const ROLE_LINEUP := [
 	SkaterData.Role.BLOCKER,
 	SkaterData.Role.FLEX
 ]
-
-signal events_ready
 
 var config: GameConfig
 var phase: MatchEvents.MatchPhase = MatchEvents.MatchPhase.KICKOFF
@@ -94,7 +94,8 @@ func _process_kickoff(delta: float) -> void:
 
 func _start_playing() -> void:
 	phase = MatchEvents.MatchPhase.PLAYING
-	match_timer = config.match_duration_seconds if config else 210.0
+	# Timer is initialized in _ready and reset only by overtime; kickoffs
+	# must not restart the match clock.
 	_events.match_phase_changed.emit(phase)
 	_position_skaters_for_kickoff()
 

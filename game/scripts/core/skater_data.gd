@@ -15,25 +15,55 @@ const ROLE_NAMES := {
 ## Role trade-offs (docs/roster.md): each role gains its strength and pays a
 ## cost elsewhere. Multipliers apply to base GameConfig values.
 const ROLE_MODIFIERS := {
-	Role.JAMMER: {
-		"accel": 1.2, "top_speed": 1.1, "turn": 1.15,
-		"push_range": 0.9, "knockback": 0.85, "catch": 1.0, "pass": 1.0,
+	Role.JAMMER:
+	{
+		"accel": 1.2,
+		"top_speed": 1.1,
+		"turn": 1.15,
+		"push_range": 0.9,
+		"knockback": 0.85,
+		"catch": 1.0,
+		"pass": 1.0,
 	},
-	Role.ENFORCER: {
-		"accel": 0.9, "top_speed": 0.95, "turn": 0.9,
-		"push_range": 1.25, "knockback": 1.3, "catch": 1.0, "pass": 0.9,
+	Role.ENFORCER:
+	{
+		"accel": 0.9,
+		"top_speed": 0.95,
+		"turn": 0.9,
+		"push_range": 1.25,
+		"knockback": 1.3,
+		"catch": 1.0,
+		"pass": 0.9,
 	},
-	Role.PLAYMAKER: {
-		"accel": 1.0, "top_speed": 1.0, "turn": 1.0,
-		"push_range": 1.0, "knockback": 1.0, "catch": 1.25, "pass": 1.2,
+	Role.PLAYMAKER:
+	{
+		"accel": 1.0,
+		"top_speed": 1.0,
+		"turn": 1.0,
+		"push_range": 1.0,
+		"knockback": 1.0,
+		"catch": 1.25,
+		"pass": 1.2,
 	},
-	Role.BLOCKER: {
-		"accel": 0.95, "top_speed": 0.9, "turn": 1.0,
-		"push_range": 1.1, "knockback": 1.0, "catch": 0.9, "pass": 0.9,
+	Role.BLOCKER:
+	{
+		"accel": 0.95,
+		"top_speed": 0.9,
+		"turn": 1.0,
+		"push_range": 1.1,
+		"knockback": 1.0,
+		"catch": 0.9,
+		"pass": 0.9,
 	},
-	Role.FLEX: {
-		"accel": 1.0, "top_speed": 1.0, "turn": 1.0,
-		"push_range": 1.0, "knockback": 1.0, "catch": 1.0, "pass": 1.0,
+	Role.FLEX:
+	{
+		"accel": 1.0,
+		"top_speed": 1.0,
+		"turn": 1.0,
+		"push_range": 1.0,
+		"knockback": 1.0,
+		"catch": 1.0,
+		"pass": 1.0,
 	},
 }
 

@@ -4,17 +4,19 @@ extends Node
 ## impact particles on contact, score bursts, zone-start pulses, catch/drop puffs.
 ## Never mutates gameplay state (read-only event consumer).
 
+const RIOT_PINK := Color("#FF2E91")
+const BLITZ_LIME := Color("#B7F52B")
+const ELECTRIC_CYAN := Color("#36D9F2")
+const CHALK := Color("#F4F0E8")
+const BOOST_TRAIL_INTERVAL := 0.1  # Emit trail every 100ms
+
 var impact_vfx: ImpactVFX
 var match_director: MatchDirector
 var ball_controller: BallController
 var contact_resolver: ContactResolver
 var settings_manager: SettingsManager
 var _events_connected := false
-
-const RIOT_PINK := Color("#FF2E91")
-const BLITZ_LIME := Color("#B7F52B")
-const ELECTRIC_CYAN := Color("#36D9F2")
-const CHALK := Color("#F4F0E8")
+var _boost_trail_timer := 0.0
 
 
 func _ready() -> void:
@@ -70,7 +72,10 @@ func _connect_events() -> void:
 
 
 func _team_color(team_id: int) -> Color:
-	return RIOT_PINK if team_id == Team.TeamId.RIOT else BLITZ_LIME
+	if settings_manager == null:
+		return RIOT_PINK if team_id == Team.TeamId.RIOT else BLITZ_LIME
+	var cb_mode: String = settings_manager.get_setting("colorblind_mode")
+	return Team.get_color_for_mode(team_id, cb_mode)
 
 
 func _on_push_landed(attacker_id: int, _target_id: int) -> void:
@@ -78,6 +83,7 @@ func _on_push_landed(attacker_id: int, _target_id: int) -> void:
 	if attacker_pos != Vector3.INF:
 		var intensity = 0.6 if _should_reduce_motion() else 1.2
 		impact_vfx.emit_impact(attacker_pos, ELECTRIC_CYAN, intensity)
+
 
 func _on_score_changed(team_id: int, _new_score: int) -> void:
 	var intensity = 1.0 if _should_reduce_motion() else 2.0
@@ -121,19 +127,15 @@ func _skater_position(skater_id: int) -> Vector3:
 	return controllers[skater_id].get_data().position
 
 
-var _boost_trail_timer := 0.0
-const BOOST_TRAIL_INTERVAL := 0.1  # Emit trail every 100ms
-
-
 func _process(delta: float) -> void:
 	_boost_trail_timer += delta
 	if _boost_trail_timer < BOOST_TRAIL_INTERVAL:
 		return
 	_boost_trail_timer = 0.0
-	
+
 	if ball_controller == null:
 		return
-	
+
 	# Check all skaters for boost state
 	var controllers: Dictionary = ball_controller.skater_controllers
 	for skater_id in controllers:
