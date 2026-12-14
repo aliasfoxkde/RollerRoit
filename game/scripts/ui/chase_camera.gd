@@ -3,11 +3,11 @@ extends Camera3D
 ## Third-person chase camera with damping, look-ahead and collision avoidance.
 
 @export var target: Node3D
-@export var follow_distance: float = 10.0
-@export var follow_height: float = 6.0
+@export var follow_distance: float = 14.0
+@export var follow_height: float = 10.0
 @export var damping: float = 5.0
-@export var look_ahead: float = 6.0
-@export var field_of_view: float = 70.0
+@export var look_ahead: float = 8.0
+@export var field_of_view: float = 75.0
 
 var _current_position: Vector3
 var _current_target: Vector3

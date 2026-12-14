@@ -8,7 +8,7 @@ const RIOT_PINK := Color("#FF2E91")
 const RIOT_DEEP := Color("#8F1459")
 const BLITZ_LIME := Color("#B7F52B")
 const BLITZ_DEEP := Color("#527D16")
-const ASPHALT := Color("#2E303C")
+const ASPHALT := Color("#3A3C4A")
 const CONCRETE := Color("#B9B4AA")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
@@ -130,6 +130,27 @@ func _build_markings(hw: float, hl: float) -> void:
 	_box(Vector3(0.5, 0.02, hl * 2 - 1), Vector3(hw - 1.6, stripe_y, 0), ToonMaterials.neon(RIOT_PINK, 0.5))
 	_box(Vector3(0.5, 0.02, hl * 2 - 1), Vector3(-hw + 1.6, stripe_y, 0), ToonMaterials.neon(BLITZ_LIME, 0.5))
 
+	# Dashed lane lines down the midfield (reference: dense track markings).
+	var dash_mat := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.5))
+	for lane_x in [-10.0, 10.0]:
+		for i in range(8):
+			var z := lerpf(-hl + 8.0, hl - 8.0, i / 7.0)
+			_box(Vector3(0.3, 0.02, 2.2), Vector3(lane_x, y, z), dash_mat)
+
+	# Corner arcs (chalk quarter-circles at each corner).
+	var arc_mat := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.6))
+	for cx in [-hw + 5.0, hw - 5.0]:
+		for cz in [-hl + 5.0, hl - 5.0]:
+			for i in range(6):
+				var a := PI * 0.25 * float(i) / 5.0
+				var sx := signf(cx)
+				var sz := signf(cz)
+				var px: float = cx + sx * cos(a) * 4.0
+				var pz: float = cz + sz * sin(a) * 4.0
+				var seg := _box(Vector3(0.8, 0.02, 0.25), Vector3(px, y, pz), arc_mat)
+				# Align the segment's long axis with the arc tangent.
+				seg.rotation.y = atan2(-sz * cos(a), -sx * sin(a))
+
 
 # --- score zones (neon bullseye) ---------------------------------------------
 
@@ -205,8 +226,8 @@ func _crown_mark(pos: Vector3, color: Color) -> void:
 # --- walls ------------------------------------------------------------------
 
 func _build_walls(hw: float, hl: float) -> void:
-	var wall_h := 2.4
-	var t := 0.35
+	var wall_h := 3.2
+	var t := 0.4
 	var wall_mat := ToonMaterials.toon(Color(ASPHALT.r * 0.7, ASPHALT.g * 0.7, ASPHALT.b * 0.8), 2.0, 0.15)
 	var trim := 0.18
 

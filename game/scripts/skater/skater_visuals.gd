@@ -14,7 +14,6 @@ const BLITZ_DEEP := Color("#527D16")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
 const SKIN := Color("#E8B892")
-const SKIN_SHADE := Color("#C99873")
 const HAIR := Color("#2A2028")
 
 var skater_id: int = 0
@@ -31,6 +30,9 @@ func _ready() -> void:
 	else:
 		_team_color = BLITZ_LIME
 		_team_deep = BLITZ_DEEP
+	# Scale up for readability at gameplay distance (reference: characters
+	# read at quarter-screen height).
+	scale = Vector3(1.4, 1.4, 1.4)
 	build_visuals()
 
 
@@ -43,50 +45,63 @@ func build_visuals() -> void:
 	var ink := ToonMaterials.ink(INK)
 	var team := ToonMaterials.toon(_team_color, 3.0, 0.35)
 	var deep := ToonMaterials.toon(_team_deep, 3.0, 0.25)
-	var chalk := ToonMaterials.toon(CHALK, 2.0, 0.2)
 	var skin := ToonMaterials.toon(SKIN, 3.0, 0.2)
-	var skin_shade := ToonMaterials.toon(SKIN_SHADE, 3.0, 0.15)
 	var hair := ToonMaterials.toon(HAIR, 2.0, 0.15)
 	var neon_team := ToonMaterials.neon(_team_color, 0.7)
 
-	# --- skates: team-colored boot + neon wheels each (left/right) ---
+	# --- skates: chunky team boots + 4 neon wheels each (reference: prominent
+	# roller skates read at gameplay scale) ---
 	for side in [-1.0, 1.0]:
-		var x: float = side * 0.24
-		# Boot (team color with ink sole)
+		var x: float = side * 0.26
+		# Boot: tall team-colored shell with ink sole plate.
 		var boot := BoxMesh.new()
-		boot.size = Vector3(0.22, 0.24, 0.42)
-		_add(boot, Vector3(x, 0.18, 0.02), team, Vector3.ZERO, 0.015)
+		boot.size = Vector3(0.26, 0.30, 0.46)
+		_add(boot, Vector3(x, 0.24, 0.02), team, Vector3.ZERO, 0.015)
 		var sole := BoxMesh.new()
-		sole.size = Vector3(0.22, 0.06, 0.44)
-		_add(sole, Vector3(x, 0.06, 0.0), ink, Vector3.ZERO, 0.01)
-		# Wheels (front/back pairs), cylinder axis along X so they roll forward.
+		sole.size = Vector3(0.26, 0.07, 0.50)
+		_add(sole, Vector3(x, 0.075, 0.0), ink, Vector3.ZERO, 0.01)
+		# Toe stop (front, ink).
+		var stop := BoxMesh.new()
+		stop.size = Vector3(0.10, 0.08, 0.10)
+		_add(stop, Vector3(x, 0.06, 0.28), ink, Vector3.ZERO, 0.008)
+		# Wheels: 2x2 per skate, cylinder axis along X so they roll forward.
 		var wheel := CylinderMesh.new()
-		wheel.top_radius = 0.075
-		wheel.bottom_radius = 0.075
-		wheel.height = 0.07
+		wheel.top_radius = 0.085
+		wheel.bottom_radius = 0.085
+		wheel.height = 0.08
 		wheel.radial_segments = 12
-		for wz in [0.18, -0.18]:
-			_add(wheel, Vector3(x, 0.075, wz), neon_team, Vector3(0, 0, 90), 0.01)
+		for wz in [0.17, -0.17]:
+			for wx in [-0.10, 0.10]:
+				_add(wheel, Vector3(x + wx, 0.085, wz), neon_team, Vector3(0, 0, 90), 0.01)
 
-	# --- legs: skin with ink knee pads (reference: bare legs, dark pads) ---
-	var leg := BoxMesh.new()
-	leg.size = Vector3(0.17, 0.44, 0.19)
+	# --- legs: skin thighs + shins with ink knee pads ---
+	var thigh := BoxMesh.new()
+	thigh.size = Vector3(0.19, 0.34, 0.21)
+	var shin := BoxMesh.new()
+	shin.size = Vector3(0.16, 0.32, 0.18)
 	var knee := BoxMesh.new()
-	knee.size = Vector3(0.19, 0.14, 0.21)
+	knee.size = Vector3(0.21, 0.16, 0.23)
 	for side in [-1.0, 1.0]:
-		_add(leg, Vector3(side * 0.19, 0.50, 0.0), skin, Vector3.ZERO, 0.015)
-		_add(knee, Vector3(side * 0.19, 0.42, 0.02), ink, Vector3.ZERO, 0.012)
+		_add(thigh, Vector3(side * 0.20, 0.72, 0.0), skin, Vector3.ZERO, 0.015)
+		_add(shin, Vector3(side * 0.20, 0.44, 0.0), skin, Vector3.ZERO, 0.015)
+		_add(knee, Vector3(side * 0.20, 0.56, 0.03), ink, Vector3.ZERO, 0.012)
 
-	# --- hips (team shorts) ---
+	# --- hips (team shorts with deep trim) ---
 	var hips := BoxMesh.new()
-	hips.size = Vector3(0.44, 0.22, 0.26)
-	_add(hips, Vector3(0, 0.74, 0), team, Vector3.ZERO, 0.015)
+	hips.size = Vector3(0.48, 0.24, 0.28)
+	_add(hips, Vector3(0, 0.94, 0), team, Vector3.ZERO, 0.015)
+	var hip_trim := BoxMesh.new()
+	hip_trim.size = Vector3(0.50, 0.06, 0.30)
+	_add(hip_trim, Vector3(0, 0.84, 0), deep, Vector3.ZERO, 0.01)
 
-	# --- torso (black tank top, cel-shaded) ---
-	var torso := CapsuleMesh.new()
-	torso.radius = 0.33
-	torso.height = 0.72
-	_add(torso, Vector3(0, 1.06, 0), ink, Vector3.ZERO, 0.02)
+	# --- torso: black tank top (tapered box reads better than a capsule) ---
+	var torso := BoxMesh.new()
+	torso.size = Vector3(0.52, 0.52, 0.32)
+	_add(torso, Vector3(0, 1.32, 0), ink, Vector3.ZERO, 0.02)
+	# Chest plate: team-colored RR panel on the tank.
+	var chest := BoxMesh.new()
+	chest.size = Vector3(0.36, 0.30, 0.05)
+	_add(chest, Vector3(0, 1.36, 0.17), deep, Vector3.ZERO, 0.01)
 
 	# --- chest logo (RR, team color on black tank) ---
 	var logo := Label3D.new()
@@ -97,54 +112,57 @@ func build_visuals() -> void:
 	logo.outline_size = 8
 	logo.outline_modulate = INK
 	logo.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	logo.position = Vector3(0, 1.14, 0.34)
+	logo.position = Vector3(0, 1.38, 0.21)
 	add_child(logo)
 
-	# --- arms (skin with ink elbow pads + shoulder pads) ---
-	var arm := BoxMesh.new()
-	arm.size = Vector3(0.13, 0.4, 0.15)
+	# --- arms: skin with ink elbow pads + team shoulder pads ---
+	var upper := BoxMesh.new()
+	upper.size = Vector3(0.15, 0.30, 0.17)
+	var fore := BoxMesh.new()
+	fore.size = Vector3(0.13, 0.28, 0.15)
 	var elbow := BoxMesh.new()
-	elbow.size = Vector3(0.15, 0.12, 0.17)
+	elbow.size = Vector3(0.17, 0.13, 0.19)
 	var shoulder := BoxMesh.new()
-	shoulder.size = Vector3(0.18, 0.12, 0.19)
+	shoulder.size = Vector3(0.22, 0.14, 0.22)
 	for side in [-1.0, 1.0]:
-		_add(arm, Vector3(side * 0.38, 1.12, 0), skin, Vector3.ZERO, 0.012)
-		_add(elbow, Vector3(side * 0.38, 1.0, 0.02), ink, Vector3.ZERO, 0.01)
-		_add(shoulder, Vector3(side * 0.38, 1.30, 0), ink, Vector3.ZERO, 0.01)
+		_add(shoulder, Vector3(side * 0.36, 1.52, 0), team, Vector3.ZERO, 0.012)
+		_add(upper, Vector3(side * 0.36, 1.34, 0), skin, Vector3.ZERO, 0.012)
+		_add(elbow, Vector3(side * 0.36, 1.18, 0.02), ink, Vector3.ZERO, 0.01)
+		_add(fore, Vector3(side * 0.36, 1.04, 0), skin, Vector3.ZERO, 0.012)
 
-	# --- head: skin sphere, team headband, spiky hair (reference look) ---
+	# --- head: skin sphere, team headband, big spiky hair (reference look) ---
 	var head := SphereMesh.new()
-	head.radius = 0.2
-	head.height = 0.4
+	head.radius = 0.23
+	head.height = 0.46
 	head.radial_segments = 16
 	head.rings = 8
-	_add(head, Vector3(0, 1.60, 0), skin, Vector3.ZERO, 0.015)
+	_add(head, Vector3(0, 1.82, 0), skin, Vector3.ZERO, 0.015)
 
 	# Headband (team color) around the forehead.
 	var band := CylinderMesh.new()
-	band.top_radius = 0.205
-	band.bottom_radius = 0.205
-	band.height = 0.07
+	band.top_radius = 0.235
+	band.bottom_radius = 0.235
+	band.height = 0.08
 	band.radial_segments = 16
-	_add(band, Vector3(0, 1.70, 0), neon_team, Vector3.ZERO, 0.01)
+	_add(band, Vector3(0, 1.92, 0), neon_team, Vector3.ZERO, 0.01)
 
-	# Spiky hair: dark prisms fanning back from the crown.
+	# Spiky hair: dark prisms fanning up/back from the crown (signature look).
 	var spike: PrismMesh = PrismMesh.new()
-	spike.size = Vector3(0.12, 0.22, 0.12)
-	for i in range(5):
-		var t := float(i) / 4.0
-		var sx := lerpf(-0.14, 0.14, t)
-		var lean := lerpf(-35.0, 35.0, t)
-		_add(spike, Vector3(sx, 1.82, -0.04), hair, Vector3(-55.0, lean, 0), 0.008)
+	spike.size = Vector3(0.14, 0.30, 0.14)
+	for i in range(6):
+		var t := float(i) / 5.0
+		var sx := lerpf(-0.17, 0.17, t)
+		var lean := lerpf(-40.0, 40.0, t)
+		_add(spike, Vector3(sx, 2.06, -0.05), hair, Vector3(-50.0, lean, 0), 0.008)
 
 	# --- goggles: ink strap band + team neon lenses (reference visor look) ---
 	var strap := BoxMesh.new()
-	strap.size = Vector3(0.42, 0.09, 0.42)
-	_add(strap, Vector3(0, 1.63, 0), ink, Vector3.ZERO, 0.008)
+	strap.size = Vector3(0.48, 0.10, 0.48)
+	_add(strap, Vector3(0, 1.85, 0), ink, Vector3.ZERO, 0.008)
 	var lens := BoxMesh.new()
-	lens.size = Vector3(0.13, 0.07, 0.04)
-	_add(lens, Vector3(-0.09, 1.63, 0.20), neon_team, Vector3.ZERO, 0.006)
-	_add(lens, Vector3(0.09, 1.63, 0.20), neon_team, Vector3.ZERO, 0.006)
+	lens.size = Vector3(0.15, 0.08, 0.05)
+	_add(lens, Vector3(-0.10, 1.85, 0.23), neon_team, Vector3.ZERO, 0.006)
+	_add(lens, Vector3(0.10, 1.85, 0.23), neon_team, Vector3.ZERO, 0.006)
 
 	# --- back jersey number (readable from behind / chase cam) ---
 	var number := Label3D.new()
@@ -155,7 +173,7 @@ func build_visuals() -> void:
 	number.outline_size = 8
 	number.outline_modulate = INK
 	number.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	number.position = Vector3(0, 1.08, -0.34)
+	number.position = Vector3(0, 1.32, -0.17)
 	number.rotation_degrees = Vector3(0, 180, 0)
 	add_child(number)
 
