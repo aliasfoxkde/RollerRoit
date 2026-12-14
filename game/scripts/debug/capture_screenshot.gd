@@ -7,14 +7,16 @@ var _shot_count := 0
 
 
 func _ready() -> void:
-	# Let the match scene initialize and the camera settle.
-	await get_tree().create_timer(2.0).timeout
+	print("CAPTURE: _ready called")
+	# Capture after one frame.
+	await get_tree().process_frame
+	# Debug: check camera
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		print("CAPTURE: camera at ", cam.global_position, " current=", cam.is_current())
+	else:
+		print("CAPTURE: no camera")
 	_capture("match_start")
-	# Simulate a few seconds of play so AI moves and ball is contested.
-	await get_tree().create_timer(4.0).timeout
-	_capture("match_mid")
-	await get_tree().create_timer(4.0).timeout
-	_capture("match_late")
 	get_tree().quit(0)
 
 
