@@ -21,7 +21,8 @@ var _floor_mat: Material
 
 
 func _ready() -> void:
-	build_arena()
+	if config:
+		build_arena()
 
 
 func set_config(cfg: GameConfig) -> void:
@@ -264,6 +265,9 @@ func _setup_lighting() -> void:
 	env.fog_light_color = Color(0.72, 0.82, 0.92)
 	env.fog_density = 0.0008
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.glow_enabled = true
+	env.glow_intensity = 0.6
+	env.glow_strength = 1.2
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -278,9 +282,9 @@ func _add_clouds() -> void:
 		box.size = Vector3(randf_range(8, 15), randf_range(2, 4), randf_range(6, 10))
 		cloud.mesh = box
 		cloud.position = Vector3(
-			randf_range(-80, 80),
-			randf_range(35, 50),
-			randf_range(-80, 80)
+			randf_range(-140, 140),
+			randf_range(20, 30),
+			randf_range(-140, 140)
 		)
 		cloud.material_override = cloud_mat
 		add_child(cloud)

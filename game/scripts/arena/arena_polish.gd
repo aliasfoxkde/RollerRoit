@@ -12,8 +12,8 @@ const BLITZ := Color("#B7F52B")
 const CYAN := Color("#36D9F2")
 const CONCRETE := Color("#3B3835")
 const CONCRETE_DARK := Color("#262422")
-const SKYLINE := Color("#4A5A78")
-const SKYLINE_FAR := Color("#6E7E9C")
+const SKYLINE := Color("#7E93B8")
+const SKYLINE_FAR := Color("#9FB4D4")
 
 # Match the greybox arena extents (see GameConfig defaults).
 const ARENA_HALF_WIDTH := 30.0
@@ -186,7 +186,7 @@ func _create_billboards() -> void:
 	_add_jumbotron(Vector3(ARENA_HALF_WIDTH + 10, 11, ARENA_HALF_LENGTH + 6))
 	_add_jumbotron(Vector3(-ARENA_HALF_WIDTH - 10, 11, -ARENA_HALF_LENGTH - 6))
 	# Huge center "ROLLER RIOT" screen above the north stand (reference hero).
-	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(0, 16, -ARENA_HALF_LENGTH - 14), 0.0, 22.0, 9.0)
+	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(0, 14, ARENA_HALF_LENGTH + 2), 0.0, 22.0, 9.0)
 
 
 func _add_billboard(text: String, color: Color, pos: Vector3, yaw: float,
@@ -223,6 +223,7 @@ func _add_billboard(text: String, color: Color, pos: Vector3, yaw: float,
 	label.position = Vector3(0, 0, 0.3)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 
 	add_child(sign_node)
 
@@ -322,10 +323,10 @@ func _create_skyline() -> void:
 	var window_colors := [RIOT, BLITZ, CYAN, Color("#FFB13D"), CHALK]
 	for ring in range(2):
 		var count := 72 if ring == 0 else 40
-		var dist_min := 62.0 if ring == 0 else 150.0
-		var dist_max := 120.0 if ring == 0 else 240.0
-		var h_min := 22.0 if ring == 0 else 34.0
-		var h_max := 70.0 if ring == 0 else 100.0
+		var dist_min := 60.0 if ring == 0 else 140.0
+		var dist_max := 110.0 if ring == 0 else 220.0
+		var h_min := 10.0 if ring == 0 else 18.0
+		var h_max := 24.0 if ring == 0 else 40.0
 		for i in range(count):
 			var angle := (float(i) / float(count)) * TAU + rng.randf_range(-0.06, 0.06)
 			var dist := rng.randf_range(dist_min, dist_max)
@@ -344,7 +345,7 @@ func _create_skyline() -> void:
 						ToonMaterials.neon(window_colors[rng.randi_range(0, window_colors.size() - 1)], 0.6))
 				win.rotation.y = b.rotation.y
 			# Rooftop neon sign on tall near buildings.
-			if ring == 0 and h > 45.0 and rng.randf() < 0.5:
+			if ring == 0 and h > 18.0 and rng.randf() < 0.5:
 				var sign_mat := ToonMaterials.neon(window_colors[rng.randi_range(0, window_colors.size() - 1)], 0.8)
 				var sign := _box(Vector3(w * 0.6, 2.0, 0.4), Vector3(x, h + 1.5, z), sign_mat)
 				sign.rotation.y = b.rotation.y
