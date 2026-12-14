@@ -8,13 +8,13 @@ const RIOT_PINK := Color("#FF2E91")
 const RIOT_DEEP := Color("#8F1459")
 const BLITZ_LIME := Color("#B7F52B")
 const BLITZ_DEEP := Color("#527D16")
-const ASPHALT := Color("#3A3C4A")
+const ASPHALT := Color("#25262D")
 const CONCRETE := Color("#B9B4AA")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
 const CYAN := Color("#36D9F2")
-const SKY_TOP := Color("#1E90FF")
-const SKY_HORIZON := Color("#87CEEB")
+const SKY_TOP := Color("#1878E8")
+const SKY_HORIZON := Color("#5FB4F0")
 
 var config: GameConfig
 var _floor_mat: Material
@@ -82,6 +82,22 @@ func _disc(radius: float, pos: Vector3, mat: Material, height := 0.02) -> MeshIn
 	var inst := MeshInstance3D.new()
 	inst.mesh = mesh
 	inst.position = pos
+	inst.material_override = mat
+	add_child(inst)
+	return inst
+
+
+func _ring(radius: float, thickness: float, pos: Vector3, mat: Material) -> MeshInstance3D:
+	# Thin annulus via torus, laid flat (reference zones are rings, not discs).
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = radius - thickness / 2.0
+	mesh.outer_radius = radius + thickness / 2.0
+	mesh.rings = 48
+	mesh.ring_segments = 8
+	var inst := MeshInstance3D.new()
+	inst.mesh = mesh
+	inst.position = pos
+	# TorusMesh lies in the XZ plane by default: no rotation needed.
 	inst.material_override = mat
 	add_child(inst)
 	return inst
@@ -171,12 +187,11 @@ func _build_zone(center: Vector3, bright: Color, deep: Color, label_text: String
 	label.position = Vector3(center.x, 3.4, center.z)
 	label.rotation_degrees = Vector3(-90, 0, 0)
 	add_child(label)
-	# Neon concentric bullseye: glowing boundary ring, deep base, glowing mid
-	# ring, chalk center dot. Emissive so the zones read as neon signage.
-	_disc(r + 0.4, center + Vector3(0, 0.010, 0), ToonMaterials.neon(bright, 0.9), 0.004)
-	_disc(r, center + Vector3(0, 0.016, 0), ToonMaterials.toon(deep, 2.0, 0.2), 0.004)
-	_disc(r * 0.66, center + Vector3(0, 0.022, 0), ToonMaterials.neon(bright, 0.7), 0.004)
-	_disc(r * 0.22, center + Vector3(0, 0.028, 0), ToonMaterials.neon(CHALK, 0.5), 0.004)
+	# Neon concentric bullseye rings on dark floor (reference: thin rings,
+	# small chalk center dot — never filled discs).
+	_ring(r + 0.4, 0.35, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 0.9))
+	_ring(r * 0.66, 0.28, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 0.7))
+	_disc(r * 0.16, center + Vector3(0, 0.028, 0), ToonMaterials.neon(CHALK, 0.5), 0.004)
 
 
 # --- track chevrons (directional arrows toward each zone) --------------------
@@ -236,6 +251,23 @@ func _build_walls(hw: float, hl: float) -> void:
 	_wall_with_trim(Vector3(0, wall_h / 2, -hl), Vector3(hw * 2, wall_h, t), BLITZ_LIME, wall_mat, trim, true)
 	_wall_with_trim(Vector3(hw, wall_h / 2, 0), Vector3(t, wall_h, hl * 2), CYAN, wall_mat, trim, false)
 	_wall_with_trim(Vector3(-hw, wall_h / 2, 0), Vector3(t, wall_h, hl * 2), CYAN, wall_mat, trim, false)
+	_add_wall_signage(hw, hl, wall_h, t)
+
+
+# Reference walls carry dense signage panels on the inner face.
+func _add_wall_signage(hw: float, hl: float, wall_h: float, t: float) -> void:
+	var accents: Array[Color] = [CYAN, RIOT_PINK, BLITZ_LIME, CHALK]
+	var i := 0
+	for x in range(-int(hw) + 4, int(hw) - 3, 6):
+		var c := accents[i % accents.size()]
+		i += 1
+		_box(Vector3(2.4, 1.1, 0.08), Vector3(x, wall_h * 0.55, hl - t / 2 - 0.05), ToonMaterials.neon(c, 0.7))
+		_box(Vector3(2.4, 1.1, 0.08), Vector3(x, wall_h * 0.55, -hl + t / 2 + 0.05), ToonMaterials.neon(c, 0.7))
+	for z in range(-int(hl) + 4, int(hl) - 3, 6):
+		var c2 := accents[i % accents.size()]
+		i += 1
+		_box(Vector3(0.08, 1.1, 2.4), Vector3(hw - t / 2 - 0.05, wall_h * 0.55, z), ToonMaterials.neon(c2, 0.7))
+		_box(Vector3(0.08, 1.1, 2.4), Vector3(-hw + t / 2 + 0.05, wall_h * 0.55, z), ToonMaterials.neon(c2, 0.7))
 
 
 func _wall_with_trim(pos: Vector3, size: Vector3, trim_color: Color, wall_mat: Material, trim: float, along_x: bool) -> void:
@@ -281,14 +313,14 @@ func _setup_lighting() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 1.0
-	# Daytime haze: light blue fog so the skyline reads through the distance.
+	# Light haze only: reference sky stays saturated blue to the horizon.
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.72, 0.82, 0.92)
-	env.fog_density = 0.0008
+	env.fog_light_color = Color(0.55, 0.72, 0.88)
+	env.fog_density = 0.0003
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.glow_enabled = true
-	env.glow_intensity = 0.6
-	env.glow_strength = 1.2
+	env.glow_intensity = 0.25
+	env.glow_strength = 0.7
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)

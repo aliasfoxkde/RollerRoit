@@ -23,7 +23,7 @@ static func _load_outline() -> Shader:
 
 
 ## Cel-shaded surface material (banded diffuse + rim).
-static func toon(color: Color, bands := 3.0, rim := 0.3) -> ShaderMaterial:
+static func toon(color: Color, bands := 3.0, rim := 0.12) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = _load_toon()
 	m.set_shader_parameter("albedo", color)

@@ -63,7 +63,7 @@ func _create_stands() -> void:
 		_box(Vector3(0.15, 0.12, side_len), Vector3(ARENA_HALF_WIDTH + out - tier_d / 2.0, y + tier_h / 2.0, 0), trim)
 		_box(Vector3(0.15, 0.12, side_len), Vector3(-ARENA_HALF_WIDTH - out + tier_d / 2.0, y + tier_h / 2.0, 0), trim)
 		_box(Vector3(end_len, 0.12, 0.15), Vector3(0, y + tier_h / 2.0, ARENA_HALF_LENGTH + out - tier_d / 2.0), trim)
-		_box(Vector3(end_len, 0.12, 0.15), Vector3(0, y + tier_h / 2.0, -ARENA_HALF_LENGTH + out - tier_d / 2.0 + tier_d), trim)
+		_box(Vector3(end_len, 0.12, 0.15), Vector3(0, y + tier_h / 2.0, -(ARENA_HALF_LENGTH + out - tier_d / 2.0)), trim)
 
 
 func _concrete_mat(color := CONCRETE) -> StandardMaterial3D:
