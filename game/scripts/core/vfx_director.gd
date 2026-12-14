@@ -8,6 +8,7 @@ var impact_vfx: ImpactVFX
 var match_director: MatchDirector
 var ball_controller: BallController
 var contact_resolver: ContactResolver
+var settings_manager: SettingsManager
 var _events_connected := false
 
 const RIOT_PINK := Color("#FF2E91")
@@ -36,6 +37,8 @@ func set_ball_controller(controller: BallController) -> void:
 			ball_controller.ball_caught.connect(_on_ball_caught)
 		if not ball_controller.ball_dropped.is_connected(_on_ball_dropped):
 			ball_controller.ball_dropped.connect(_on_ball_dropped)
+		if not ball_controller.ball_state_changed.is_connected(_on_ball_state_changed):
+			ball_controller.ball_state_changed.connect(_on_ball_state_changed)
 
 
 func set_contact_resolver(resolver: ContactResolver) -> void:
@@ -43,6 +46,16 @@ func set_contact_resolver(resolver: ContactResolver) -> void:
 	if contact_resolver and is_inside_tree():
 		if not contact_resolver.push_landed.is_connected(_on_push_landed):
 			contact_resolver.push_landed.connect(_on_push_landed)
+
+
+func set_settings_manager(manager: SettingsManager) -> void:
+	settings_manager = manager
+
+
+func _should_reduce_motion() -> bool:
+	if settings_manager == null:
+		return false
+	return settings_manager.get_setting("reduce_flashing")
 
 
 func _connect_events() -> void:
@@ -63,15 +76,17 @@ func _team_color(team_id: int) -> Color:
 func _on_push_landed(attacker_id: int, _target_id: int) -> void:
 	var attacker_pos = _skater_position(attacker_id)
 	if attacker_pos != Vector3.INF:
-		impact_vfx.emit_impact(attacker_pos, ELECTRIC_CYAN, 1.2)
-
+		var intensity = 0.6 if _should_reduce_motion() else 1.2
+		impact_vfx.emit_impact(attacker_pos, ELECTRIC_CYAN, intensity)
 
 func _on_score_changed(team_id: int, _new_score: int) -> void:
-	impact_vfx.emit_score_effect(Vector3.ZERO, _team_color(team_id))
+	var intensity = 1.0 if _should_reduce_motion() else 2.0
+	impact_vfx.emit_impact(Vector3.ZERO, _team_color(team_id), intensity)
 
 
 func _on_zone_started(team_id: int, _player_id: int) -> void:
-	impact_vfx.emit_impact(Vector3.ZERO, _team_color(team_id), 0.8)
+	var intensity = 0.4 if _should_reduce_motion() else 0.8
+	impact_vfx.emit_impact(Vector3.ZERO, _team_color(team_id), intensity)
 
 
 func _on_ball_caught(player_id: int) -> void:
@@ -86,6 +101,17 @@ func _on_ball_dropped(player_id: int) -> void:
 		impact_vfx.emit_impact(pos, CHALK, 0.6)
 
 
+func _on_ball_state_changed(new_state: int) -> void:
+	# Emit pass trail when ball goes in flight
+	if new_state == BallData.State.IN_FLIGHT and ball_controller:
+		var ball_data = ball_controller.get_data()
+		var from_pos = _skater_position(ball_data.pass_from_id)
+		var to_pos = _skater_position(ball_data.pass_target_id)
+		if from_pos != Vector3.INF and to_pos != Vector3.INF:
+			var team_id = ball_controller.skater_controllers[ball_data.pass_from_id].team_id
+			impact_vfx.emit_pass_trail(from_pos, to_pos, _team_color(team_id))
+
+
 func _skater_position(skater_id: int) -> Vector3:
 	if ball_controller == null:
 		return Vector3.INF
@@ -93,3 +119,27 @@ func _skater_position(skater_id: int) -> Vector3:
 	if not controllers.has(skater_id):
 		return Vector3.INF
 	return controllers[skater_id].get_data().position
+
+
+var _boost_trail_timer := 0.0
+const BOOST_TRAIL_INTERVAL := 0.1  # Emit trail every 100ms
+
+
+func _process(delta: float) -> void:
+	_boost_trail_timer += delta
+	if _boost_trail_timer < BOOST_TRAIL_INTERVAL:
+		return
+	_boost_trail_timer = 0.0
+	
+	if ball_controller == null:
+		return
+	
+	# Check all skaters for boost state
+	var controllers: Dictionary = ball_controller.skater_controllers
+	for skater_id in controllers:
+		var controller = controllers[skater_id]
+		if controller.is_boosting:
+			var pos = controller.get_data().position
+			var team_id = controller.team_id
+			# Emit low-intensity trail in team color
+			impact_vfx.emit_impact(pos, _team_color(team_id), 0.3)

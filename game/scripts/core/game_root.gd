@@ -19,6 +19,7 @@ var arena_polish: ArenaPolish
 var _polish_time := 0.0
 var ball_visuals: BallVisuals
 var vfx_director: VfxDirector
+var audio_manager: AudioManager
 var player_input: PlayerInput
 var settings_manager: SettingsManager
 var tutorial: TutorialSystem
@@ -74,7 +75,12 @@ func _setup_systems() -> void:
 	vfx_director.set_match_director(match_director)
 	vfx_director.set_ball_controller(ball_controller)
 	vfx_director.set_contact_resolver(contact_resolver)
+	vfx_director.set_settings_manager(settings_manager)
 	add_child(vfx_director)
+
+	# audio_manager = AudioManager.new()
+	# add_child(audio_manager)
+	# _connect_audio_events()
 
 
 func _setup_arena() -> void:
@@ -220,6 +226,41 @@ func _connect_systems() -> void:
 	# Reset the live ball when a kickoff begins.
 	match_director.get_events().match_phase_changed.connect(_on_match_phase_changed)
 
+
+
+func _connect_audio_events() -> void:
+	# Connect match events to audio
+	var events = match_director.get_events()
+	events.score_changed.connect(_on_score_audio)
+	events.match_phase_changed.connect(_on_phase_audio)
+	
+	# Connect ball events
+	ball_controller.ball_caught.connect(_on_ball_caught_audio)
+	ball_controller.ball_dropped.connect(_on_ball_dropped_audio)
+	
+	# Connect contact events
+	contact_resolver.push_landed.connect(_on_push_landed_audio)
+
+
+func _on_score_audio(_team_id: int, _new_score: int) -> void:
+	audio_manager.play_sfx("score", Vector3.ZERO)
+
+
+func _on_phase_audio(new_phase: int) -> void:
+	if new_phase == MatchEvents.MatchPhase.KICKOFF:
+		audio_manager.play_sfx("whistle", Vector3.ZERO)
+
+
+func _on_ball_caught_audio(_player_id: int) -> void:
+	audio_manager.play_sfx("catch", Vector3.ZERO)
+
+
+func _on_ball_dropped_audio(_player_id: int) -> void:
+	audio_manager.play_sfx("catch", Vector3.ZERO)
+
+
+func _on_push_landed_audio(_attacker_id: int, _target_id: int) -> void:
+	audio_manager.play_sfx("push_hit", Vector3.ZERO)
 
 func _on_ai_pass_requested(player_id: int, target_id: int) -> void:
 	ball_controller.throw_pass(player_id, target_id)
