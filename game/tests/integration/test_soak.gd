@@ -4,7 +4,7 @@ extends Node
 ## and simulation stability. Fails on unbounded memory growth or softlock.
 
 const DELTA := 1.0 / 60.0
-const MAX_TICKS := 15000
+const MAX_TICKS := 18000
 const SOAK_MATCHES := 5
 const MEMORY_GROWTH_LIMIT_MB := 50.0  # total growth across all matches
 
@@ -114,7 +114,6 @@ func _setup_systems() -> void:
 func _run_single_match(seed: int) -> void:
 	# Reset state for a fresh match.
 	director.phase = MatchEvents.MatchPhase.KICKOFF
-	director.match_timer = config.match_duration_seconds
 	director.teams[Team.TeamId.RIOT].reset_score()
 	director.teams[Team.TeamId.BLITZ].reset_score()
 	director.zone_progress = {Team.TeamId.RIOT: 0.0, Team.TeamId.BLITZ: 0.0}

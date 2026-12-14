@@ -2,7 +2,7 @@
 
 **A 5v5 high-speed arena roller-derby sports brawler.** Comic-book cel shading, graffiti-charged stadiums and team-first gameplay — developed as an autonomous local-LLM game-production experiment.
 
-> **Status (2026-12-11):** early release candidate **v0.1.2**. The offline match loop, AI, greybox arena, HUD, settings and audio are implemented and test-verified. The game is **not** feature-complete: the arena is greybox, characters are blockout proxies, the tutorial is not wired into scenes, and soak/accessibility QA (RR-0702/RR-0703) is pending. See the [task ledger](docs/tasks.md) for the authoritative status of every system.
+> **Status (2026-12-14):** release candidate **v0.1.8**. The offline match loop, AI, styled arena, HUD, settings, audio and tutorial are implemented and test-verified. All Phases 0-7 complete; Phase 8 (online) deferred by design. See the [task ledger](docs/tasks.md) for the authoritative status of every system.
 
 ## Start here
 

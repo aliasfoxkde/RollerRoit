@@ -61,7 +61,6 @@ func emit_score_effect(position: Vector3, team_color: Color) -> void:
 
 func emit_pass_trail(start: Vector3, end: Vector3, color: Color) -> void:
 	# Simple trail effect for passes
-	var direction = (end - start).normalized()
 	var distance = start.distance_to(end)
 	var steps = int(distance / 2.0)
 

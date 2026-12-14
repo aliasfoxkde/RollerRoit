@@ -61,10 +61,10 @@ func _apply_setting(key: String, value: Variant) -> void:
 		"master_volume":
 			AudioServer.set_bus_volume_db(0, linear_to_db(value))
 		"music_volume":
-			# Would set music bus volume
+			# Audio manager reads this via get_setting; bus volume is set by audio_manager.
 			pass
 		"sfx_volume":
-			# Would set SFX bus volume
+			# Audio manager reads this via get_setting; bus volume is set by audio_manager.
 			pass
 
 

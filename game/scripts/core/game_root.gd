@@ -16,7 +16,6 @@ var hud: HudPresenter
 var chase_camera: ChaseCamera
 var arena_visuals: ArenaVisuals
 var arena_polish: ArenaPolish
-var _polish_time := 0.0
 var ball_visuals: BallVisuals
 var vfx_director: VfxDirector
 var audio_manager: AudioManager
@@ -25,6 +24,7 @@ var settings_manager: SettingsManager
 var tutorial: TutorialSystem
 var tutorial_panel: Panel
 var tutorial_label: Label
+var _polish_time := 0.0
 var _tutorial_started := false
 
 
@@ -78,14 +78,16 @@ func _setup_systems() -> void:
 	vfx_director.set_settings_manager(settings_manager)
 	add_child(vfx_director)
 
-	# audio_manager = AudioManager.new()
-	# add_child(audio_manager)
-	# _connect_audio_events()
+	audio_manager = AudioManager.new()
+	add_child(audio_manager)
+	_connect_audio_events()
+	_apply_audio_settings()
 
 
 func _setup_arena() -> void:
 	arena_visuals = ArenaVisuals.new()
 	arena_visuals.set_config(config)
+	arena_visuals.set_settings_manager(settings_manager)
 	add_child(arena_visuals)
 
 	arena_polish = ArenaPolish.new()
@@ -122,6 +124,7 @@ func _setup_skaters() -> void:
 func _setup_ui() -> void:
 	hud = HudPresenter.new()
 	hud.set_match_director(match_director)
+	hud.set_settings_manager(settings_manager)
 	add_child(hud)
 	hud.minimap.arena_half_width = config.arena_half_width
 	hud.minimap.arena_half_length = config.arena_half_length
@@ -228,17 +231,16 @@ func _connect_systems() -> void:
 	match_director.get_events().match_phase_changed.connect(_on_match_phase_changed)
 
 
-
 func _connect_audio_events() -> void:
 	# Connect match events to audio
 	var events = match_director.get_events()
 	events.score_changed.connect(_on_score_audio)
 	events.match_phase_changed.connect(_on_phase_audio)
-	
+
 	# Connect ball events
 	ball_controller.ball_caught.connect(_on_ball_caught_audio)
 	ball_controller.ball_dropped.connect(_on_ball_dropped_audio)
-	
+
 	# Connect contact events
 	contact_resolver.push_landed.connect(_on_push_landed_audio)
 
@@ -262,6 +264,13 @@ func _on_ball_dropped_audio(_player_id: int) -> void:
 
 func _on_push_landed_audio(_attacker_id: int, _target_id: int) -> void:
 	audio_manager.play_sfx("push_hit", Vector3.ZERO)
+
+
+func _apply_audio_settings() -> void:
+	# Apply persisted audio settings to the audio manager.
+	audio_manager.set_sfx_volume(settings_manager.get_setting("sfx_volume"))
+	audio_manager.set_music_volume(settings_manager.get_setting("music_volume"))
+
 
 func _on_ai_pass_requested(player_id: int, target_id: int) -> void:
 	ball_controller.throw_pass(player_id, target_id)
@@ -432,7 +441,6 @@ func _process(delta: float) -> void:
 	# Animate the crowd.
 	_polish_time += delta
 	arena_polish.animate_crowd(_polish_time)
-
 
 
 func _get_all_skater_data() -> Dictionary:

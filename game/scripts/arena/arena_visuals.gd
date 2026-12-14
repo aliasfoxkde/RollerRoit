@@ -17,6 +17,7 @@ const SKY_TOP := Color("#1878E8")
 const SKY_HORIZON := Color("#5FB4F0")
 
 var config: GameConfig
+var settings_manager: SettingsManager
 var _floor_mat: Material
 
 
@@ -28,6 +29,19 @@ func _ready() -> void:
 func set_config(cfg: GameConfig) -> void:
 	config = cfg
 	build_arena()
+
+
+func set_settings_manager(manager: SettingsManager) -> void:
+	settings_manager = manager
+	if config:
+		build_arena()
+
+
+func _get_team_color(team_id: int) -> Color:
+	if settings_manager == null:
+		return RIOT_PINK if team_id == Team.TeamId.RIOT else BLITZ_LIME
+	var cb_mode: String = settings_manager.get_setting("colorblind_mode")
+	return Team.get_color_for_mode(team_id, cb_mode)
 
 
 func build_arena() -> void:
@@ -52,6 +66,7 @@ func build_arena() -> void:
 
 
 # --- geometry helpers -------------------------------------------------------
+
 
 func _mat(color: Color, transparency := BaseMaterial3D.TRANSPARENCY_DISABLED) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -105,9 +120,14 @@ func _ring(radius: float, thickness: float, pos: Vector3, mat: Material) -> Mesh
 
 # --- floor ------------------------------------------------------------------
 
+
 func _build_floor(hw: float, hl: float) -> void:
 	# Base ground plane so the frame never shows void beyond the arena.
-	_box(Vector3(hw * 2 + 120, 0.2, hl * 2 + 120), Vector3(0, -0.35, 0), _mat(Color(ASPHALT.r * 0.6, ASPHALT.g * 0.6, ASPHALT.b * 0.65)))
+	_box(
+		Vector3(hw * 2 + 120, 0.2, hl * 2 + 120),
+		Vector3(0, -0.35, 0),
+		_mat(Color(ASPHALT.r * 0.6, ASPHALT.g * 0.6, ASPHALT.b * 0.65))
+	)
 	# Playing surface (cel-shaded asphalt) with a concrete apron border.
 	_box(Vector3(hw * 2, 0.2, hl * 2), Vector3(0, -0.1, 0), _floor_mat)
 	var apron := _mat(Color(CONCRETE.r * 0.5, CONCRETE.g * 0.5, CONCRETE.b * 0.55))
@@ -118,6 +138,7 @@ func _build_floor(hw: float, hl: float) -> void:
 
 
 # --- court markings ---------------------------------------------------------
+
 
 func _build_markings(hw: float, hl: float) -> void:
 	var chalk := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.85))
@@ -143,8 +164,16 @@ func _build_markings(hw: float, hl: float) -> void:
 	# Team-colored edge stripes along the sidelines (reference: pink/lime track
 	# markings framing the dark asphalt).
 	var stripe_y := 0.012
-	_box(Vector3(0.5, 0.02, hl * 2 - 1), Vector3(hw - 1.6, stripe_y, 0), ToonMaterials.neon(RIOT_PINK, 0.5))
-	_box(Vector3(0.5, 0.02, hl * 2 - 1), Vector3(-hw + 1.6, stripe_y, 0), ToonMaterials.neon(BLITZ_LIME, 0.5))
+	_box(
+		Vector3(0.5, 0.02, hl * 2 - 1),
+		Vector3(hw - 1.6, stripe_y, 0),
+		ToonMaterials.neon(RIOT_PINK, 0.5)
+	)
+	_box(
+		Vector3(0.5, 0.02, hl * 2 - 1),
+		Vector3(-hw + 1.6, stripe_y, 0),
+		ToonMaterials.neon(BLITZ_LIME, 0.5)
+	)
 
 	# Dashed lane lines down the midfield (reference: dense track markings).
 	var dash_mat := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.5))
@@ -170,13 +199,24 @@ func _build_markings(hw: float, hl: float) -> void:
 
 # --- score zones (neon bullseye) ---------------------------------------------
 
+
 func _build_zones() -> void:
 	# Riot attacks +Z (north), Blitz attacks -Z (south).
-	_build_zone(Vector3(0, 0, config.zone_center_offset), RIOT_PINK, RIOT_DEEP, "RIOT ZONE")
-	_build_zone(Vector3(0, 0, -config.zone_center_offset), BLITZ_LIME, BLITZ_DEEP, "BLITZ ZONE")
+	_build_zone(
+		Vector3(0, 0, config.zone_center_offset),
+		_get_team_color(Team.TeamId.RIOT),
+		RIOT_DEEP,
+		"RIOT ZONE"
+	)
+	_build_zone(
+		Vector3(0, 0, -config.zone_center_offset),
+		_get_team_color(Team.TeamId.BLITZ),
+		BLITZ_DEEP,
+		"BLITZ ZONE"
+	)
 
 
-func _build_zone(center: Vector3, bright: Color, deep: Color, label_text: String) -> void:
+func _build_zone(center: Vector3, bright: Color, _deep: Color, label_text: String) -> void:
 	var r := config.zone_radius
 	var label := Label3D.new()
 	label.text = label_text
@@ -196,7 +236,8 @@ func _build_zone(center: Vector3, bright: Color, deep: Color, label_text: String
 
 # --- track chevrons (directional arrows toward each zone) --------------------
 
-func _build_chevrons(hw: float, hl: float) -> void:
+
+func _build_chevrons(_hw: float, _hl: float) -> void:
 	# Pink chevrons point +Z (Riot attack direction), lime point -Z.
 	var y := 0.013
 	var pink := ToonMaterials.neon(RIOT_PINK, 0.6)
@@ -222,11 +263,12 @@ func _chevron(pos: Vector3, yaw: float, mat: Material) -> void:
 
 # --- neon floor graffiti (scattered decals for density) ----------------------
 
-func _build_floor_graffiti(hw: float, hl: float) -> void:
+
+func _build_floor_graffiti(_hw: float, hl: float) -> void:
 	# Sparse, deliberate team marks only. Random splashes read as garbage pills.
 	var y := 0.008
-	_crown_mark(Vector3(0, y, hl - 6.0), RIOT_PINK)
-	_crown_mark(Vector3(0, y, -hl + 6.0), BLITZ_LIME)
+	_crown_mark(Vector3(0, y, hl - 6.0), _get_team_color(Team.TeamId.RIOT))
+	_crown_mark(Vector3(0, y, -hl + 6.0), _get_team_color(Team.TeamId.BLITZ))
 
 
 func _crown_mark(pos: Vector3, color: Color) -> void:
@@ -240,17 +282,38 @@ func _crown_mark(pos: Vector3, color: Color) -> void:
 
 # --- walls ------------------------------------------------------------------
 
+
 func _build_walls(hw: float, hl: float) -> void:
 	var wall_h := 3.2
 	var t := 0.4
-	var wall_mat := ToonMaterials.toon(Color(ASPHALT.r * 0.7, ASPHALT.g * 0.7, ASPHALT.b * 0.8), 2.0, 0.15)
+	var wall_mat := ToonMaterials.toon(
+		Color(ASPHALT.r * 0.7, ASPHALT.g * 0.7, ASPHALT.b * 0.8), 2.0, 0.15
+	)
 	var trim := 0.18
 
 	# North (+Z, Riot end) and South (-Z, Blitz end) get team-colored neon trim.
-	_wall_with_trim(Vector3(0, wall_h / 2, hl), Vector3(hw * 2, wall_h, t), RIOT_PINK, wall_mat, trim, true)
-	_wall_with_trim(Vector3(0, wall_h / 2, -hl), Vector3(hw * 2, wall_h, t), BLITZ_LIME, wall_mat, trim, true)
-	_wall_with_trim(Vector3(hw, wall_h / 2, 0), Vector3(t, wall_h, hl * 2), CYAN, wall_mat, trim, false)
-	_wall_with_trim(Vector3(-hw, wall_h / 2, 0), Vector3(t, wall_h, hl * 2), CYAN, wall_mat, trim, false)
+	_wall_with_trim(
+		Vector3(0, wall_h / 2, hl),
+		Vector3(hw * 2, wall_h, t),
+		_get_team_color(Team.TeamId.RIOT),
+		wall_mat,
+		trim,
+		true
+	)
+	_wall_with_trim(
+		Vector3(0, wall_h / 2, -hl),
+		Vector3(hw * 2, wall_h, t),
+		_get_team_color(Team.TeamId.BLITZ),
+		wall_mat,
+		trim,
+		true
+	)
+	_wall_with_trim(
+		Vector3(hw, wall_h / 2, 0), Vector3(t, wall_h, hl * 2), CYAN, wall_mat, trim, false
+	)
+	_wall_with_trim(
+		Vector3(-hw, wall_h / 2, 0), Vector3(t, wall_h, hl * 2), CYAN, wall_mat, trim, false
+	)
 	_add_wall_signage(hw, hl, wall_h, t)
 
 
@@ -261,16 +324,34 @@ func _add_wall_signage(hw: float, hl: float, wall_h: float, t: float) -> void:
 	for x in range(-int(hw) + 4, int(hw) - 3, 6):
 		var c := accents[i % accents.size()]
 		i += 1
-		_box(Vector3(2.4, 1.1, 0.08), Vector3(x, wall_h * 0.55, hl - t / 2 - 0.05), ToonMaterials.neon(c, 0.7))
-		_box(Vector3(2.4, 1.1, 0.08), Vector3(x, wall_h * 0.55, -hl + t / 2 + 0.05), ToonMaterials.neon(c, 0.7))
+		_box(
+			Vector3(2.4, 1.1, 0.08),
+			Vector3(x, wall_h * 0.55, hl - t / 2 - 0.05),
+			ToonMaterials.neon(c, 0.7)
+		)
+		_box(
+			Vector3(2.4, 1.1, 0.08),
+			Vector3(x, wall_h * 0.55, -hl + t / 2 + 0.05),
+			ToonMaterials.neon(c, 0.7)
+		)
 	for z in range(-int(hl) + 4, int(hl) - 3, 6):
 		var c2 := accents[i % accents.size()]
 		i += 1
-		_box(Vector3(0.08, 1.1, 2.4), Vector3(hw - t / 2 - 0.05, wall_h * 0.55, z), ToonMaterials.neon(c2, 0.7))
-		_box(Vector3(0.08, 1.1, 2.4), Vector3(-hw + t / 2 + 0.05, wall_h * 0.55, z), ToonMaterials.neon(c2, 0.7))
+		_box(
+			Vector3(0.08, 1.1, 2.4),
+			Vector3(hw - t / 2 - 0.05, wall_h * 0.55, z),
+			ToonMaterials.neon(c2, 0.7)
+		)
+		_box(
+			Vector3(0.08, 1.1, 2.4),
+			Vector3(-hw + t / 2 + 0.05, wall_h * 0.55, z),
+			ToonMaterials.neon(c2, 0.7)
+		)
 
 
-func _wall_with_trim(pos: Vector3, size: Vector3, trim_color: Color, wall_mat: Material, trim: float, along_x: bool) -> void:
+func _wall_with_trim(
+	pos: Vector3, size: Vector3, trim_color: Color, wall_mat: Material, trim: float, along_x: bool
+) -> void:
 	_box(size, pos, wall_mat)
 	var trim_size: Vector3
 	var trim_pos: Vector3
@@ -284,6 +365,7 @@ func _wall_with_trim(pos: Vector3, size: Vector3, trim_color: Color, wall_mat: M
 
 
 # --- lighting + sky ----------------------------------------------------------
+
 
 func _setup_lighting() -> void:
 	# Bright daytime key light with shadows for readable cel-style contrast.
@@ -327,6 +409,7 @@ func _setup_lighting() -> void:
 	# Cloud layer: white semi-transparent boxes at high altitude.
 	_add_clouds()
 
+
 func _add_clouds() -> void:
 	var cloud_mat := ToonMaterials.ink(Color(1, 1, 1, 0.6))
 	for i in range(12):
@@ -335,9 +418,7 @@ func _add_clouds() -> void:
 		box.size = Vector3(randf_range(8, 15), randf_range(2, 4), randf_range(6, 10))
 		cloud.mesh = box
 		cloud.position = Vector3(
-			randf_range(-140, 140),
-			randf_range(20, 30),
-			randf_range(-140, 140)
+			randf_range(-140, 140), randf_range(20, 30), randf_range(-140, 140)
 		)
 		cloud.material_override = cloud_mat
 		add_child(cloud)

@@ -14,7 +14,9 @@ func attempt_push(attacker: SkaterData, target: SkaterData) -> bool:
 		return false
 
 	var distance = attacker.position.distance_to(target.position)
-	var push_range = (config.push_range if config else 2.0) * attacker.get_role_modifier("push_range")
+	var push_range = (
+		(config.push_range if config else 2.0) * attacker.get_role_modifier("push_range")
+	)
 
 	if distance > push_range:
 		push_missed.emit(attacker.id)
@@ -29,7 +31,9 @@ func attempt_push(attacker: SkaterData, target: SkaterData) -> bool:
 
 func _apply_knockback(target: SkaterData, source_position: Vector3, attacker: SkaterData) -> void:
 	var knockback_dir = (target.position - source_position).normalized()
-	var knockback_force = (config.knockback_force if config else 8.0) * attacker.get_role_modifier("knockback")
+	var knockback_force = (
+		(config.knockback_force if config else 8.0) * attacker.get_role_modifier("knockback")
+	)
 	target.velocity += knockback_dir * knockback_force
 
 	# Stun target briefly
