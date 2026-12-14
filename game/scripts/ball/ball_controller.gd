@@ -116,7 +116,9 @@ func throw_pass(from_id: int, target_id: int) -> void:
 	# Unknown or self targets are ignored: in-flight follow needs a live controller.
 	if target_id == from_id or not skater_controllers.has(target_id):
 		return
-	var travel_time = config.pass_travel_time if config else 0.8
+	var passer = skater_controllers.get(from_id)
+	var pass_mod = passer.get_data().get_role_modifier("pass") if passer else 1.0
+	var travel_time = (config.pass_travel_time if config else 0.8) / pass_mod
 	data.set_in_flight(from_id, target_id, travel_time)
 	ball_state_changed.emit(data.state)
 

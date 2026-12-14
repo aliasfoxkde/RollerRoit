@@ -3,6 +3,14 @@ extends Node
 ## Core match simulation: phases, clock, scoring, restart.
 ## Fixed-step deterministic simulation. Publishes events; never mutates UI.
 
+const ROLE_LINEUP := [
+	SkaterData.Role.JAMMER,
+	SkaterData.Role.ENFORCER,
+	SkaterData.Role.PLAYMAKER,
+	SkaterData.Role.BLOCKER,
+	SkaterData.Role.FLEX
+]
+
 signal events_ready
 
 var config: GameConfig
@@ -54,13 +62,7 @@ func _setup_teams() -> void:
 	teams[Team.TeamId.BLITZ] = blitz
 
 	# Create 5 skaters per team
-	var roles = [
-		SkaterData.Role.JAMMER,
-		SkaterData.Role.ENFORCER,
-		SkaterData.Role.PLAYMAKER,
-		SkaterData.Role.BLOCKER,
-		SkaterData.Role.FLEX
-	]
+	var roles = ROLE_LINEUP
 
 	for i in range(5):
 		var riot_skater = SkaterData.new(i, Team.TeamId.RIOT, roles[i])
