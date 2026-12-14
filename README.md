@@ -13,7 +13,6 @@
 5. [Vision and rules](docs/vision.md) · [Gameplay systems](docs/gameplay-systems.md)
 6. [Roadmap](docs/roadmap.md) · [Atomic task ledger](docs/tasks.md)
 7. [Architecture](docs/architecture.md) · [Asset pipeline](docs/art/asset-pipeline.md)
-8. [Deployment status](DEPLOYMENT_STATUS.md) · [Code audit record](CODE_AUDIT_REPORT.md)
 
 ## What is actually in the build
 
@@ -28,7 +27,7 @@
 
 - GitHub releases: Windows (`.exe`, embedded PCK), Linux (`x86_64`), Web (`.zip`).
 - Web build on GitHub Pages: https://aliasfoxkde.github.io/RollerRoit/ (game under `app/`).
-- Build from source: `bash build_release.sh` (pinned Godot 4.7.2; see [DEPLOYMENT_STATUS.md](DEPLOYMENT_STATUS.md)).
+- Build from source: `bash build_release.sh` (pinned Godot 4.7.2).
 
 ## Asset tools
 

@@ -55,3 +55,6 @@ func set_target(new_target: Node3D) -> void:
 	if target:
 		_current_position = _desired_position()
 		_current_target = target.global_position
+		# Apply immediately so the camera is positioned before the first frame.
+		global_position = _current_position
+		look_at(_current_target, Vector3.UP)

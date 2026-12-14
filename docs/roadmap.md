@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase: 0 — foundation, still open.** The latest implementation commit reports initial project, validators and greybox work, but reports 2 greybox tests failing and the latest Actions run failed. See status/current-state.md and tasks.md.
+**Current phase: 7 — release candidate, complete.** All offline gameplay phases (0–7) are done with evidence. Phase 8 (online exploration) is deferred pending offline release stability. See status/current-state.md and tasks.md for detailed evidence.
 
 | Phase | Outcome | Exit gate |
 |---|---|---|

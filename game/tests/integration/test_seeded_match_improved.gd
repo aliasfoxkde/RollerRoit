@@ -264,8 +264,9 @@ func _verify_results() -> void:
 	_assert_bool("scores_valid", riot_score >= 0 and blitz_score >= 0)
 	_assert_bool("no_infinite_loop", simulation_ticks < max_ticks)
 
-	# Scoring is evidence, not a gate: AI balance varies by seed.
+	# Scoring is a hard gate: seeded AI must produce goals (ledger RR-0206).
 	var total_score = riot_score + blitz_score
+	_assert_bool("scoring_achieved", total_score > 0)
 	print("Total goals scored: %d" % total_score)
 
 	print("Final score: Riot %d - Blitz %d" % [riot_score, blitz_score])

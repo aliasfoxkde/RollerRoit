@@ -11,6 +11,7 @@
 ## Engineering
 - [Architecture](architecture.md) — engine, simulation and tool boundaries.
 - [Testing](testing.md) — test layers and required journeys.
+- [Coverage assessment](status/coverage-assessment.md) — assertion density, behavior-to-suite mapping, gaps.
 - [Current state](status/current-state.md) — observed state, failures and limitations.
 - [ADRs](decisions/README.md) — durable technical decisions.
 
@@ -25,6 +26,7 @@
 ## Autonomous operations
 - [Agent workflow](operations/agent-workflow.md) — roles, task state and handoffs.
 - [Quality gates](operations/quality-gates.md) — per-task, PR and phase checks.
+- [Accessibility audit](operations/accessibility-audit.md) — WCAG 2.1 AAA mapping and gaps.
 - [Implementation handoff prompt](handoff/IMPLEMENTATION-PROMPT.md) — complete copy/paste directive.
 
 Vision/rules define desired behavior; ADRs capture technical choices; roadmap is phase-level; tasks are actionable. Research is not authority until adopted. Update canonical docs instead of creating parallel plans.

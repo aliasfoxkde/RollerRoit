@@ -1,0 +1,781 @@
+{
+  "findings": [
+    {
+      "id": "000000000000000018f13aff1e927313",
+      "pattern": "terraform-count",
+      "category": "infrastructure",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/arena/arena_polish.gd",
+        "line": 155,
+        "column": 15
+      },
+      "description": "Terraform count detected",
+      "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:155:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "stable_id": "aegis-8bc8c5bad52b7e7f3594119fdd25483e5dcf4923e127d04d98ce53288892ebb6"
+    },
+    {
+      "id": "000000000000000018f13aff1e92ace9",
+      "pattern": "terraform-count",
+      "category": "infrastructure",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/arena/arena_polish.gd",
+        "line": 166,
+        "column": 14
+      },
+      "description": "Terraform count detected",
+      "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:166:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "stable_id": "aegis-e90ea811c94423e97d96508a1ad490dda45306bebbd21d54e28a22ee35f90ff9"
+    },
+    {
+      "id": "000000000000000018f13aff1d54b0cb",
+      "pattern": "finance-float-money-field",
+      "category": "finance",
+      "severity": "high",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/core/game_config.gd",
+        "line": 31,
+        "column": 42
+      },
+      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
+      "reference": "https://martinfowler.com/eaaCatalog/money.html",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "finance-float-money-field:game/scripts/core/game_config.gd:31:f9dcb2a3e965208e00ab4ef1d73b24f3f37d21c027135a4bf7e403d8ebc635e7",
+      "stable_id": "aegis-e8b5f2b2155f430215a10a1e0eb6dabb281fb298e162f0b545795887416efbcb"
+    },
+    {
+      "id": "000000000000000018f13aff193a2398",
+      "pattern": "finance-float-money-field",
+      "category": "finance",
+      "severity": "high",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/core/skater_data.gd",
+        "line": 105,
+        "column": 23
+      },
+      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
+      "reference": "https://martinfowler.com/eaaCatalog/money.html",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:105:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
+      "stable_id": "aegis-fe82cc1975e1ac48e8319c35a0dbe6d3e578643691479286135dc6e094e4c4d3"
+    },
+    {
+      "id": "000000000000000018f13aff193a79ce",
+      "pattern": "finance-float-money-field",
+      "category": "finance",
+      "severity": "high",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/core/skater_data.gd",
+        "line": 109,
+        "column": 21
+      },
+      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
+      "reference": "https://martinfowler.com/eaaCatalog/money.html",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:109:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
+      "stable_id": "aegis-925cb128ed99fdb319df380b811f55455937c32c767e79f0d993ed59e0b98dda"
+    }
+  ],
+  "stats": {
+    "files_scanned": 60,
+    "files_skipped": 0,
+    "files_failed": 0,
+    "bytes_scanned": 146248,
+    "finding_count": 5,
+    "suppressed_count": 0,
+    "patterns_matched": 3,
+    "scan_time_ms": 683,
+    "io_time_ms": 1,
+    "workers_used": 16,
+    "files_by_extension": {},
+    "findings_by_severity": {
+      "high": 3,
+      "medium": 2
+    },
+    "findings_by_category": {
+      "infrastructure": 2,
+      "finance": 3
+    },
+    "inspection_ledger": {
+      "schema_version": 1,
+      "units": [
+        {
+          "unit_id": "game/scripts/ai/skater_brain.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ai/skater_brain.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ai/team_coordinator.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ai/team_coordinator.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ai/team_coordinator.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ai/team_coordinator.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ai/skater_brain.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ai/skater_brain.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/arena/greybox_arena.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/arena/greybox_arena.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/arena/greybox_arena.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/arena/greybox_arena.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/arena/arena_polish.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/arena/arena_polish.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/arena/arena_visuals.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/arena/arena_visuals.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/arena/arena_polish.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/arena/arena_polish.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/arena/arena_visuals.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/arena/arena_visuals.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/audio/audio_manager.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/audio/audio_manager.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/audio/audio_manager.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/audio/audio_manager.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ball/ball_controller.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ball/ball_controller.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ball/ball_visuals.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ball/ball_visuals.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ball/ball_controller.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ball/ball_controller.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ball/ball_visuals.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ball/ball_visuals.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/characters/character_data.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/characters/character_data.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/characters/character_data.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/characters/character_data.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/ball_data.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/ball_data.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/ball_data.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/ball_data.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/game_config.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/game_config.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/game_root.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/game_root.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/match_events.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/match_events.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/match_events.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/match_events.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/skater_data.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/skater_data.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/team.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/team.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/toon_materials.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/toon_materials.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/vfx_director.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/vfx_director.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/game_config.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/game_config.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/game_root.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/game_root.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/skater_data.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/skater_data.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/team.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/team.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/toon_materials.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/toon_materials.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/core/vfx_director.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/core/vfx_director.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/match/arena_rules.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/match/arena_rules.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/match/arena_rules.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/match/arena_rules.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/match/contact_resolver.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/match/contact_resolver.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/match/match_director.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/match/match_director.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/match/contact_resolver.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/match/contact_resolver.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/match/match_director.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/match/match_director.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/settings/settings_manager.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/settings/settings_manager.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/settings/settings_manager.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/settings/settings_manager.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/skater/skater_controller.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/skater/skater_controller.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/skater/skater_visuals.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/skater/skater_visuals.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/skater/skater_controller.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/skater/skater_controller.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/skater/skater_visuals.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/skater/skater_visuals.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/tutorial/tutorial_system.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/tutorial/tutorial_system.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/tutorial/tutorial_system.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/tutorial/tutorial_system.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ui/chase_camera.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ui/chase_camera.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ui/hud_presenter.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ui/hud_presenter.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ui/impact_vfx.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ui/impact_vfx.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ui/chase_camera.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ui/chase_camera.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ui/hud_presenter.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ui/hud_presenter.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/ui/impact_vfx.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/ui/impact_vfx.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/input/player_input.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/input/player_input.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/input/player_input.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/input/player_input.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/verify_visuals.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/verify_visuals.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/verify_visuals.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/verify_visuals.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/debug/capture_screenshot.gd.uid",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/debug/capture_screenshot.gd.uid#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        },
+        {
+          "unit_id": "game/scripts/debug/capture_screenshot.gd",
+          "status": "analyzed",
+          "required": true
+        },
+        {
+          "unit_id": "game/scripts/debug/capture_screenshot.gd#ast",
+          "status": "unsupported",
+          "required": false,
+          "reason": "unsupported_extension"
+        }
+      ]
+    }
+  }
+}
+

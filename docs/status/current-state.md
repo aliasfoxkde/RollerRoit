@@ -1,8 +1,8 @@
 # Current Repository State
 
-**Reconciled:** 2026-12-14 (third pass, release/v0.1.8)
-**Branch:** main (PR #1 merged; release/v0.1.2 fast-forwarded and removed)
-**Release:** v0.1.8 published (Win+Linux+Web) — https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.8
+**Reconciled:** 2026-12-14 (fourth pass, release/v0.1.9)
+**Branch:** main (PR #4 merged; all feature branches cleaned up)
+**Release:** v0.1.9 published (Win+Linux+Web) — https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.9
 **Web build:** https://aliasfoxkde.github.io/RollerRoit/ (gh-pages, `app/` subdirectory)
 
 ## Present in repository
@@ -11,7 +11,7 @@
 - Programmatic greybox arena scene and generator with collision.
 - Asset manifest JSON, GDScript asset validator (schema, SHA-256, license gates, SVG checks, JSON report, contact sheet) and 16-case fixture suite.
 - Tuning validator (64 checks: ranges, cross-field, negative fixtures).
-- Test harness plus six integration suites (greybox arena, match loop, seeded match, seeded match improved, asset validator fixtures, Sculta import).
+- Test harness plus nine integration suites (greybox arena, match loop, seeded match, seeded match improved, asset validator fixtures, Sculta import, abuse cases, role balance, soak).
 - Committed `.sculta` canonical sources and proof GLBs (`assets/source/sculta/`, `game/assets/proof/sculta/`); sculta-3d 0.4.6 pinned project-local under `tools/asset-pipeline/`.
 - `LICENSE` (MIT) and `NOTICE` (Godot MIT, sculta-3d GPL-3.0 build-time only, Node MIT).
 - Original editable SVG concept references and generated character/visual reference images.
@@ -23,17 +23,23 @@
 - Greybox arena: 27/27.
 - Match loop: 12/12.
 - Seeded match: 5/5; seeded match improved: 5/5.
+- Abuse cases: 23/23.
+- Role balance: 50/50.
 - Soak test: 2/2 (memory stable, all matches complete).
 - Asset validator fixtures: 16/16 (4 positive, 12 negative).
+- Sculta import suite: 21/21 (part counts, metric scale, Y-up axis, ground pivot, materials).
+- Movement scenarios: 6/6.
 - Tuning validator: 64/64.
 - Asset validator on real manifest: 8/8 entries pass; report + contact sheet generated.
-- Sculta import suite: 21/21 (part counts, metric scale, Y-up axis, ground pivot, materials).
-- Aggregate: 102/102 tests, 64/64 tuning checks.
+- Aggregate: 182/182 tests, 64/64 tuning checks.
+- Linting: gdlint clean (no problems found).
+- Security scan: aegis baseline established (64 findings, all false positives for game code).
 
 ## CI state
-- Workflow `.github/workflows/ci.yml` runs on push to main/develop and PRs to main.
-- Steps: pinned Godot 4.7.2 download + version assert, headless import, core harness, 6 integration suites, tuning validator, asset validator, artifact upload of `assets/reports/`.
+- Workflow `.github/workflows/ci.yml` runs on push to main and PRs to main.
+- Jobs: `lint` (gdlint via gdtoolkit 4.8.0) + `test` (pinned Godot 4.7.2, headless import, core harness, 9 integration suites, movement scenarios, tuning validator, asset validator, artifact upload).
 - Latest runs on main: green (see Actions).
+- Pre-commit hook available: `tools/pre-commit` (gdlint + aegis baseline + Godot cache check).
 
 ## Release state
 - v0.1.0: draft release deleted during v0.1.2 cleanup (never published).
@@ -41,7 +47,8 @@
 - v0.1.2: published — Windows + Linux + Web exports via `build_release.sh` (fails hard, checksums). Boot-verified: Linux native headless and Windows-under-Wine headless exit 0; web bundle structurally verified (HTTP 200, wasm/PCK magic).
 - v0.1.3–v0.1.7: published — incremental releases with role balance, asset factory, visual hill climb, soak test, clean-install QA.
 - v0.1.8: published — match clock fix, AI contest balance, test fidelity, settings/audio wiring, colorblind palettes, UI scale, high contrast.
-- gh-pages serves the v0.1.8 web build (landing + `app/` only); live `app/index.pck` byte-identical to the local build.
+- v0.1.9: published — lint fixes (unused args, definition order), gdlintrc added, stale docs removed, documentation updated.
+- gh-pages serves the v0.1.9 web build (landing + `app/` only); live `app/index.pck` byte-identical to the local build.
 
 ## Open review leads
 - AI behavior and team coordination pass structural checks (seeded RNG shuffle, role assignment) and seeded matches produce scores; full-team tactical quality in live play is unproven.

@@ -42,7 +42,7 @@ func _ready() -> void:
 func _create_stands() -> void:
 	# Concrete tiers rising outward/upward around the arena perimeter, with
 	# neon team trim on the front edge of each tier for signage density.
-	var tiers := 6
+	var tiers := 8
 	var tier_h := 1.2
 	var tier_d := 2.6
 	for t in range(tiers):
@@ -112,24 +112,24 @@ func _create_crowd() -> void:
 	# Gather member positions first so bodies/heads share one transform list.
 	var positions: Array[Vector3] = []
 	var color_idx: Array[int] = []
-	# Long sides (east/west): 6 rows x 64 per row (reference crowd is dense).
+	# Long sides (east/west): 8 rows x 80 per row (reference crowd is dense).
 	for side in [-1.0, 1.0]:
-		for row in range(6):
+		for row in range(8):
 			var x: float = side * (ARENA_HALF_WIDTH + 4.6 + row * 2.6)
 			var y: float = row * 1.2 + 0.5
-			for i in range(64):
-				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 63.0)
+			for i in range(80):
+				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 79.0)
 				positions.append(
 					Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6))
 				)
 				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
-	# Short ends (north/south): 6 rows x 48 per row.
+	# Short ends (north/south): 8 rows x 60 per row.
 	for side in [-1.0, 1.0]:
-		for row in range(6):
+		for row in range(8):
 			var z: float = side * (ARENA_HALF_LENGTH + 4.6 + row * 2.6)
 			var y: float = row * 1.2 + 0.5
-			for i in range(48):
-				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 47.0)
+			for i in range(60):
+				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 59.0)
 				positions.append(
 					Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6))
 				)

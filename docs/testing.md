@@ -1,7 +1,7 @@
 # Testing Strategy
 
-## Existing baseline (reported)
-The custom harness contains 12 initial checks: five pure-rule, four integration and three scene smoke. The latest implementation commit reports 12/12 core, 34/34 tuning, 25/27 greybox and 71/73 overall. Two greybox tests are failing. These are commit-reported results, not independently rerun during this documentation pass.
+## Current baseline (verified 2026-12-14, headless)
+182 tests + 64 tuning checks, all passing: core 15, greybox arena 27, match loop 12, seeded match 5+5, abuse cases 23, role balance 50, soak 2, asset fixtures 16, Sculta import 21, movement scenarios 6, tuning validator 64. See status/coverage-assessment.md for the behavior-to-suite mapping and gaps.
 
 ## Layers
 1. Pure rules: score/clock, zone reset, possession, cooldowns, config validation.
