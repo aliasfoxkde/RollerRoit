@@ -2,7 +2,7 @@ extends Node
 ## Debug helper: runs the match scene, waits for the match to be live, then
 ## captures viewport screenshots to build/screenshots/. Used with xvfb-run.
 
-const OUT_DIR := "res://../build/screenshots"
+const OUT_DIR := "user://screenshots"
 var _shot_count := 0
 
 

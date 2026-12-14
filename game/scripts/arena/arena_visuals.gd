@@ -13,8 +13,8 @@ const CONCRETE := Color("#B9B4AA")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
 const CYAN := Color("#36D9F2")
-const SKY_TOP := Color("#1878E8")
-const SKY_HORIZON := Color("#5FB4F0")
+const SKY_TOP := Color("#0A5FD9")
+const SKY_HORIZON := Color("#4AA8F0")
 
 var config: GameConfig
 var settings_manager: SettingsManager
@@ -397,8 +397,8 @@ func _setup_lighting() -> void:
 	env.ambient_light_energy = 1.0
 	# Light haze only: reference sky stays saturated blue to the horizon.
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.55, 0.72, 0.88)
-	env.fog_density = 0.0003
+	env.fog_light_color = Color(0.45, 0.65, 0.85)
+	env.fog_density = 0.0002
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.glow_enabled = true
 	env.glow_intensity = 0.25

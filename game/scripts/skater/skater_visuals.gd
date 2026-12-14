@@ -31,8 +31,9 @@ func _ready() -> void:
 		_team_color = BLITZ_LIME
 		_team_deep = BLITZ_DEEP
 	# Scale up for readability at gameplay distance (reference: characters
-	# read at quarter-screen height).
-	scale = Vector3(1.4, 1.4, 1.4)
+	# read at quarter-screen height). 1.4 was too small; 1.8 matches the
+	# reference proportion where skaters dominate the frame.
+	scale = Vector3(1.8, 1.8, 1.8)
 	build_visuals()
 
 
@@ -179,8 +180,22 @@ func build_visuals() -> void:
 	add_child(number)
 
 
-func update_visuals(position: Vector3, _facing: float) -> void:
+func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vector3.ZERO) -> void:
 	# Position sync. Facing is driven by the parent SkaterController
 	# (rotation.y = data.facing); re-applying it here would double-rotate,
 	# so this node keeps local rotation at zero and inherits the parent's.
 	global_position = position
+
+	# Motion animation: lean into movement, bob with speed (reference:
+	# dynamic poses read as velocity). Speed drives lean angle and bob.
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed > 0.1:
+		# Lean forward proportional to speed (max ~15 degrees at top speed).
+		var lean_deg := clampf(speed * 1.5, 0.0, 15.0)
+		rotation_degrees.x = -lean_deg
+		# Bob up/down with a stride frequency tied to speed.
+		var bob := sin(Time.get_ticks_msec() * 0.01 * (1.0 + speed * 0.3)) * 0.03 * speed
+		position.y = bob
+	else:
+		rotation_degrees.x = 0.0
+		position.y = 0.0

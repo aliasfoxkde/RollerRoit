@@ -1,0 +1,50 @@
+#!/bin/bash
+# Pre-commit hook: run quality gates before allowing commit.
+# Install: cp tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+set -e
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+echo "=== Pre-commit quality gates ==="
+
+# 1. GDScript linting
+if command -v gdlint &> /dev/null || [ -x .venv/bin/gdlint ]; then
+    LINT_CMD=".venv/bin/gdlint"
+    [ ! -x "$LINT_CMD" ] && LINT_CMD="gdlint"
+    echo "[1/3] Running gdlint..."
+    if ! $LINT_CMD game/scripts; then
+        echo "ERROR: gdlint failed. Fix lint errors before committing."
+        exit 1
+    fi
+else
+    echo "[1/3] gdlint not found, skipping (install: pip install gdtoolkit)"
+fi
+
+# 2. Aegis security scan with baseline (scripts only, excludes .godot cache)
+if command -v aegis &> /dev/null; then
+    echo "[2/3] Running aegis scan..."
+    if [ -f assets/reports/aegis_baseline.json ]; then
+        if ! aegis scan game/scripts --severity-threshold MEDIUM --baseline assets/reports/aegis_baseline.json -q; then
+            echo "ERROR: aegis found new security issues. Review and update baseline if intentional."
+            exit 1
+        fi
+    else
+        echo "  No baseline found, running full scan..."
+        aegis scan game/scripts --severity-threshold HIGH -q || true
+    fi
+else
+    echo "[2/3] aegis not found, skipping"
+fi
+
+# 3. Check for committed Godot cache files
+echo "[3/3] Checking for Godot cache files..."
+if git diff --cached --name-only | grep -E "\.godot/|godot\.cfg$" > /dev/null; then
+    echo "ERROR: Godot cache files staged. Remove them before committing."
+    git diff --cached --name-only | grep -E "\.godot/|godot\.cfg$"
+    exit 1
+fi
+
+echo "=== All quality gates passed ==="
+exit 0

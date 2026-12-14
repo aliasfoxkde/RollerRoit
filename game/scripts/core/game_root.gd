@@ -432,7 +432,9 @@ func _process(delta: float) -> void:
 	for player_id in skater_visuals:
 		var controller = skater_controllers[player_id]
 		var visuals = skater_visuals[player_id]
-		visuals.update_visuals(controller.global_position, controller.data.facing)
+		visuals.update_visuals(
+			controller.global_position, controller.data.facing, controller.data.velocity
+		)
 
 	# Update ball visual
 	var ball_data = ball_controller.get_data()
