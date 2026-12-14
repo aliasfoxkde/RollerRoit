@@ -28,12 +28,13 @@ func _ready() -> void:
 
 func set_config(cfg: GameConfig) -> void:
 	config = cfg
-	build_arena()
+	if is_inside_tree():
+		build_arena()
 
 
 func set_settings_manager(manager: SettingsManager) -> void:
 	settings_manager = manager
-	if config:
+	if config and is_inside_tree():
 		build_arena()
 
 
