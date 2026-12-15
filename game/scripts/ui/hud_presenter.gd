@@ -254,11 +254,12 @@ func _build() -> void:
 	plate.add_child(first_to)
 
 	# Reference top-center bug: team score chips flank the clock plate.
+	# Positioned outside the plate (plate is -220 to 220) to avoid overlap.
 	var riot_chip := _make_label("0", RIOT, 40)
 	riot_chip.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	riot_chip.offset_left = 12.0
+	riot_chip.offset_left = 240.0
 	riot_chip.offset_top = 26.0
-	riot_chip.offset_right = 72.0
+	riot_chip.offset_right = 300.0
 	riot_chip.offset_bottom = 86.0
 	riot_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	riot_chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -266,9 +267,9 @@ func _build() -> void:
 	score_riot_chip = riot_chip
 	var blitz_chip := _make_label("0", BLITZ, 40)
 	blitz_chip.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	blitz_chip.offset_left = -72.0
+	blitz_chip.offset_left = -300.0
 	blitz_chip.offset_top = 26.0
-	blitz_chip.offset_right = -12.0
+	blitz_chip.offset_right = -240.0
 	blitz_chip.offset_bottom = 86.0
 	blitz_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	blitz_chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -378,12 +379,13 @@ func _add_action_icons(root: Control) -> void:
 
 func _add_speed_indicator(root: Control) -> void:
 	# Bottom-center speed readout (reference: dynamic velocity feedback).
-	speed_label = _make_label("0 MPH", CHALK, 28)
+	# Positioned below the boost ring (ring bottom is -46) to avoid overlap.
+	speed_label = _make_label("0 KM/H", CHALK, 26)
 	speed_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	speed_label.offset_left = -80.0
-	speed_label.offset_top = -80.0
-	speed_label.offset_right = 80.0
-	speed_label.offset_bottom = -40.0
+	speed_label.offset_left = -100.0
+	speed_label.offset_top = -40.0
+	speed_label.offset_right = 100.0
+	speed_label.offset_bottom = -8.0
 	speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	speed_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	root.add_child(speed_label)
@@ -438,17 +440,6 @@ func _add_phase_banner(root: Control) -> void:
 	map_label.offset_bottom = -2.0
 	minimap.add_child(map_label)
 
-	# Phase/score banner: the one authored feedback moment.
-	banner_label = _make_label("", CHALK, 64)
-	banner_label.set_anchors_preset(Control.PRESET_CENTER)
-	banner_label.offset_left = -500.0
-	banner_label.offset_top = -60.0
-	banner_label.offset_right = 500.0
-	banner_label.offset_bottom = 60.0
-	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	banner_label.modulate.a = 0.0
-	root.add_child(banner_label)
 
 
 func _make_bug(team_id: int, preset: int, offsets: Vector4) -> Panel:

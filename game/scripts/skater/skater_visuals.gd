@@ -141,6 +141,15 @@ func build_visuals() -> void:
 	head.rings = 8
 	_add(head, Vector3(0, 1.82, 0), skin, Vector3.ZERO, 0.015)
 
+	# Face: ink eyes + mouth (reference: stylized derby face reads at distance).
+	var eye := BoxMesh.new()
+	eye.size = Vector3(0.06, 0.04, 0.02)
+	_add(eye, Vector3(-0.09, 1.84, 0.22), ink, Vector3.ZERO, 0.005)
+	_add(eye, Vector3(0.09, 1.84, 0.22), ink, Vector3.ZERO, 0.005)
+	var mouth := BoxMesh.new()
+	mouth.size = Vector3(0.10, 0.03, 0.02)
+	_add(mouth, Vector3(0, 1.74, 0.22), ink, Vector3.ZERO, 0.005)
+
 	# Headband (team color) around the forehead.
 	var band := CylinderMesh.new()
 	band.top_radius = 0.235
@@ -150,22 +159,14 @@ func build_visuals() -> void:
 	_add(band, Vector3(0, 1.92, 0), neon_team, Vector3.ZERO, 0.01)
 
 	# Spiky hair: dark prisms fanning up/back from the crown (signature look).
+	# Reference: hair is prominent and spiky, reads as a silhouette.
 	var spike: PrismMesh = PrismMesh.new()
-	spike.size = Vector3(0.14, 0.30, 0.14)
-	for i in range(6):
-		var t := float(i) / 5.0
-		var sx := lerpf(-0.17, 0.17, t)
-		var lean := lerpf(-40.0, 40.0, t)
-		_add(spike, Vector3(sx, 2.06, -0.05), hair, Vector3(-50.0, lean, 0), 0.008)
-
-	# --- goggles: ink strap band + team neon lenses (reference visor look) ---
-	var strap := BoxMesh.new()
-	strap.size = Vector3(0.48, 0.10, 0.48)
-	_add(strap, Vector3(0, 1.85, 0), ink, Vector3.ZERO, 0.008)
-	var lens := BoxMesh.new()
-	lens.size = Vector3(0.15, 0.08, 0.05)
-	_add(lens, Vector3(-0.10, 1.85, 0.23), neon_team, Vector3.ZERO, 0.006)
-	_add(lens, Vector3(0.10, 1.85, 0.23), neon_team, Vector3.ZERO, 0.006)
+	spike.size = Vector3(0.18, 0.40, 0.18)
+	for i in range(7):
+		var t := float(i) / 6.0
+		var sx := lerpf(-0.20, 0.20, t)
+		var lean := lerpf(-45.0, 45.0, t)
+		_add(spike, Vector3(sx, 2.10, -0.06), hair, Vector3(-55.0, lean, 0), 0.008)
 
 	# --- back jersey number (readable from behind / chase cam) ---
 	var number := Label3D.new()

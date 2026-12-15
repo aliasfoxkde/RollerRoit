@@ -8,14 +8,14 @@
       "confidence": "high",
       "location": {
         "file": "game/scripts/arena/arena_polish.gd",
-        "line": 155,
+        "line": 163,
         "column": 15
       },
       "description": "Terraform count detected",
       "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
       "tags": [],
       "kind": "pattern",
-      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:155:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:163:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
       "stable_id": "aegis-8bc8c5bad52b7e7f3594119fdd25483e5dcf4923e127d04d98ce53288892ebb6"
     },
     {
@@ -26,14 +26,14 @@
       "confidence": "high",
       "location": {
         "file": "game/scripts/arena/arena_polish.gd",
-        "line": 166,
+        "line": 174,
         "column": 14
       },
       "description": "Terraform count detected",
       "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
       "tags": [],
       "kind": "pattern",
-      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:166:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:174:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
       "stable_id": "aegis-e90ea811c94423e97d96508a1ad490dda45306bebbd21d54e28a22ee35f90ff9"
     },
     {
@@ -778,4 +778,3 @@
     }
   }
 }
-

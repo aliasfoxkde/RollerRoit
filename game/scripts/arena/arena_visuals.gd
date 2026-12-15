@@ -149,11 +149,11 @@ func _build_markings(hw: float, hl: float) -> void:
 	_box(Vector3(hw - 6.0, 0.02, 0.4), Vector3(-(hw + 6.0) / 2.0, y, 0), chalk)
 	_box(Vector3(hw - 6.0, 0.02, 0.4), Vector3((hw + 6.0) / 2.0, y, 0), chalk)
 
-	# Center circle: vibrant pink concentric bullseye (reference "NEON DISTRICT" floor).
-	_disc(6.5, Vector3(0, y, 0), ToonMaterials.neon(RIOT_PINK, 1.2), 0.004)
-	_disc(5.5, Vector3(0, y + 0.006, 0), ToonMaterials.toon(RIOT_DEEP, 2.5, 0.3), 0.004)
-	_disc(4.0, Vector3(0, y + 0.012, 0), ToonMaterials.neon(RIOT_PINK, 1.0), 0.004)
-	_disc(2.5, Vector3(0, y + 0.018, 0), ToonMaterials.toon(RIOT_DEEP, 2.5, 0.3), 0.004)
+	# Center circle: thin neon rings + chalk center dot (reference: rings, never
+	# filled discs — filled discs read as a solid pink blob at gameplay distance).
+	_ring(6.5, 0.45, Vector3(0, y, 0), ToonMaterials.neon(RIOT_PINK, 1.2))
+	_ring(5.0, 0.35, Vector3(0, y + 0.006, 0), ToonMaterials.neon(RIOT_PINK, 0.9))
+	_ring(3.5, 0.3, Vector3(0, y + 0.012, 0), ToonMaterials.neon(CHALK, 0.7))
 	_disc(1.0, Vector3(0, y + 0.024, 0), ToonMaterials.neon(CHALK, 0.8), 0.004)
 
 	# Sidelines and endlines (thicker, more visible).

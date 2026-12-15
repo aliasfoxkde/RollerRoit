@@ -109,6 +109,14 @@ func _box(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 func _create_crowd() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1337
+	# Weighted palette: team colors dominate (packed-team-crowd look), accents
+	# are rare. Uniform random reads as confetti, not a crowd.
+	var weighted: Array[int] = []
+	for ci in range(CROWD_COLORS.size()):
+		var weight := 6 if ci < 2 else 1
+		for _w in range(weight):
+			weighted.append(ci)
+
 	# Gather member positions first so bodies/heads share one transform list.
 	var positions: Array[Vector3] = []
 	var color_idx: Array[int] = []
@@ -122,7 +130,7 @@ func _create_crowd() -> void:
 				positions.append(
 					Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6))
 				)
-				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
+				color_idx.append(weighted[rng.randi_range(0, weighted.size() - 1)])
 	# Short ends (north/south): 8 rows x 60 per row.
 	for side in [-1.0, 1.0]:
 		for row in range(8):
@@ -133,7 +141,7 @@ func _create_crowd() -> void:
 				positions.append(
 					Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6))
 				)
-				color_idx.append(rng.randi_range(0, CROWD_COLORS.size() - 1))
+				color_idx.append(weighted[rng.randi_range(0, weighted.size() - 1)])
 
 	# One multimesh per palette color for bodies; heads share one ink multimesh.
 	var body_mesh := CapsuleMesh.new()
