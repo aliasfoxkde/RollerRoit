@@ -37,9 +37,11 @@ echo "  Building Linux..."
 echo "  Building Windows..."
 "$GODOT_BIN" --headless --path "$GAME_DIR" --export-release "Windows Desktop" "$BUILD_DIR/roller-riot-windows.exe"
 
-# macOS
-echo "  Building macOS..."
-"$GODOT_BIN" --headless --path "$GAME_DIR" --export-release "macOS" "$BUILD_DIR/roller-riot-macos.zip"
+
+# Web
+echo "  Building Web..."
+mkdir -p "$BUILD_DIR/web"
+"$GODOT_BIN" --headless --path "$GAME_DIR" --export-release "Web" "$BUILD_DIR/web/index.html"
 
 echo ""
 echo "Build complete!"

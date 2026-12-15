@@ -13,8 +13,8 @@ const CONCRETE := Color("#B9B4AA")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
 const CYAN := Color("#36D9F2")
-const SKY_TOP := Color("#0A5FD9")
-const SKY_HORIZON := Color("#4AA8F0")
+const SKY_TOP := Color("#0A6FE8")
+const SKY_HORIZON := Color("#5FB8F5")
 
 var config: GameConfig
 var settings_manager: SettingsManager
@@ -142,58 +142,57 @@ func _build_floor(hw: float, hl: float) -> void:
 
 
 func _build_markings(hw: float, hl: float) -> void:
-	var chalk := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.85))
+	var chalk := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.9))
 	var y := 0.011
 
 	# Halfway line (center), split around the center circle.
-	_box(Vector3(hw - 6.0, 0.02, 0.35), Vector3(-(hw + 6.0) / 2.0, y, 0), chalk)
-	_box(Vector3(hw - 6.0, 0.02, 0.35), Vector3((hw + 6.0) / 2.0, y, 0), chalk)
+	_box(Vector3(hw - 6.0, 0.02, 0.4), Vector3(-(hw + 6.0) / 2.0, y, 0), chalk)
+	_box(Vector3(hw - 6.0, 0.02, 0.4), Vector3((hw + 6.0) / 2.0, y, 0), chalk)
 
-	# Center circle: pink concentric bullseye (reference "NEON DISTRICT" floor).
-	_disc(6.0, Vector3(0, y, 0), ToonMaterials.neon(RIOT_PINK, 0.8), 0.004)
-	_disc(5.2, Vector3(0, y + 0.006, 0), ToonMaterials.toon(RIOT_DEEP, 2.0, 0.2), 0.004)
-	_disc(3.6, Vector3(0, y + 0.012, 0), ToonMaterials.neon(RIOT_PINK, 0.6), 0.004)
-	_disc(1.8, Vector3(0, y + 0.018, 0), ToonMaterials.toon(RIOT_DEEP, 2.0, 0.2), 0.004)
-	_disc(0.6, Vector3(0, y + 0.024, 0), ToonMaterials.neon(CHALK, 0.5), 0.004)
+	# Center circle: vibrant pink concentric bullseye (reference "NEON DISTRICT" floor).
+	_disc(6.5, Vector3(0, y, 0), ToonMaterials.neon(RIOT_PINK, 1.2), 0.004)
+	_disc(5.5, Vector3(0, y + 0.006, 0), ToonMaterials.toon(RIOT_DEEP, 2.5, 0.3), 0.004)
+	_disc(4.0, Vector3(0, y + 0.012, 0), ToonMaterials.neon(RIOT_PINK, 1.0), 0.004)
+	_disc(2.5, Vector3(0, y + 0.018, 0), ToonMaterials.toon(RIOT_DEEP, 2.5, 0.3), 0.004)
+	_disc(1.0, Vector3(0, y + 0.024, 0), ToonMaterials.neon(CHALK, 0.8), 0.004)
 
-	# Sidelines and endlines.
-	_box(Vector3(0.35, 0.02, hl * 2 - 1), Vector3(hw - 0.6, y, 0), chalk)
-	_box(Vector3(0.35, 0.02, hl * 2 - 1), Vector3(-hw + 0.6, y, 0), chalk)
-	_box(Vector3(hw * 2 - 1, 0.02, 0.35), Vector3(0, y, hl - 0.6), chalk)
-	_box(Vector3(hw * 2 - 1, 0.02, 0.35), Vector3(0, y, -hl + 0.6), chalk)
+	# Sidelines and endlines (thicker, more visible).
+	_box(Vector3(0.4, 0.02, hl * 2 - 1), Vector3(hw - 0.6, y, 0), chalk)
+	_box(Vector3(0.4, 0.02, hl * 2 - 1), Vector3(-hw + 0.6, y, 0), chalk)
+	_box(Vector3(hw * 2 - 1, 0.02, 0.4), Vector3(0, y, hl - 0.6), chalk)
+	_box(Vector3(hw * 2 - 1, 0.02, 0.4), Vector3(0, y, -hl + 0.6), chalk)
 
-	# Team-colored edge stripes along the sidelines (reference: pink/lime track
-	# markings framing the dark asphalt).
+	# Team-colored edge stripes along the sidelines (vibrant neon).
 	var stripe_y := 0.012
 	_box(
-		Vector3(0.5, 0.02, hl * 2 - 1),
+		Vector3(0.6, 0.02, hl * 2 - 1),
 		Vector3(hw - 1.6, stripe_y, 0),
-		ToonMaterials.neon(RIOT_PINK, 0.5)
+		ToonMaterials.neon(RIOT_PINK, 1.0)
 	)
 	_box(
-		Vector3(0.5, 0.02, hl * 2 - 1),
+		Vector3(0.6, 0.02, hl * 2 - 1),
 		Vector3(-hw + 1.6, stripe_y, 0),
-		ToonMaterials.neon(BLITZ_LIME, 0.5)
+		ToonMaterials.neon(BLITZ_LIME, 1.0)
 	)
 
-	# Dashed lane lines down the midfield (reference: dense track markings).
-	var dash_mat := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.5))
-	for lane_x in [-10.0, 10.0]:
-		for i in range(8):
-			var z := lerpf(-hl + 8.0, hl - 8.0, i / 7.0)
-			_box(Vector3(0.3, 0.02, 2.2), Vector3(lane_x, y, z), dash_mat)
+	# Dashed lane lines down the midfield (brighter, more visible).
+	var dash_mat := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.7))
+	for lane_x in [-12.0, 0.0, 12.0]:
+		for i in range(10):
+			var z := lerpf(-hl + 6.0, hl - 6.0, i / 9.0)
+			_box(Vector3(0.35, 0.02, 2.5), Vector3(lane_x, y, z), dash_mat)
 
-	# Corner arcs (chalk quarter-circles at each corner).
-	var arc_mat := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.6))
+	# Corner arcs (chalk quarter-circles at each corner, thicker).
+	var arc_mat := _mat(Color(CHALK.r, CHALK.g, CHALK.b, 0.8))
 	for cx in [-hw + 5.0, hw - 5.0]:
 		for cz in [-hl + 5.0, hl - 5.0]:
-			for i in range(6):
-				var a := PI * 0.25 * float(i) / 5.0
+			for i in range(8):
+				var a := PI * 0.25 * float(i) / 7.0
 				var sx := signf(cx)
 				var sz := signf(cz)
-				var px: float = cx + sx * cos(a) * 4.0
-				var pz: float = cz + sz * sin(a) * 4.0
-				var seg := _box(Vector3(0.8, 0.02, 0.25), Vector3(px, y, pz), arc_mat)
+				var px: float = cx + sx * cos(a) * 4.5
+				var pz: float = cz + sz * sin(a) * 4.5
+				var seg := _box(Vector3(1.0, 0.02, 0.3), Vector3(px, y, pz), arc_mat)
 				# Align the segment's long axis with the arc tangent.
 				seg.rotation.y = atan2(-sz * cos(a), -sx * sin(a))
 
@@ -221,18 +220,19 @@ func _build_zone(center: Vector3, bright: Color, _deep: Color, label_text: Strin
 	var r := config.zone_radius
 	var label := Label3D.new()
 	label.text = label_text
-	label.font_size = 48
+	label.font_size = 56
 	label.modulate = CHALK
-	label.outline_size = 8
+	label.outline_size = 10
 	label.outline_modulate = INK
-	label.position = Vector3(center.x, 3.4, center.z)
+	label.position = Vector3(center.x, 3.8, center.z)
 	label.rotation_degrees = Vector3(-90, 0, 0)
 	add_child(label)
-	# Neon concentric bullseye rings on dark floor (reference: thin rings,
+	# Vibrant neon concentric bullseye rings on dark floor (reference: thin rings,
 	# small chalk center dot — never filled discs).
-	_ring(r + 0.4, 0.35, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 0.9))
-	_ring(r * 0.66, 0.28, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 0.7))
-	_disc(r * 0.16, center + Vector3(0, 0.028, 0), ToonMaterials.neon(CHALK, 0.5), 0.004)
+	_ring(r + 0.5, 0.4, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 1.2))
+	_ring(r * 0.7, 0.35, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 1.0))
+	_ring(r * 0.4, 0.3, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 0.8))
+	_disc(r * 0.15, center + Vector3(0, 0.028, 0), ToonMaterials.neon(CHALK, 0.8), 0.004)
 
 
 # --- track chevrons (directional arrows toward each zone) --------------------
@@ -398,79 +398,15 @@ func _setup_lighting() -> void:
 	env.ambient_light_energy = 1.0
 	# Light haze only: reference sky stays saturated blue to the horizon.
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.45, 0.65, 0.85)
-	env.fog_density = 0.0002
+	env.fog_light_color = Color(0.5, 0.7, 0.9)
+	env.fog_density = 0.00015
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.glow_enabled = true
-	env.glow_intensity = 0.25
-	env.glow_strength = 0.7
+	env.glow_intensity = 0.35
+	env.glow_strength = 0.85
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
-	# Cloud layer: white semi-transparent boxes at high altitude.
-	_add_clouds()
-
-
-func _add_clouds() -> void:
-	var cloud_mat := ToonMaterials.ink(Color(1, 1, 1, 0.6))
-	for i in range(18):
-		var cloud := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(randf_range(10, 20), randf_range(2.5, 5), randf_range(8, 14))
-		cloud.mesh = box
-		cloud.position = Vector3(
-			randf_range(-160, 160), randf_range(22, 35), randf_range(-160, 160)
-		)
-		cloud.material_override = cloud_mat
-		add_child(cloud)
-
-	# --- additional arena detail: corner floodlight towers, jumbotron screens ---
-	var hw := config.arena_half_width
-	var hl := config.arena_half_length
-	_add_floodlights(hw, hl)
-	_add_jumbotron(hw, hl)
-
-
-func _add_floodlights(hw: float, hl: float) -> void:
-	# Four corner towers with floodlight arrays (reference: stadium atmosphere).
-	var tower_mat := ToonMaterials.toon(Color("#3B3835"), 2.0, 0.2)
-	var light_mat := ToonMaterials.neon(Color("#FFF4E0"), 0.9)
-	for cx in [-hw - 8.0, hw + 8.0]:
-		for cz in [-hl - 8.0, hl + 8.0]:
-			# Tower shaft.
-			var shaft := BoxMesh.new()
-			shaft.size = Vector3(1.2, 18.0, 1.2)
-			var inst := MeshInstance3D.new()
-			inst.mesh = shaft
-			inst.position = Vector3(cx, 9.0, cz)
-			inst.material_override = tower_mat
-			add_child(inst)
-			# Light array at top.
-			var array := BoxMesh.new()
-			array.size = Vector3(3.5, 1.5, 0.8)
-			var arr_inst := MeshInstance3D.new()
-			arr_inst.mesh = array
-			arr_inst.position = Vector3(cx, 18.5, cz)
-			arr_inst.material_override = light_mat
-			add_child(arr_inst)
-
-
-func _add_jumbotron(hw: float, _hl: float) -> void:
-	# Two large screens at mid-court (reference: stadium spectacle).
-	var frame_mat := ToonMaterials.ink(INK)
-	var screen_mat := ToonMaterials.neon(CYAN, 0.8)
-	for side in [-1.0, 1.0]:
-		var frame := BoxMesh.new()
-		frame.size = Vector3(8.0, 5.0, 0.6)
-		var frame_inst := MeshInstance3D.new()
-		frame_inst.mesh = frame
-		frame_inst.position = Vector3(side * (hw + 4.0), 12.0, 0)
-		frame_inst.material_override = frame_mat
-		add_child(frame_inst)
-		var screen := BoxMesh.new()
-		screen.size = Vector3(7.2, 4.2, 0.1)
-		var screen_inst := MeshInstance3D.new()
-		screen_inst.mesh = screen
-		screen_inst.position = Vector3(side * (hw + 4.0), 12.0, side * 0.35)
-		screen_inst.material_override = screen_mat
-		add_child(screen_inst)
+	# Stadium atmosphere (stands, crowd, billboards, floodlights, jumbotrons,
+	# clouds, skyline) lives in ArenaPolish; duplicating it here caused
+	# overlapping geometry (double floodlights, double jumbotrons, stray clouds).

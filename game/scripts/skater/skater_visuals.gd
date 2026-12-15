@@ -33,7 +33,7 @@ func _ready() -> void:
 	# Scale up for readability at gameplay distance (reference: characters
 	# read at quarter-screen height). 1.4 was too small; 1.8 matches the
 	# reference proportion where skaters dominate the frame.
-	scale = Vector3(1.8, 1.8, 1.8)
+	scale = Vector3(2.2, 2.2, 2.2)
 	build_visuals()
 
 
