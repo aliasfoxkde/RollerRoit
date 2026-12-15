@@ -50,6 +50,7 @@ func build_visuals() -> void:
 	var skin := ToonMaterials.toon(SKIN, 3.0, 0.2)
 	var hair := ToonMaterials.toon(HAIR, 2.0, 0.15)
 	var neon_team := ToonMaterials.neon(_team_color, 0.7)
+	var metal := ToonMaterials.toon(Color("#8A8A92"), 2.0, 0.4)
 
 	# --- skates: chunky team boots + 4 neon wheels each (reference: prominent
 	# roller skates read at gameplay scale) ---
@@ -178,6 +179,23 @@ func build_visuals() -> void:
 	number.position = Vector3(0, 1.32, -0.17)
 	number.rotation_degrees = Vector3(0, 180, 0)
 	add_child(number)
+
+	# --- additional detail: wrist guards, neck gaiter, belt ---
+	var wrist := BoxMesh.new()
+	wrist.size = Vector3(0.14, 0.10, 0.16)
+	for side in [-1.0, 1.0]:
+		_add(wrist, Vector3(side * 0.36, 0.92, 0), ink, Vector3.ZERO, 0.008)
+
+	var neck := CylinderMesh.new()
+	neck.top_radius = 0.18
+	neck.bottom_radius = 0.20
+	neck.height = 0.12
+	neck.radial_segments = 12
+	_add(neck, Vector3(0, 1.62, 0), deep, Vector3.ZERO, 0.01)
+
+	var belt := BoxMesh.new()
+	belt.size = Vector3(0.50, 0.08, 0.30)
+	_add(belt, Vector3(0, 1.08, 0), metal, Vector3.ZERO, 0.01)
 
 
 func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vector3.ZERO) -> void:

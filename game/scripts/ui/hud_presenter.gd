@@ -351,33 +351,56 @@ func _build() -> void:
 	card_box.add_theme_constant_override("separation", 6)
 	card.add_child(card_box)
 
-	var name_label := _make_label("VOLT", RIOT, 20)
-	card_box.add_child(name_label)
+	# --- additional HUD polish: action icons, speed indicator, phase banner ---
+	_add_action_icons(root)
+	_add_speed_indicator(root)
+	_add_phase_banner(root)
 
-	speed_label = _make_label("0 KM/H", CHALK, 22)
-	card_box.add_child(speed_label)
 
-	# Action icon row: BOOST/DODGE/BLOCK/PASS/SKILL (reference comp).
-	var icon_kinds := ["boost", "dodge", "block", "pass", "skill"]
-	var icon_names := ["BOOST", "DODGE", "BLOCK", "PASS", "SKILL"]
-	for i in range(icon_kinds.size()):
+func _add_action_icons(root: Control) -> void:
+	# Bottom-right action icon row (reference comp: boost, dodge, trick).
+	var icon_row := HBoxContainer.new()
+	icon_row.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	icon_row.offset_left = -280.0
+	icon_row.offset_top = -100.0
+	icon_row.offset_right = -20.0
+	icon_row.offset_bottom = -20.0
+	icon_row.add_theme_constant_override("separation", 12)
+	root.add_child(icon_row)
+
+	for kind in ["boost", "dodge", "trick"]:
 		var icon := ActionIcon.new()
-		icon.kind = icon_kinds[i]
-		icon.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		icon.offset_left = 275.0 + i * 66.0
-		icon.offset_top = -150.0
-		icon.offset_right = 275.0 + i * 66.0 + 56.0
-		icon.offset_bottom = -94.0
+		icon.kind = kind
+		icon.custom_minimum_size = Vector2(64, 64)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		root.add_child(icon)
-		var icon_label := _make_label(icon_names[i], CHALK, 12)
-		icon_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-		icon_label.offset_left = -40.0
-		icon_label.offset_top = 58.0
-		icon_label.offset_right = 40.0
-		icon_label.offset_bottom = 74.0
-		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		icon.add_child(icon_label)
+		icon_row.add_child(icon)
+
+
+func _add_speed_indicator(root: Control) -> void:
+	# Bottom-center speed readout (reference: dynamic velocity feedback).
+	speed_label = _make_label("0 MPH", CHALK, 28)
+	speed_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	speed_label.offset_left = -80.0
+	speed_label.offset_top = -80.0
+	speed_label.offset_right = 80.0
+	speed_label.offset_bottom = -40.0
+	speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speed_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	root.add_child(speed_label)
+
+
+func _add_phase_banner(root: Control) -> void:
+	# Center-screen phase banner (KICKOFF, GOAL, etc).
+	banner_label = _make_label("", CHALK, 64)
+	banner_label.set_anchors_preset(Control.PRESET_CENTER)
+	banner_label.offset_left = -300.0
+	banner_label.offset_top = -60.0
+	banner_label.offset_right = 300.0
+	banner_label.offset_bottom = 60.0
+	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	banner_label.modulate.a = 0.0
+	root.add_child(banner_label)
 
 	# Boost ring: bottom center.
 	boost_ring = BoostRing.new()

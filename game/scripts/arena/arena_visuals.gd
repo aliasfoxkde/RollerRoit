@@ -413,13 +413,64 @@ func _setup_lighting() -> void:
 
 func _add_clouds() -> void:
 	var cloud_mat := ToonMaterials.ink(Color(1, 1, 1, 0.6))
-	for i in range(12):
+	for i in range(18):
 		var cloud := MeshInstance3D.new()
 		var box := BoxMesh.new()
-		box.size = Vector3(randf_range(8, 15), randf_range(2, 4), randf_range(6, 10))
+		box.size = Vector3(randf_range(10, 20), randf_range(2.5, 5), randf_range(8, 14))
 		cloud.mesh = box
 		cloud.position = Vector3(
-			randf_range(-140, 140), randf_range(20, 30), randf_range(-140, 140)
+			randf_range(-160, 160), randf_range(22, 35), randf_range(-160, 160)
 		)
 		cloud.material_override = cloud_mat
 		add_child(cloud)
+
+	# --- additional arena detail: corner floodlight towers, jumbotron screens ---
+	var hw := config.arena_half_width
+	var hl := config.arena_half_length
+	_add_floodlights(hw, hl)
+	_add_jumbotron(hw, hl)
+
+
+func _add_floodlights(hw: float, hl: float) -> void:
+	# Four corner towers with floodlight arrays (reference: stadium atmosphere).
+	var tower_mat := ToonMaterials.toon(Color("#3B3835"), 2.0, 0.2)
+	var light_mat := ToonMaterials.neon(Color("#FFF4E0"), 0.9)
+	for cx in [-hw - 8.0, hw + 8.0]:
+		for cz in [-hl - 8.0, hl + 8.0]:
+			# Tower shaft.
+			var shaft := BoxMesh.new()
+			shaft.size = Vector3(1.2, 18.0, 1.2)
+			var inst := MeshInstance3D.new()
+			inst.mesh = shaft
+			inst.position = Vector3(cx, 9.0, cz)
+			inst.material_override = tower_mat
+			add_child(inst)
+			# Light array at top.
+			var array := BoxMesh.new()
+			array.size = Vector3(3.5, 1.5, 0.8)
+			var arr_inst := MeshInstance3D.new()
+			arr_inst.mesh = array
+			arr_inst.position = Vector3(cx, 18.5, cz)
+			arr_inst.material_override = light_mat
+			add_child(arr_inst)
+
+
+func _add_jumbotron(hw: float, _hl: float) -> void:
+	# Two large screens at mid-court (reference: stadium spectacle).
+	var frame_mat := ToonMaterials.ink(INK)
+	var screen_mat := ToonMaterials.neon(CYAN, 0.8)
+	for side in [-1.0, 1.0]:
+		var frame := BoxMesh.new()
+		frame.size = Vector3(8.0, 5.0, 0.6)
+		var frame_inst := MeshInstance3D.new()
+		frame_inst.mesh = frame
+		frame_inst.position = Vector3(side * (hw + 4.0), 12.0, 0)
+		frame_inst.material_override = frame_mat
+		add_child(frame_inst)
+		var screen := BoxMesh.new()
+		screen.size = Vector3(7.2, 4.2, 0.1)
+		var screen_inst := MeshInstance3D.new()
+		screen_inst.mesh = screen
+		screen_inst.position = Vector3(side * (hw + 4.0), 12.0, side * 0.35)
+		screen_inst.material_override = screen_mat
+		add_child(screen_inst)
