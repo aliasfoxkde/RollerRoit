@@ -5,6 +5,7 @@ extends Node
 
 var config: GameConfig
 var match_director: MatchDirector
+var match_loop: MatchLoop
 var arena_rules: ArenaRules
 var contact_resolver: ContactResolver
 var ball_controller: BallController
@@ -63,9 +64,17 @@ func _setup_systems() -> void:
 	add_child(contact_resolver)
 
 
+
 	ball_controller = BallController.new()
 	ball_controller.set_config(config)
 	add_child(ball_controller)
+
+	match_loop = MatchLoop.new()
+	match_loop.set_config(config)
+	match_loop.set_director(match_director)
+	match_loop.set_arena_rules(arena_rules)
+	match_loop.set_ball_controller(ball_controller)
+	add_child(match_loop)
 
 	vfx_director = VfxDirector.new()
 	vfx_director.set_match_director(match_director)
@@ -208,6 +217,8 @@ func _get_spawn_position(skater_id: int) -> Vector3:
 func _connect_systems() -> void:
 	# Ball controller needs live skater positions for carry/pass follow.
 	ball_controller.set_skater_controllers(skater_controllers)
+	match_loop.set_skater_controllers(skater_controllers)
+	match_loop.set_skater_brains(skater_brains)
 
 	# Director operates on the live skater data (kickoff repositioning, scoring).
 	for player_id in skater_controllers:
@@ -368,69 +379,10 @@ func _on_match_phase_changed(new_phase: int) -> void:
 			tutorial.start_tutorial()
 
 
-func _check_ball_pickup() -> void:
-	if not ball_controller.get_data().is_free():
-		return
-
-	var ball_pos = ball_controller.get_data().position
-	# Nearest skater in range claims the ball (no iteration-order bias).
-	var nearest_id := -1
-	var nearest_dist := INF
-	for player_id in skater_controllers:
-		var skater = skater_controllers[player_id].get_data()
-		if skater.is_stunned:
-			continue
-		var dist = skater.position.distance_to(ball_pos)
-		var catch_range = config.catch_radius * skater.get_role_modifier("catch")
-		if dist < catch_range and dist < nearest_dist:
-			nearest_dist = dist
-			nearest_id = player_id
-	if nearest_id != -1:
-		ball_controller.pickup(nearest_id)
-
-
-func _check_zone_control(delta: float) -> void:
-	if not ball_controller.get_data().is_carried():
-		return
-
-	var carrier_id = ball_controller.get_data().carrier_id
-	var carrier = skater_controllers[carrier_id].get_data()
-	var team_id = carrier.team_id
-	var zone_center = arena_rules.get_zone_center(team_id)
-
-	if carrier.position.distance_to(zone_center) <= config.zone_radius:
-		match_director.update_zone_control(team_id, carrier_id, delta)
-	else:
-		match_director.clear_zone_control(team_id)
-
-
 func _process(delta: float) -> void:
 	# Countdown and post-whistle phases hold positions: no AI, no pickup.
 	# Overtime runs the full loop so sudden-death zone control can be won.
-	if (
-		match_director.phase == MatchEvents.MatchPhase.PLAYING
-		or match_director.phase == MatchEvents.MatchPhase.OVERTIME
-	):
-		# Update AI for all skaters
-		for player_id in skater_brains:
-			var brain = skater_brains[player_id]
-			var controller = skater_controllers[player_id]
-			brain.update_ai(
-				controller.get_data(), ball_controller.get_data(), _get_all_skater_data(), delta
-			)
-
-		# Apply AI target positions to skater controllers (except player skater 0)
-		for player_id in range(1, 10):
-			var brain = skater_brains[player_id]
-			var controller = skater_controllers[player_id]
-			var target_pos = brain.get_target_position()
-			if target_pos != Vector3.ZERO:
-				var direction = (target_pos - controller.global_position).normalized()
-				controller.input_direction = Vector2(direction.x, direction.z)
-
-		# Ball pickup and zone control (match loop).
-		_check_ball_pickup()
-		_check_zone_control(delta)
+	match_loop.tick(delta)
 
 	# Update visuals
 	for player_id in skater_visuals:
@@ -447,13 +399,6 @@ func _process(delta: float) -> void:
 	# Animate the crowd.
 	_polish_time += delta
 	arena_polish.animate_crowd(_polish_time)
-
-
-func _get_all_skater_data() -> Dictionary:
-	var result = {}
-	for player_id in skater_controllers:
-		result[player_id] = skater_controllers[player_id].get_data()
-	return result
 
 
 func restart_match() -> void:
