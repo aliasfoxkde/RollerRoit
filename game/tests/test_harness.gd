@@ -9,6 +9,13 @@ var passed_tests: int = 0
 var failed_tests: int = 0
 
 
+var _match_scene: PackedScene
+
+func _load_match_scene() -> PackedScene:
+	if _match_scene == null:
+		_match_scene = load("res://scenes/match/match.tscn")
+	return _match_scene
+
 func _ready() -> void:
 	print("=== Roller Riot Test Harness ===")
 	print("Seed: 12345")
@@ -54,7 +61,6 @@ func _run_integration_tests() -> void:
 	_test_movement_integration()
 	_test_ball_possession()
 	_test_contact_resolution()
-	_test_ai_assignment()
 
 
 func _run_scene_smoke_tests() -> void:
@@ -70,7 +76,7 @@ func _run_scene_smoke_tests() -> void:
 ## RR-0406: ten-skater match must sustain >= 55 FPS over a 3-second window.
 func _test_ten_skater_performance() -> void:
 	total_tests += 1
-	var scene = load("res://scenes/match/match.tscn")
+	var scene = _load_match_scene()
 	var root = scene.instantiate()
 	add_child(root)
 	await get_tree().process_frame
@@ -220,30 +226,9 @@ func _test_contact_resolution() -> void:
 	_record_test("contact_push", passed, "Push lands and stuns target")
 
 
-func _test_ai_assignment() -> void:
-	total_tests += 1
-	var coordinator = TeamCoordinator.new()
-	coordinator.set_config(GameConfig.new())
-	coordinator._ready()
-
-	var team = Team.new(Team.TeamId.RIOT)
-	team.add_player(0)
-	team.add_player(1)
-	team.add_player(2)
-
-	var skaters = {}
-	for i in range(3):
-		skaters[i] = SkaterData.new(i, Team.TeamId.RIOT, SkaterData.Role.FLEX)
-
-	coordinator.assign_roles(team, skaters, -1)
-
-	var has_assignment = coordinator.get_primary_challenger(Team.TeamId.RIOT) != -1
-	_record_test("ai_role_assignment", has_assignment, "AI assigns primary challenger")
-
-
 func _test_scene_loads() -> void:
 	total_tests += 1
-	var scene = load("res://scenes/match/match.tscn")
+	var scene = _load_match_scene()
 	var passed = scene != null
 	_record_test("scene_loads", passed, "Main scene loads successfully")
 
@@ -260,7 +245,7 @@ func _test_arena_instantiates() -> void:
 
 func _test_match_scene_instantiates() -> void:
 	total_tests += 1
-	var scene = load("res://scenes/match/match.tscn")
+	var scene = _load_match_scene()
 	var root = scene.instantiate()
 	add_child(root)
 	# Let the tree settle so every _ready() (GameRoot + HudPresenter) has fired.

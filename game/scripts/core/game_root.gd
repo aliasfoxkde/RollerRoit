@@ -7,7 +7,6 @@ var config: GameConfig
 var match_director: MatchDirector
 var arena_rules: ArenaRules
 var contact_resolver: ContactResolver
-var team_coordinator: TeamCoordinator
 var ball_controller: BallController
 var skater_controllers: Dictionary = {}  # player_id -> SkaterController
 var skater_brains: Dictionary = {}  # player_id -> SkaterBrain
@@ -63,9 +62,6 @@ func _setup_systems() -> void:
 	contact_resolver.set_config(config)
 	add_child(contact_resolver)
 
-	team_coordinator = TeamCoordinator.new()
-	team_coordinator.set_config(config)
-	add_child(team_coordinator)
 
 	ball_controller = BallController.new()
 	ball_controller.set_config(config)
@@ -111,7 +107,6 @@ func _setup_skaters() -> void:
 		brain.skater_id = i
 		brain.team_id = controller.team_id
 		brain.set_config(config)
-		brain.set_coordinator(team_coordinator)
 		add_child(brain)
 		skater_brains[i] = brain
 
@@ -465,4 +460,3 @@ func restart_match() -> void:
 	# Reset all systems for new match
 	match_director._reset_for_kickoff()
 	ball_controller.reset_ball()
-	team_coordinator.clear_assignments()

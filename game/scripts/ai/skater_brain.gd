@@ -31,7 +31,6 @@ var target_position: Vector3 = Vector3.ZERO
 var target_player_id: int = -1
 
 var config: GameConfig
-var coordinator: TeamCoordinator
 var rng: RandomNumberGenerator
 
 
@@ -43,10 +42,6 @@ func _ready() -> void:
 func set_config(cfg: GameConfig) -> void:
 	config = cfg
 	reaction_delay = cfg.ai_reaction_delay if cfg else 0.2
-
-
-func set_coordinator(coord: TeamCoordinator) -> void:
-	coordinator = coord
 
 
 func update_ai(skater: SkaterData, ball: BallData, all_skaters: Dictionary, delta: float) -> void:

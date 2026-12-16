@@ -7,7 +7,6 @@ var director: MatchDirector
 var ball_controller: BallController
 var skater_controllers: Dictionary = {}
 var skater_brains: Dictionary = {}
-var team_coordinator: TeamCoordinator
 var contact_resolver: ContactResolver
 var arena_rules: ArenaRules
 
@@ -54,9 +53,6 @@ func _setup_systems() -> void:
 	ball_controller.set_config(config)
 	add_child(ball_controller)
 
-	team_coordinator = TeamCoordinator.new()
-	team_coordinator.set_config(config)
-	add_child(team_coordinator)
 
 	contact_resolver = ContactResolver.new()
 	contact_resolver.set_config(config)
@@ -79,7 +75,6 @@ func _setup_systems() -> void:
 		brain.skater_id = i
 		brain.team_id = controller.team_id
 		brain.set_config(config)
-		brain.set_coordinator(team_coordinator)
 		add_child(brain)
 		# Vary AI decisions per match seed (brain rng is per-skater by default).
 		brain.rng.seed = match_seed * 31 + i
