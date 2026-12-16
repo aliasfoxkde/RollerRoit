@@ -91,6 +91,8 @@ func _setup_arena() -> void:
 	add_child(arena_visuals)
 
 	arena_polish = ArenaPolish.new()
+	arena_polish.set_config(config)
+	arena_polish.set_settings_manager(settings_manager)
 	add_child(arena_polish)
 
 
@@ -117,6 +119,7 @@ func _setup_skaters() -> void:
 		var visuals = SkaterVisuals.new()
 		visuals.skater_id = i
 		visuals.team_id = controller.team_id
+		visuals.set_settings_manager(settings_manager)
 		controller.add_child(visuals)
 		skater_visuals[i] = visuals
 

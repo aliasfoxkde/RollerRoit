@@ -12,12 +12,15 @@ const BLITZ := Color("#B7F52B")
 const CYAN := Color("#36D9F2")
 const CONCRETE := Color("#3B3835")
 const CONCRETE_DARK := Color("#262422")
-const CROWD_COLORS := [RIOT, BLITZ, CYAN, CHALK, Color("#FFB13D"), Color("#9B5DE5")]
+# Crowd palette: team colors first (weighted 6x), then neutrals. Team slots
+# follow the colorblind mode so the crowd reads with the teams.
+const CROWD_NEUTRALS := [CYAN, CHALK, Color("#FFB13D"), Color("#9B5DE5")]
 
 # Arena extents come from GameConfig via set_config(); defaults match config.
 var half_width: float = 30.0
 var half_length: float = 45.0
 var config: GameConfig
+var settings_manager: SettingsManager
 
 # Crowd: one multimesh per palette color (body) + one ink head multimesh.
 var _body_meshes: Array[MultiMeshInstance3D] = []
@@ -32,6 +35,22 @@ func set_config(cfg: GameConfig) -> void:
 	config = cfg
 	half_width = cfg.arena_half_width
 	half_length = cfg.arena_half_length
+
+
+func set_settings_manager(manager: SettingsManager) -> void:
+	settings_manager = manager
+
+
+func _crowd_colors() -> Array[Color]:
+	var cb_mode := "none"
+	if settings_manager:
+		cb_mode = settings_manager.get_setting("colorblind_mode")
+	var riot := Team.get_color_for_mode(Team.TeamId.RIOT, cb_mode)
+	var blitz := Team.get_color_for_mode(Team.TeamId.BLITZ, cb_mode)
+	var colors: Array[Color] = [riot, blitz]
+	for c in CROWD_NEUTRALS:
+		colors.append(c)
+	return colors
 
 
 func _ready() -> void:
@@ -118,8 +137,9 @@ func _create_crowd() -> void:
 	rng.seed = 1337
 	# Weighted palette: team colors dominate (packed-team-crowd look), accents
 	# are rare. Uniform random reads as confetti, not a crowd.
+	var crowd_colors := _crowd_colors()
 	var weighted: Array[int] = []
-	for ci in range(CROWD_COLORS.size()):
+	for ci in range(crowd_colors.size()):
 		var weight := 6 if ci < 2 else 1
 		for _w in range(weight):
 			weighted.append(ci)
@@ -159,7 +179,7 @@ func _create_crowd() -> void:
 	head_mesh.height = 0.3
 	var head_mat := ToonMaterials.ink(Color(0.15, 0.15, 0.18))
 
-	for ci in range(CROWD_COLORS.size()):
+	for ci in range(crowd_colors.size()):
 		var count := 0
 		for k in range(color_idx.size()):
 			if color_idx[k] == ci:
@@ -170,7 +190,7 @@ func _create_crowd() -> void:
 		mm.instance_count = count
 		var inst := MultiMeshInstance3D.new()
 		inst.multimesh = mm
-		inst.material_override = ToonMaterials.ink(CROWD_COLORS[ci])
+		inst.material_override = ToonMaterials.ink(crowd_colors[ci])
 		add_child(inst)
 		_body_meshes.append(inst)
 

@@ -1,43 +1,43 @@
 {
   "findings": [
     {
-      "id": "000000000000000018f1d4f1ebf9659d",
+      "id": "000000000000000018f1d508fce87465",
       "pattern": "terraform-count",
       "category": "infrastructure",
       "severity": "medium",
       "confidence": "high",
       "location": {
         "file": "game/scripts/arena/arena_polish.gd",
-        "line": 170,
+        "line": 190,
         "column": 15
       },
       "description": "Terraform count detected",
       "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
       "tags": [],
       "kind": "pattern",
-      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:170:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
-      "stable_id": "aegis-bec59c9381505170929ba14c5013e1d9c3bccd7e2b8d9eca24fb1458a03da231"
+      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:190:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "stable_id": "aegis-083e06b1d3b99f37346f56331ed952f55cf46639b35bade02bb3c50649cc9466"
     },
     {
-      "id": "000000000000000018f1d4f1ebf99189",
+      "id": "000000000000000018f1d508fce8ad6a",
       "pattern": "terraform-count",
       "category": "infrastructure",
       "severity": "medium",
       "confidence": "high",
       "location": {
         "file": "game/scripts/arena/arena_polish.gd",
-        "line": 181,
+        "line": 201,
         "column": 14
       },
       "description": "Terraform count detected",
       "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
       "tags": [],
       "kind": "pattern",
-      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:181:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
-      "stable_id": "aegis-6516210bca609b3c54ce8ca7539a6d718570370e926fc960364c3493e5515fcb"
+      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:201:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "stable_id": "aegis-e10412d9c0edca2c2733823b1bbc1f849a0b6a8049c8318a0bd011a6075d0661"
     },
     {
-      "id": "000000000000000018f1d4f1e0bddc41",
+      "id": "000000000000000018f1d508f6fb566e",
       "pattern": "finance-float-money-field",
       "category": "finance",
       "severity": "high",
@@ -55,7 +55,7 @@
       "stable_id": "aegis-e8b5f2b2155f430215a10a1e0eb6dabb281fb298e162f0b545795887416efbcb"
     },
     {
-      "id": "000000000000000018f1d4f1df5b3b87",
+      "id": "000000000000000018f1d508f80718e5",
       "pattern": "finance-float-money-field",
       "category": "finance",
       "severity": "high",
@@ -73,7 +73,7 @@
       "stable_id": "aegis-fe82cc1975e1ac48e8319c35a0dbe6d3e578643691479286135dc6e094e4c4d3"
     },
     {
-      "id": "000000000000000018f1d4f1df5b7975",
+      "id": "000000000000000018f1d508f80749bb",
       "pattern": "finance-float-money-field",
       "category": "finance",
       "severity": "high",
@@ -95,12 +95,12 @@
     "files_scanned": 60,
     "files_skipped": 0,
     "files_failed": 0,
-    "bytes_scanned": 148387,
+    "bytes_scanned": 149808,
     "finding_count": 5,
     "suppressed_count": 0,
     "patterns_matched": 3,
-    "scan_time_ms": 707,
-    "io_time_ms": 0,
+    "scan_time_ms": 688,
+    "io_time_ms": 2,
     "workers_used": 16,
     "files_by_extension": {},
     "findings_by_severity": {

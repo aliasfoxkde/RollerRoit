@@ -8,6 +8,13 @@ const TEAM_COLORS := {TeamId.RIOT: Color("#FF2E91"), TeamId.BLITZ: Color("#B7F52
 
 const TEAM_DEEP_COLORS := {TeamId.RIOT: Color("#8F1459"), TeamId.BLITZ: Color("#527D16")}
 
+# Deep (shadow) variants of the colorblind palettes.
+const TEAM_CB_DEEP_COLORS := {
+	"protanopia": {TeamId.RIOT: Color("#004E7A"), TeamId.BLITZ: Color("#9C6D00")},
+	"deuteranopia": {TeamId.RIOT: Color("#004E7A"), TeamId.BLITZ: Color("#9C6D00")},
+	"tritanopia": {TeamId.RIOT: Color("#9C4200"), TeamId.BLITZ: Color("#3D7EA6")},
+}
+
 # Colorblind-safe palettes (Okabe-Ito): protanopia/deuteranopia use blue vs
 # orange; tritanopia uses red vs cyan. Selected via SettingsManager.
 const TEAM_CB_COLORS := {
@@ -27,6 +34,12 @@ static func get_color_for_mode(team_id: TeamId, cb_mode: String) -> Color:
 	if cb_mode != "none" and TEAM_CB_COLORS.has(cb_mode):
 		return TEAM_CB_COLORS[cb_mode][team_id]
 	return TEAM_COLORS[team_id]
+
+
+static func get_deep_color_for_mode(team_id: TeamId, cb_mode: String) -> Color:
+	if cb_mode != "none" and TEAM_CB_DEEP_COLORS.has(cb_mode):
+		return TEAM_CB_DEEP_COLORS[cb_mode][team_id]
+	return TEAM_DEEP_COLORS[team_id]
 
 
 func _init(team_id: TeamId) -> void:
