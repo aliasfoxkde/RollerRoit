@@ -182,11 +182,10 @@ func _apply_ai_movement(controller: SkaterController, brain: SkaterBrain, delta:
 	var skater = controller.get_data()
 	var target = brain.get_target_position()
 
-	# Calculate direction to target
-	var direction = (target - skater.position).normalized()
-
-	# Only move if target is far enough
-	if direction.length() > 0.1:
+	# Only move if target is far enough (check distance before normalizing)
+	var to_target = target - skater.position
+	if to_target.length() > 0.1:
+		var direction = to_target.normalized()
 		controller.input_direction = Vector2(direction.x, direction.z)
 	else:
 		controller.input_direction = Vector2.ZERO

@@ -123,6 +123,7 @@ func _setup_systems() -> void:
 func _run_single_match(seed: int) -> void:
 	# Reset state for a fresh match.
 	director.phase = MatchEvents.MatchPhase.KICKOFF
+	director.match_timer = config.match_duration_seconds if config else 210.0
 	director.teams[Team.TeamId.RIOT].reset_score()
 	director.teams[Team.TeamId.BLITZ].reset_score()
 	director.zone_progress = {Team.TeamId.RIOT: 0.0, Team.TeamId.BLITZ: 0.0}
@@ -193,9 +194,9 @@ func _simulate_tick(delta: float) -> void:
 func _apply_ai_movement(controller: SkaterController, brain: SkaterBrain, delta: float) -> void:
 	var skater = controller.get_data()
 	var target = brain.get_target_position()
-	var direction = (target - skater.position).normalized()
-
-	if direction.length() > 0.1:
+	var to_target = target - skater.position
+	if to_target.length() > 0.1:
+		var direction = to_target.normalized()
 		controller.input_direction = Vector2(direction.x, direction.z)
 	else:
 		controller.input_direction = Vector2.ZERO
