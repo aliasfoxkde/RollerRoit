@@ -89,6 +89,76 @@
       "kind": "pattern",
       "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:105:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
       "stable_id": "aegis-925cb128ed99fdb319df380b811f55455937c32c767e79f0d993ed59e0b98dda"
+    },
+    {
+      "id": "000000000000000018f1db58fe2f469e",
+      "pattern": "ssrf-localhost",
+      "category": "web-security",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/network/network_test.gd",
+        "line": 4,
+        "column": 95
+      },
+      "description": "Potential SSRF targeting internal resources",
+      "reference": "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "ssrf-localhost:game/scripts/network/network_test.gd:4:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
+      "stable_id": "aegis-e24d8019787f461aae6e1a00b9ef74f90444e9130af4fd0d8301adb12fe3e82e"
+    },
+    {
+      "id": "000000000000000018f1db58fe2f7ce8",
+      "pattern": "ssrf-localhost",
+      "category": "web-security",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/network/network_test.gd",
+        "line": 22,
+        "column": 19
+      },
+      "description": "Potential SSRF targeting internal resources",
+      "reference": "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "ssrf-localhost:game/scripts/network/network_test.gd:22:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
+      "stable_id": "aegis-44da70ae9a2cdc224c7b39ebe4cbe414ef7c0a48d96b52c474356bc82d6971a2"
+    },
+    {
+      "id": "000000000000000018f1db58fe8a0841",
+      "pattern": "hardcoded-ip",
+      "category": "devops",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/network/network_test.gd",
+        "line": 4,
+        "column": 95
+      },
+      "description": "Hardcoded IP address detected",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "hardcoded-ip:game/scripts/network/network_test.gd:4:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
+      "stable_id": "aegis-d863123c8c941f0c7fea300bb60b635579edc9303dd3e3da854a4e4b878d13f3"
+    },
+    {
+      "id": "000000000000000018f1db58fe8a2da1",
+      "pattern": "hardcoded-ip",
+      "category": "devops",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/network/network_test.gd",
+        "line": 22,
+        "column": 19
+      },
+      "description": "Hardcoded IP address detected",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "hardcoded-ip:game/scripts/network/network_test.gd:22:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
+      "stable_id": "aegis-0ad626a5feb179d88d1cc2a5db6427f1699a103ee27b00229994731948cf331c"
     }
   ],
   "stats": {
