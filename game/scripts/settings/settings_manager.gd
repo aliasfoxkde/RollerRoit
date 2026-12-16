@@ -26,6 +26,7 @@ var settings: Dictionary = {
 	"colorblind_mode": "none",  # none, protanopia, deuteranopia, tritanopia
 	"ui_scale": 1.0,
 	"reduce_flashing": false,
+	"reduce_motion": false,
 	"high_contrast": false,
 	"tutorial_done": false
 }

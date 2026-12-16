@@ -11,6 +11,11 @@ extends Camera3D
 
 var _current_position: Vector3
 var _current_target: Vector3
+var _settings_manager: SettingsManager
+
+
+func set_settings_manager(manager: SettingsManager) -> void:
+	_settings_manager = manager
 
 
 func _ready() -> void:
@@ -28,9 +33,11 @@ func _process(delta: float) -> void:
 	var forward = _forward()
 	var look_at_pos = target.global_position + forward * look_ahead
 
-	# Smooth interpolation
-	_current_position = _current_position.lerp(desired_position, damping * delta)
-	_current_target = _current_target.lerp(look_at_pos, damping * delta)
+	# Smooth interpolation (reduced motion: higher damping = less movement)
+	var reduce_motion = _settings_manager and _settings_manager.get_setting("reduce_motion")
+	var effective_damping = damping * 2.0 if reduce_motion else damping
+	_current_position = _current_position.lerp(desired_position, effective_damping * delta)
+	_current_target = _current_target.lerp(look_at_pos, effective_damping * delta)
 
 	global_position = _current_position
 	look_at(_current_target, Vector3.UP)

@@ -1,8 +1,8 @@
 # Current Repository State
 
-**Reconciled:** 2026-12-14 (fourth pass, release/v0.1.9)
-**Branch:** main (PR #4 merged; all feature branches cleaned up)
-**Release:** v0.1.9 published (Win+Linux+Web) — https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.9
+**Reconciled:** 2026-12-16 (fifth pass, release/v0.1.12)
+**Branch:** main (all feature branches merged and cleaned up)
+**Release:** v0.1.12 published (Win+Linux+Web) — https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.12
 **Web build:** https://aliasfoxkde.github.io/RollerRoit/ (gh-pages, `app/` subdirectory)
 
 ## Present in repository
@@ -18,11 +18,11 @@
 - Sculta-first asset-pipeline documentation and ADR-0003.
 - CI workflow: Godot 4.7.2 version assert, headless import, all test suites, both validators, report upload.
 
-## Verified test state (2026-12-14, local headless runs)
+## Verified test state (2026-12-16, local headless runs)
 - Core harness: 15/15.
 - Greybox arena: 27/27.
 - Match loop: 12/12.
-- Seeded match: 5/5; seeded match improved: 5/5.
+- Seeded match: 5/5; seeded match improved: 6/6.
 - Abuse cases: 23/23.
 - Role balance: 50/50.
 - Soak test: 2/2 (memory stable, all matches complete).
@@ -31,9 +31,9 @@
 - Movement scenarios: 6/6.
 - Tuning validator: 64/64.
 - Asset validator on real manifest: 8/8 entries pass; report + contact sheet generated.
-- Aggregate: 182/182 tests, 64/64 tuning checks.
+- Aggregate: 183/183 tests, 64/64 tuning checks.
 - Linting: gdlint clean (no problems found).
-- Security scan: aegis baseline established (64 findings, all false positives for game code).
+- Security scan: aegis baseline established (5 findings in game/scripts, all false positives for game code).
 
 ## CI state
 - Workflow `.github/workflows/ci.yml` runs on push to main and PRs to main.
@@ -48,7 +48,10 @@
 - v0.1.3–v0.1.7: published — incremental releases with role balance, asset factory, visual hill climb, soak test, clean-install QA.
 - v0.1.8: published — match clock fix, AI contest balance, test fidelity, settings/audio wiring, colorblind palettes, UI scale, high contrast.
 - v0.1.9: published — lint fixes (unused args, definition order), gdlintrc added, stale docs removed, documentation updated.
-- gh-pages serves the v0.1.9 web build (landing + `app/` only); live `app/index.pck` byte-identical to the local build.
+- v0.1.10: published — CI lint job, pre-commit hook, aegis baseline, accessibility audit, coverage assessment, visual polish.
+- v0.1.11: published — arena build guard fix, formatting fixes.
+- v0.1.12: published — visual polish pass 6 (weighted crowd palette, face details, spiky hair, HUD overlap fixes).
+- gh-pages serves the v0.1.12 web build (landing + `app/` only); live `app/index.pck` byte-identical to the local build.
 
 ## Open review leads
 - AI behavior and team coordination pass structural checks (seeded RNG shuffle, role assignment) and seeded matches produce scores; full-team tactical quality in live play is unproven.

@@ -1,6 +1,6 @@
 # Test Coverage Assessment
 
-**Assessed:** 2026-12-14
+**Assessed:** 2026-12-16
 **Method:** Godot 4.7.2 has no native line-coverage tool. Coverage is assessed as assertion density against the code inventory: every public behavior in the task ledger maps to at least one automated check, and each suite's pass count is verified by headless run.
 
 ## Code inventory
@@ -10,7 +10,7 @@
 | Game scripts (`game/scripts/`) | 30 | 4,806 |
 | Test scripts (`game/tests/`, `tests/`) | 11 | 4,755 |
 
-## Test inventory (verified 2026-12-14, headless)
+## Test inventory (verified 2026-12-16, headless)
 
 | Suite | Checks | Result |
 |---|---|---|
@@ -18,7 +18,7 @@
 | Greybox arena | 27 | 27/27 |
 | Match loop | 12 | 12/12 |
 | Seeded match | 5 | 5/5 |
-| Seeded match improved | 5 | 5/5 |
+| Seeded match improved | 6 | 6/6 |
 | Abuse cases | 23 | 23/23 |
 | Role balance | 50 | 50/50 |
 | Soak | 2 | 2/2 |
@@ -26,7 +26,7 @@
 | Sculta import | 21 | 21/21 |
 | Movement scenarios | 6 | 6/6 |
 | Tuning validator | 64 | 64/64 |
-| **Aggregate** | **182 tests + 64 tuning checks** | **all pass** |
+| **Aggregate** | **183 tests + 64 tuning checks** | **all pass** |
 
 ## Behavior-to-suite mapping
 

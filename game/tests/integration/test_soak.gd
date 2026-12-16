@@ -21,6 +21,7 @@ var tests_passed: int = 0
 var tests_failed: int = 0
 var total_ticks: int = 0
 var memory_samples: Array[float] = []
+var tick_times_ms: Array[float] = []
 
 
 func _ready() -> void:
@@ -49,6 +50,14 @@ func _ready() -> void:
 
 	_assert_bool("memory_stable", growth < MEMORY_GROWTH_LIMIT_MB)
 	_assert_bool("all_matches_completed", total_ticks < SOAK_MATCHES * MAX_TICKS)
+
+	# Performance percentiles
+	tick_times_ms.sort()
+	var p50 := tick_times_ms[int(tick_times_ms.size() * 0.50)]
+	var p95 := tick_times_ms[int(tick_times_ms.size() * 0.95)]
+	var p99 := tick_times_ms[int(tick_times_ms.size() * 0.99)]
+	print("\nTick time percentiles (ms): p50=%.3f p95=%.3f p99=%.3f" % [p50, p95, p99])
+	_assert_bool("p99_under_16ms", p99 < 16.0)
 
 	print("")
 	print("=== Test Summary ===")
@@ -128,13 +137,20 @@ func _run_single_match(seed: int) -> void:
 	director._start_playing()
 
 	var ticks := 0
+	var match_start := Time.get_ticks_usec()
 	while ticks < MAX_TICKS and director.phase != MatchEvents.MatchPhase.FINISHED:
+		var tick_start := Time.get_ticks_usec()
 		_simulate_tick(DELTA)
+		var tick_end := Time.get_ticks_usec()
+		tick_times_ms.append(float(tick_end - tick_start) / 1000.0)
 		ticks += 1
 
 	total_ticks += ticks
-	print("  Completed in %d ticks, score %d-%d" % [
+	var match_duration_ms := float(Time.get_ticks_usec() - match_start) / 1000.0
+	print("  Completed in %d ticks (%.1f ms total, %.2f ms/tick avg), score %d-%d" % [
 		ticks,
+		match_duration_ms,
+		match_duration_ms / ticks,
 		director.get_team_score(Team.TeamId.RIOT),
 		director.get_team_score(Team.TeamId.BLITZ)
 	])

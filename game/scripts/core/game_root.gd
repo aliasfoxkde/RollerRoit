@@ -136,6 +136,7 @@ func _setup_ui() -> void:
 
 	chase_camera = ChaseCamera.new()
 	add_child(chase_camera)
+	chase_camera.set_settings_manager(settings_manager)
 	# Camera follows player skater (id 0)
 	chase_camera.set_target(skater_controllers[0])
 	chase_camera.make_current()

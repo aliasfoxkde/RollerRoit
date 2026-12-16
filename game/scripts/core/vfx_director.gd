@@ -57,7 +57,7 @@ func set_settings_manager(manager: SettingsManager) -> void:
 func _should_reduce_motion() -> bool:
 	if settings_manager == null:
 		return false
-	return settings_manager.get_setting("reduce_flashing")
+	return settings_manager.get_setting("reduce_flashing") or settings_manager.get_setting("reduce_motion")
 
 
 func _connect_events() -> void:
