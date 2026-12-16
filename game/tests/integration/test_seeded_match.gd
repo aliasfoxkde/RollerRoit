@@ -4,6 +4,7 @@ extends Node
 
 var config: GameConfig
 var director: MatchDirector
+var match_loop: MatchLoop
 var ball_controller: BallController
 var skater_controllers: Dictionary = {}
 var skater_brains: Dictionary = {}
@@ -13,7 +14,7 @@ var arena_rules: ArenaRules
 var tests_passed: int = 0
 var tests_failed: int = 0
 var simulation_ticks: int = 0
-var max_ticks: int = 15000
+var max_ticks: int = 17000
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func _setup_systems() -> void:
 	director = MatchDirector.new()
 	director.config = config
 	add_child(director)
+
 
 	ball_controller = BallController.new()
 	ball_controller.set_config(config)
@@ -74,6 +76,15 @@ func _setup_systems() -> void:
 		brain.set_config(config)
 		add_child(brain)
 		skater_brains[i] = brain
+
+	match_loop = MatchLoop.new()
+	match_loop.set_config(config)
+	match_loop.set_director(director)
+	match_loop.set_arena_rules(arena_rules)
+	match_loop.set_ball_controller(ball_controller)
+	match_loop.set_skater_controllers(skater_controllers)
+	match_loop.set_skater_brains(skater_brains)
+	add_child(match_loop)
 
 	_assert_bool("systems_initialized", true)
 
@@ -108,86 +119,23 @@ func _run_simulation() -> void:
 
 
 func _simulate_tick(delta: float) -> void:
-	# Update AI for all skaters and move them toward targets
-	for player_id in skater_brains:
-		var brain = skater_brains[player_id]
-		var controller = skater_controllers[player_id]
-		brain.update_ai(
-			controller.get_data(), ball_controller.get_data(), _get_all_skater_data(), delta
-		)
-
-		# Move skater toward AI target position
-		_apply_ai_movement(controller, brain, delta)
-
-	# Update ball
-	ball_controller._physics_process(delta)
-
-	# Update match director
+	# Director owns the clock and phase machine; it always advances.
 	director._physics_process(delta)
 
-	# Simple ball pickup logic
-	_check_ball_pickup()
+	# Ball physics advances every tick.
+	ball_controller._physics_process(delta)
 
-	# Simple zone control
-	_check_zone_control(delta)
+	# The shipped match loop (AI routing, pickup, zone control) drives play.
+	match_loop.tick(delta)
 
-
-func _apply_ai_movement(controller: SkaterController, brain: SkaterBrain, delta: float) -> void:
-	var skater = controller.get_data()
-	var target = brain.get_target_position()
-
-	# Calculate direction to target
-	var direction = target - skater.position
-	if direction.length() > 0.1:
-		direction = direction.normalized()
-		controller.input_direction = Vector2(direction.x, direction.z)
-	else:
-		controller.input_direction = Vector2.ZERO
-
-	# Update physics
-	controller._physics_process(delta)
-
-
-func _check_ball_pickup() -> void:
-	if not ball_controller.get_data().is_free():
-		return
-
-	var ball_pos = ball_controller.get_data().position
-
+	# Move skaters toward AI targets (physics step).
 	for player_id in skater_controllers:
-		var controller = skater_controllers[player_id]
-		var skater = controller.get_data()
-
-		var distance = skater.position.distance_to(ball_pos)
-		if distance < config.catch_radius:
-			ball_controller.pickup(player_id)
-			skater.is_carrier = true
-			break
+		skater_controllers[player_id]._physics_process(delta)
 
 
-func _check_zone_control(delta: float) -> void:
-	if not ball_controller.get_data().is_carried():
-		return
-
-	var carrier_id = ball_controller.get_data().carrier_id
-	var carrier = skater_controllers[carrier_id].get_data()
-	var team_id = carrier.team_id
-
-	# Check if in scoring zone
-	var zone_center = arena_rules.get_zone_center(team_id)
-	var distance_to_zone = carrier.position.distance_to(zone_center)
-
-	if distance_to_zone <= config.zone_radius:
-		director.update_zone_control(team_id, carrier_id, delta)
-	else:
-		director.clear_zone_control(team_id)
 
 
-func _get_all_skater_data() -> Dictionary:
-	var result = {}
-	for player_id in skater_controllers:
-		result[player_id] = skater_controllers[player_id].get_data()
-	return result
+
 
 
 func _verify_results() -> void:

@@ -4,6 +4,7 @@ extends Node
 
 var config: GameConfig
 var director: MatchDirector
+var match_loop: MatchLoop
 var ball_controller: BallController
 var skater_controllers: Dictionary = {}
 var skater_brains: Dictionary = {}
@@ -13,7 +14,7 @@ var arena_rules: ArenaRules
 var tests_passed: int = 0
 var tests_failed: int = 0
 var simulation_ticks: int = 0
-var max_ticks: int = 18000
+var max_ticks: int = 17000
 var match_seed: int = 12345
 
 
@@ -49,6 +50,7 @@ func _setup_systems() -> void:
 	director.config = config
 	add_child(director)
 
+
 	ball_controller = BallController.new()
 	ball_controller.set_config(config)
 	add_child(ball_controller)
@@ -80,6 +82,15 @@ func _setup_systems() -> void:
 		brain.rng.seed = match_seed * 31 + i
 		brain.push_requested.connect(_on_ai_push_requested)
 		skater_brains[i] = brain
+
+	match_loop = MatchLoop.new()
+	match_loop.set_config(config)
+	match_loop.set_director(director)
+	match_loop.set_arena_rules(arena_rules)
+	match_loop.set_ball_controller(ball_controller)
+	match_loop.set_skater_controllers(skater_controllers)
+	match_loop.set_skater_brains(skater_brains)
+	add_child(match_loop)
 
 	# AI pushes resolve through the contact resolver; drops free the ball.
 	contact_resolver.carrier_dropped.connect(
@@ -151,79 +162,17 @@ func _simulate_tick(delta: float) -> void:
 	if director.phase != MatchEvents.MatchPhase.PLAYING:
 		return
 
-	# Update AI for all skaters
-	for player_id in skater_brains:
-		var brain = skater_brains[player_id]
-		var controller = skater_controllers[player_id]
-		brain.update_ai(
-			controller.get_data(), ball_controller.get_data(), _get_all_skater_data(), delta
-		)
+	# The shipped match loop (AI routing, pickup, zone control) drives play.
+	match_loop.tick(delta)
 
-		# Move skater toward AI target
-		_apply_ai_movement(controller, brain, delta)
-
-	# Update ball
+	# Ball physics and skater movement advance after routing.
 	ball_controller._physics_process(delta)
-
-	# Simple ball pickup logic
-	_check_ball_pickup()
-
-	# Simple zone control
-	_check_zone_control(delta)
-
-
-func _apply_ai_movement(controller: SkaterController, brain: SkaterBrain, delta: float) -> void:
-	var skater = controller.get_data()
-	var target = brain.get_target_position()
-
-	# Only move if target is far enough (check distance before normalizing)
-	var to_target = target - skater.position
-	if to_target.length() > 0.1:
-		var direction = to_target.normalized()
-		controller.input_direction = Vector2(direction.x, direction.z)
-	else:
-		controller.input_direction = Vector2.ZERO
-
-	# Update physics
-	controller._physics_process(delta)
-
-
-func _check_ball_pickup() -> void:
-	if not ball_controller.get_data().is_free():
-		return
-
-	var ball_pos = ball_controller.get_data().position
-
-	# Nearest skater in range claims the ball (no iteration-order bias).
-	var nearest_id := -1
-	var nearest_dist := INF
 	for player_id in skater_controllers:
-		var skater = skater_controllers[player_id].get_data()
-		var dist = skater.position.distance_to(ball_pos)
-		if dist < config.catch_radius and dist < nearest_dist:
-			nearest_dist = dist
-			nearest_id = player_id
-	if nearest_id != -1:
-		ball_controller.pickup(nearest_id)
-		skater_controllers[nearest_id].get_data().is_carrier = true
+		skater_controllers[player_id]._physics_process(delta)
 
 
-func _check_zone_control(delta: float) -> void:
-	if not ball_controller.get_data().is_carried():
-		return
 
-	var carrier_id = ball_controller.get_data().carrier_id
-	var carrier = skater_controllers[carrier_id].get_data()
-	var team_id = carrier.team_id
 
-	# Check if in scoring zone
-	var zone_center = arena_rules.get_zone_center(team_id)
-	var distance_to_zone = carrier.position.distance_to(zone_center)
-
-	if distance_to_zone <= config.zone_radius:
-		director.update_zone_control(team_id, carrier_id, delta)
-	else:
-		director.clear_zone_control(team_id)
 
 
 func _on_ai_push_requested(player_id: int, target_id: int) -> void:
@@ -231,12 +180,6 @@ func _on_ai_push_requested(player_id: int, target_id: int) -> void:
 		skater_controllers[player_id].get_data(), skater_controllers[target_id].get_data()
 	)
 
-
-func _get_all_skater_data() -> Dictionary:
-	var result = {}
-	for player_id in skater_controllers:
-		result[player_id] = skater_controllers[player_id].get_data()
-	return result
 
 
 func _verify_results() -> void:

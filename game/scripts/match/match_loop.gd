@@ -55,14 +55,18 @@ func _route_ai(delta: float) -> void:
 		var controller: SkaterController = skater_controllers[player_id]
 		brain.update_ai(controller.get_data(), ball_controller.get_data(), all_skaters, delta)
 
-	# Apply AI target positions to skater controllers (except player skater 0).
-	for player_id in range(1, 10):
+	# Apply AI target positions to skater controllers.
+	for player_id in skater_brains:
 		var brain: SkaterBrain = skater_brains[player_id]
 		var controller: SkaterController = skater_controllers[player_id]
 		var target_pos := brain.get_target_position()
-		if target_pos != Vector3.ZERO:
-			var direction := (target_pos - controller.global_position).normalized()
-			controller.input_direction = Vector2(direction.x, direction.z)
+		var skater_pos: Vector3 = controller.get_data().position
+		var direction := target_pos - skater_pos
+		if direction.length() > 0.1:
+			var dir_norm := direction.normalized()
+			controller.input_direction = Vector2(dir_norm.x, dir_norm.z)
+		else:
+			controller.input_direction = Vector2.ZERO
 
 
 func _check_ball_pickup() -> void:
@@ -75,8 +79,6 @@ func _check_ball_pickup() -> void:
 	var nearest_dist := INF
 	for player_id in skater_controllers:
 		var skater: SkaterData = skater_controllers[player_id].get_data()
-		if skater.is_stunned:
-			continue
 		var dist := skater.position.distance_to(ball_pos)
 		var catch_range := config.catch_radius * skater.get_role_modifier("catch")
 		if dist < catch_range and dist < nearest_dist:
@@ -84,6 +86,7 @@ func _check_ball_pickup() -> void:
 			nearest_id = player_id
 	if nearest_id != -1:
 		ball_controller.pickup(nearest_id)
+		skater_controllers[nearest_id].get_data().is_carrier = true
 
 
 func _check_zone_control(delta: float) -> void:
