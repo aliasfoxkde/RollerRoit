@@ -1,0 +1,50 @@
+name: Visual Regression
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'game/scripts/arena/**'
+      - 'game/scripts/ui/**'
+      - 'game/scripts/core/vfx_director.gd'
+      - 'game/scripts/core/toon_materials.gd'
+      - 'game/shaders/**'
+
+jobs:
+  visual-regression:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Download Godot
+      run: |
+        wget -q https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+        unzip -q Godot_v4.7.2-stable_linux.x86_64.zip
+        chmod +x Godot_v4.7.2-stable_linux.x86_64
+        sudo mv Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
+
+    - name: Import project
+      working-directory: ./game
+      run: godot --headless --import
+
+    - name: Capture baseline screenshots
+      working-directory: ./game
+      run: |
+        mkdir -p ../assets/reports/visual-baseline
+        # TODO: Add screenshot capture script
+        # godot --headless --path . tools/visual_shot.tscn --baseline
+
+    - name: Compare screenshots
+      working-directory: ./game
+      run: |
+        # TODO: Add comparison script
+        # godot --headless --path . tools/visual_compare.tscn --baseline ../assets/reports/visual-baseline
+
+    - name: Upload visual diff
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: visual-diff
+        path: assets/reports/visual-diff/
+        if-no-files-found: ignore
