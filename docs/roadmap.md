@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase: 7 — release candidate, complete.** All offline gameplay phases (0–7) are done with evidence. Phase 8 (online exploration) is deferred pending offline release stability. See status/current-state.md and tasks.md for detailed evidence.
+**Current phase: 9 — consolidation & quality hardening (planned).** Offline gameplay phases (0–7) are done with evidence; a 2026-12-16 four-axis audit (standards, spec, architecture, TDD) found 2 live P0 defects, 12 P1 defects, and substantial duplication/dead-code/test-quality issues. Phase 9 remediates them. Phase 8 (online exploration) remains deferred. See operations/code-smell-audit.md for findings and tasks.md for the RR-09xx backlog.
 
 | Phase | Outcome | Exit gate |
 |---|---|---|
@@ -13,5 +13,6 @@
 | 6 Beta | Balance, tutorial, accessibility and settings | Critical journeys pass; no P0/P1 gameplay defects |
 | 7 Release | Packaging, clean-machine QA and release docs | Export/install/soak/release checklist passes |
 | 8 Online exploration | Separate networking proof | Evidence-backed ADR and measured vertical slice; not required for offline release |
+| 9 Consolidation | Fix audit defects, deepen architecture, harden tests, sweep dead code | All P0/P1 audit findings closed; match loop tested through its real interface; no tautological/implementation-coupled tests; dead code deleted; CI green |
 
 Build a playable movement slice before large-scale art production. Stabilize camera, scale, physics and controls before final characters. Evaluate Sculta first; Hullyeah/BoneDry separately; Blender only for demonstrated capability gaps. Defer online until offline gameplay is complete.
