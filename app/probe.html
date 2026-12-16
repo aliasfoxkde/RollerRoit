@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><body><script>
+window.__result = "pending";
+try {
+  const c = document.createElement('canvas');
+  const gl = c.getContext('webgl2');
+  window.__result = gl ? "OK" : "NULL";
+} catch(e) { window.__result = "ERR:" + e.message; }
+</script></body></html>
