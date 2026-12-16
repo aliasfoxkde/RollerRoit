@@ -12,39 +12,35 @@ const SKATE_PATH := "res://assets/proof/sculta/roller_skate.glb"
 const PROXY_PATH := "res://assets/proof/sculta/character_proxy.glb"
 const TOL := 0.01
 
-var tests_passed: int = 0
-var tests_failed: int = 0
+var harness := AssertionHarness.new()
 
 
 func _ready() -> void:
 	print("=== Sculta Import Tests ===")
 	_verify_skate()
 	_verify_proxy()
-	print("")
-	print("=== Test Summary ===")
-	print("Passed: %d" % tests_passed)
-	print("Failed: %d" % tests_failed)
-	if tests_failed > 0:
-		get_tree().quit(1)
-	else:
+	harness.print_summary()
+	if harness.should_exit_success():
 		get_tree().quit(0)
+	else:
+		get_tree().quit(1)
 
 
 func _verify_skate() -> void:
 	print("--- Roller Skate ---")
 	var inst := _load_scene(SKATE_PATH)
 	if inst == null:
-		_assert_bool("skate_loads", false)
+		harness.assert_bool("skate_loads", false)
 		return
-	_assert_bool("skate_loads", true)
-	_assert_eq("skate_part_count", inst.get_child_count(), 10)
-	_assert_eq("skate_root_axis", inst.transform.basis.get_rotation_quaternion(), Quaternion())
+	harness.assert_bool("skate_loads", true)
+	harness.assert_eq("skate_part_count", inst.get_child_count(), 10)
+	harness.assert_eq("skate_root_axis", inst.transform.basis.get_rotation_quaternion(), Quaternion())
 	var aabb := _union_aabb(inst)
-	_assert_vec3("skate_aabb_size", aabb.size, Vector3(0.12, 0.27, 0.311))
-	_assert_eq("skate_ground_pivot", aabb.position.y, 0.0)
+	harness.assert_vec3("skate_aabb_size", aabb.size, Vector3(0.12, 0.27, 0.311), TOL)
+	harness.assert_eq("skate_ground_pivot", aabb.position.y, 0.0)
 	var mats := _material_names(inst)
 	for expected in ["wheel", "axle", "plate", "boot", "cuff", "rubber"]:
-		_assert_bool("skate_mat_" + expected, expected in mats)
+		harness.assert_bool("skate_mat_" + expected, expected in mats)
 	inst.queue_free()
 
 
@@ -52,18 +48,18 @@ func _verify_proxy() -> void:
 	print("--- Character Proxy ---")
 	var inst := _load_scene(PROXY_PATH)
 	if inst == null:
-		_assert_bool("proxy_loads", false)
+		harness.assert_bool("proxy_loads", false)
 		return
-	_assert_bool("proxy_loads", true)
-	_assert_eq("proxy_part_count", inst.get_child_count(), 16)
-	_assert_eq("proxy_root_axis", inst.transform.basis.get_rotation_quaternion(), Quaternion())
+	harness.assert_bool("proxy_loads", true)
+	harness.assert_eq("proxy_part_count", inst.get_child_count(), 16)
+	harness.assert_eq("proxy_root_axis", inst.transform.basis.get_rotation_quaternion(), Quaternion())
 	var aabb := _union_aabb(inst)
-	_assert_vec3("proxy_aabb_size", aabb.size, Vector3(0.52, 1.8, 0.26))
-	_assert_eq("proxy_ground_pivot", aabb.position.y, 0.0)
-	_assert_bool("proxy_y_is_up", aabb.size.y > aabb.size.x and aabb.size.y > aabb.size.z)
+	harness.assert_vec3("proxy_aabb_size", aabb.size, Vector3(0.52, 1.8, 0.26), TOL)
+	harness.assert_eq("proxy_ground_pivot", aabb.position.y, 0.0)
+	harness.assert_bool("proxy_y_is_up", aabb.size.y > aabb.size.x and aabb.size.y > aabb.size.z)
 	var mats := _material_names(inst)
 	for expected in ["skin", "suit", "suit_dark", "boot"]:
-		_assert_bool("proxy_mat_" + expected, expected in mats)
+		harness.assert_bool("proxy_mat_" + expected, expected in mats)
 	inst.queue_free()
 
 
@@ -116,28 +112,3 @@ func _material_names(root: Node3D) -> Dictionary:
 	return mats
 
 
-func _assert_bool(test_name: String, value: bool) -> void:
-	if value:
-		tests_passed += 1
-		print("v %s" % test_name)
-	else:
-		tests_failed += 1
-		print("x %s" % test_name)
-
-
-func _assert_eq(test_name: String, actual, expected) -> void:
-	if actual == expected:
-		tests_passed += 1
-		print("v %s" % test_name)
-	else:
-		tests_failed += 1
-		print("x %s: expected %s, got %s" % [test_name, expected, actual])
-
-
-func _assert_vec3(test_name: String, actual: Vector3, expected: Vector3) -> void:
-	if (actual - expected).length() < TOL:
-		tests_passed += 1
-		print("v %s" % test_name)
-	else:
-		tests_failed += 1
-		print("x %s: expected %s, got %s" % [test_name, expected, actual])

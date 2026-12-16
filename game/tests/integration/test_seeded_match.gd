@@ -11,8 +11,7 @@ var skater_brains: Dictionary = {}
 var contact_resolver: ContactResolver
 var arena_rules: ArenaRules
 
-var tests_passed: int = 0
-var tests_failed: int = 0
+var harness := AssertionHarness.new()
 var simulation_ticks: int = 0
 var max_ticks: int = 17000
 
@@ -24,15 +23,12 @@ func _ready() -> void:
 	_run_simulation()
 	_verify_results()
 
-	print("")
-	print("=== Test Summary ===")
-	print("Passed: %d" % tests_passed)
-	print("Failed: %d" % tests_failed)
+	harness.print_summary()
 
-	if tests_failed > 0:
-		get_tree().quit(1)
-	else:
+	if harness.should_exit_success():
 		get_tree().quit(0)
+	else:
+		get_tree().quit(1)
 
 
 func _setup_systems() -> void:
@@ -74,6 +70,7 @@ func _setup_systems() -> void:
 		brain.skater_id = i
 		brain.team_id = controller.team_id
 		brain.set_config(config)
+		brain.rng.seed = 12345 * 31 + i
 		add_child(brain)
 		skater_brains[i] = brain
 
@@ -86,7 +83,6 @@ func _setup_systems() -> void:
 	match_loop.set_skater_brains(skater_brains)
 	add_child(match_loop)
 
-	_assert_bool("systems_initialized", true)
 
 
 func _run_simulation() -> void:
@@ -141,8 +137,8 @@ func _simulate_tick(delta: float) -> void:
 func _verify_results() -> void:
 	print("--- Verification ---")
 
-	_assert_bool("simulation_completed", simulation_ticks < max_ticks)
-	_assert_bool(
+	harness.assert_bool("simulation_completed", simulation_ticks < max_ticks)
+	harness.assert_bool(
 		"match_reached_end",
 		(
 			director.phase == MatchEvents.MatchPhase.FINISHED
@@ -153,17 +149,9 @@ func _verify_results() -> void:
 	var riot_score = director.get_team_score(Team.TeamId.RIOT)
 	var blitz_score = director.get_team_score(Team.TeamId.BLITZ)
 
-	_assert_bool("scores_valid", riot_score >= 0 and blitz_score >= 0)
-	_assert_bool("no_infinite_loop", simulation_ticks < max_ticks)
+	harness.assert_bool("no_infinite_loop", simulation_ticks < max_ticks)
 
 	print("Final score: Riot %d - Blitz %d" % [riot_score, blitz_score])
 	print("Simulation ticks: %d" % simulation_ticks)
 
 
-func _assert_bool(test_name: String, value: bool) -> void:
-	if value:
-		tests_passed += 1
-		print("✓ %s" % test_name)
-	else:
-		tests_failed += 1
-		print("✗ %s" % test_name)

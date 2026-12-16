@@ -4,8 +4,7 @@ extends Node
 
 const DELTA := 1.0 / 60.0
 
-var tests_passed: int = 0
-var tests_failed: int = 0
+var harness := AssertionHarness.new()
 
 
 func _ready() -> void:
@@ -18,15 +17,12 @@ func _ready() -> void:
 	_test_boundary_clamp()
 	_test_top_speed_cap()
 
-	print("")
-	print("=== Test Summary ===")
-	print("Passed: %d" % tests_passed)
-	print("Failed: %d" % tests_failed)
+	harness.print_summary()
 
-	if tests_failed > 0:
-		get_tree().quit(1)
-	else:
+	if harness.should_exit_success():
 		get_tree().quit(0)
+	else:
+		get_tree().quit(1)
 
 
 func _make_controller() -> SkaterController:
@@ -47,8 +43,7 @@ func _test_acceleration() -> void:
 	_step(controller, 60)
 
 	var velocity = controller.get_data().velocity
-	_record("acceleration_forward", velocity.length() > 0.0 and velocity.z > 0.0,
-		"Skater accelerates forward with input")
+	harness.assert_bool("acceleration_forward", velocity.length() > 0.0 and velocity.z > 0.0)
 	controller.queue_free()
 
 
@@ -62,8 +57,7 @@ func _test_deceleration() -> void:
 	_step(controller, 60)  # 1 second of deceleration
 	var speed_after = controller.get_data().velocity.length()
 
-	_record("deceleration_no_input", speed_after < speed_before,
-		"Skater decelerates without input")
+	harness.assert_bool("deceleration_no_input", speed_after < speed_before)
 	controller.queue_free()
 
 
@@ -78,8 +72,7 @@ func _test_carving() -> void:
 	var facing_after = controller.get_data().facing
 
 	# Facing should rotate toward +x (atan2(1, 0) = PI/2).
-	_record("carving_turn", abs(facing_after) > abs(facing_before),
-		"Skater carves toward input direction")
+	harness.assert_bool("carving_turn", abs(facing_after) > abs(facing_before))
 	controller.queue_free()
 
 
@@ -93,8 +86,7 @@ func _test_boost() -> void:
 	_step(controller, 30)  # 0.5s of boost
 	var speed_boosted = controller.get_data().velocity.length()
 
-	_record("boost_increases_speed", speed_boosted > speed_normal,
-		"Boost increases top speed")
+	harness.assert_bool("boost_increases_speed", speed_boosted > speed_normal)
 	controller.queue_free()
 
 
@@ -107,8 +99,7 @@ func _test_boundary_clamp() -> void:
 	_step(controller, 120)
 
 	var pos = controller.get_data().position
-	_record("boundary_clamp_x", pos.x <= config.arena_half_width + 0.01,
-		"Skater clamped at arena x boundary")
+	harness.assert_bool("boundary_clamp_x", pos.x <= config.arena_half_width + 0.01)
 	controller.queue_free()
 
 
@@ -119,15 +110,7 @@ func _test_top_speed_cap() -> void:
 
 	var speed = controller.get_data().velocity.length()
 	var top_speed = controller.config.top_speed
-	_record("top_speed_cap", speed <= top_speed + 0.01,
-		"Speed capped at configured top speed")
+	harness.assert_bool("top_speed_cap", speed <= top_speed + 0.01)
 	controller.queue_free()
 
 
-func _record(name: String, passed: bool, message: String) -> void:
-	if passed:
-		tests_passed += 1
-		print("✓ %s: %s" % [name, message])
-	else:
-		tests_failed += 1
-		print("✗ %s: %s" % [name, message])

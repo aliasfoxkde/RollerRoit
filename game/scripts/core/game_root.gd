@@ -280,7 +280,6 @@ func _on_push_landed_audio(_attacker_id: int, _target_id: int) -> void:
 func _apply_audio_settings() -> void:
 	# Apply persisted audio settings to the audio manager.
 	audio_manager.set_sfx_volume(settings_manager.get_setting("sfx_volume"))
-	audio_manager.set_music_volume(settings_manager.get_setting("music_volume"))
 
 
 func _on_ai_pass_requested(player_id: int, target_id: int) -> void:

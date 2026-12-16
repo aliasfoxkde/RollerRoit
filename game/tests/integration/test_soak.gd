@@ -17,8 +17,7 @@ var skater_brains: Dictionary = {}
 var contact_resolver: ContactResolver
 var arena_rules: ArenaRules
 
-var tests_passed: int = 0
-var tests_failed: int = 0
+var harness := AssertionHarness.new()
 var total_ticks: int = 0
 var memory_samples: Array[float] = []
 var tick_times_ms: Array[float] = []
@@ -48,8 +47,8 @@ func _ready() -> void:
 	var growth := peak_mem - baseline_mem
 	print("\nMemory growth: %.1f MB (limit %.1f MB)" % [growth, MEMORY_GROWTH_LIMIT_MB])
 
-	_assert_bool("memory_stable", growth < MEMORY_GROWTH_LIMIT_MB)
-	_assert_bool("all_matches_completed", total_ticks < SOAK_MATCHES * MAX_TICKS)
+	harness.assert_bool("memory_stable", growth < MEMORY_GROWTH_LIMIT_MB)
+	harness.assert_bool("all_matches_completed", total_ticks < SOAK_MATCHES * MAX_TICKS)
 
 	# Performance percentiles
 	tick_times_ms.sort()
@@ -57,17 +56,14 @@ func _ready() -> void:
 	var p95 := tick_times_ms[int(tick_times_ms.size() * 0.95)]
 	var p99 := tick_times_ms[int(tick_times_ms.size() * 0.99)]
 	print("\nTick time percentiles (ms): p50=%.3f p95=%.3f p99=%.3f" % [p50, p95, p99])
-	_assert_bool("p99_under_16ms", p99 < 16.0)
+	harness.assert_bool("p99_under_16ms", p99 < 16.0)
 
-	print("")
-	print("=== Test Summary ===")
-	print("Passed: %d" % tests_passed)
-	print("Failed: %d" % tests_failed)
+	harness.print_summary()
 
-	if tests_failed > 0:
-		get_tree().quit(1)
-	else:
+	if harness.should_exit_success():
 		get_tree().quit(0)
+	else:
+		get_tree().quit(1)
 
 
 func _get_memory_mb() -> float:
@@ -205,10 +201,3 @@ func _simulate_tick(delta: float) -> void:
 
 
 
-func _assert_bool(name: String, passed: bool) -> void:
-	if passed:
-		tests_passed += 1
-		print("✓ %s" % name)
-	else:
-		tests_failed += 1
-		print("✗ %s" % name)

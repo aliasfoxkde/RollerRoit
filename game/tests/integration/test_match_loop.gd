@@ -5,8 +5,7 @@ extends Node
 var config: GameConfig
 var director: MatchDirector
 var ball: BallController
-var tests_passed: int = 0
-var tests_failed: int = 0
+var harness := AssertionHarness.new()
 
 
 func _ready() -> void:
@@ -29,32 +28,29 @@ func _ready() -> void:
 	_test_overtime()
 	_test_restart()
 
-	print("")
-	print("=== Test Summary ===")
-	print("Passed: %d" % tests_passed)
-	print("Failed: %d" % tests_failed)
+	harness.print_summary()
 
-	if tests_failed > 0:
-		get_tree().quit(1)
-	else:
+	if harness.should_exit_success():
 		get_tree().quit(0)
+	else:
+		get_tree().quit(1)
 
 
 func _test_match_phases() -> void:
 	print("--- Match Phases ---")
 
 	# Test initial phase is KICKOFF
-	_assert_eq("initial_phase_kickoff", director.phase, MatchEvents.MatchPhase.KICKOFF)
+	harness.assert_eq("initial_phase_kickoff", director.phase, MatchEvents.MatchPhase.KICKOFF)
 
 	# Test phase transitions
 	director._start_playing()
-	_assert_eq("phase_playing", director.phase, MatchEvents.MatchPhase.PLAYING)
+	harness.assert_eq("phase_playing", director.phase, MatchEvents.MatchPhase.PLAYING)
 
 	director.award_score(Team.TeamId.RIOT)
-	_assert_eq("phase_score_pause", director.phase, MatchEvents.MatchPhase.SCORE_PAUSE)
+	harness.assert_eq("phase_score_pause", director.phase, MatchEvents.MatchPhase.SCORE_PAUSE)
 
 	director._reset_for_kickoff()
-	_assert_eq("phase_kickoff_after_reset", director.phase, MatchEvents.MatchPhase.KICKOFF)
+	harness.assert_eq("phase_kickoff_after_reset", director.phase, MatchEvents.MatchPhase.KICKOFF)
 
 
 func _test_scoring_flow() -> void:
@@ -66,8 +62,8 @@ func _test_scoring_flow() -> void:
 	director.award_score(Team.TeamId.RIOT)
 	var new_score = director.get_team_score(Team.TeamId.RIOT)
 
-	_assert_eq("score_increments", new_score, initial_score + 1)
-	_assert_eq("phase_changes_to_pause", director.phase, MatchEvents.MatchPhase.SCORE_PAUSE)
+	harness.assert_eq("score_increments", new_score, initial_score + 1)
+	harness.assert_eq("phase_changes_to_pause", director.phase, MatchEvents.MatchPhase.SCORE_PAUSE)
 
 
 func _test_clock_expiry() -> void:
@@ -84,7 +80,7 @@ func _test_clock_expiry() -> void:
 		director.phase == MatchEvents.MatchPhase.FINISHED
 		or director.phase == MatchEvents.MatchPhase.OVERTIME
 	)
-	_assert_bool("clock_expiry_triggers_end", phase_valid)
+	harness.assert_bool("clock_expiry_triggers_end", phase_valid)
 
 
 func _test_overtime() -> void:
@@ -99,8 +95,8 @@ func _test_overtime() -> void:
 
 	director._process_playing(0.2)
 
-	_assert_eq("tied_score_triggers_overtime", director.phase, MatchEvents.MatchPhase.OVERTIME)
-	_assert_bool("is_overtime_flag", director.is_overtime)
+	harness.assert_eq("tied_score_triggers_overtime", director.phase, MatchEvents.MatchPhase.OVERTIME)
+	harness.assert_bool("is_overtime_flag", director.is_overtime)
 
 
 func _test_restart() -> void:
@@ -111,27 +107,11 @@ func _test_restart() -> void:
 
 	director._reset_for_kickoff()
 
-	_assert_eq("restart_phase_kickoff", director.phase, MatchEvents.MatchPhase.KICKOFF)
-	_assert_eq("restart_ball_reset", ball.data.position, Vector3.ZERO)
-	_assert_eq("restart_zone_progress_reset", director.zone_progress[Team.TeamId.RIOT], 0.0)
+	harness.assert_eq("restart_phase_kickoff", director.phase, MatchEvents.MatchPhase.KICKOFF)
+	harness.assert_eq("restart_ball_reset", ball.data.position, Vector3.ZERO)
+	harness.assert_eq("restart_zone_progress_reset", director.zone_progress[Team.TeamId.RIOT], 0.0)
 
 
-func _assert_eq(test_name: String, actual, expected) -> void:
-	if actual == expected:
-		tests_passed += 1
-		print("✓ %s" % test_name)
-	else:
-		tests_failed += 1
-		print("✗ %s: expected %s, got %s" % [test_name, expected, actual])
-
-
-func _assert_bool(test_name: String, value: bool) -> void:
-	if value:
-		tests_passed += 1
-		print("✓ %s" % test_name)
-	else:
-		tests_failed += 1
-		print("✗ %s" % test_name)
 
 
 func _on_phase_changed(new_phase: int) -> void:

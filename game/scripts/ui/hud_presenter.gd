@@ -4,21 +4,14 @@ extends CanvasLayer
 ## Read-only presentation: subscribes to match events, polls skater/ball state
 ## for the live widgets (speed, boost, minimap). Never mutates gameplay.
 
-const INK := Color("#101116")
-const CHALK := Color("#F4F0E8")
-const RIOT := Color("#FF2E91")
-const BLITZ := Color("#B7F52B")
-const GRID := Color("#777982")
-const CYAN := Color("#36D9F2")
-const PANEL_TRACK := Color("#2A2B33")
-
-# Colorblind-safe team palettes (protanopia/deuteranopia: blue vs orange;
-# tritanopia: red vs cyan). Selected by settings_manager.colorblind_mode.
-const CB_PALETTES := {
-	"protanopia": {"riot": Color("#0072B2"), "blitz": Color("#E69F00")},
-	"deuteranopia": {"riot": Color("#0072B2"), "blitz": Color("#E69F00")},
-	"tritanopia": {"riot": Color("#D55E00"), "blitz": Color("#56B4E9")},
-}
+const INK := Palette.INK
+const CHALK := Palette.CHALK
+const RIOT := Palette.RIOT
+const BLITZ := Palette.BLITZ
+const GRID := Palette.GRID
+const CYAN := Palette.CYAN
+const PANEL_TRACK := Palette.PANEL_TRACK
+const CB_PALETTES := Palette.CB_PALETTES
 
 var match_director: MatchDirector
 var settings_manager: SettingsManager
@@ -111,8 +104,8 @@ class Portrait:
 		draw_rect(Rect2(Vector2.ZERO, size), HudPresenter.RIOT)
 		# Head: skin circle, ink hair cap, pink headband stripe, ink eyes.
 		var head_c := Vector2(w / 2.0, h * 0.55)
-		draw_circle(head_c, w * 0.35, Color("#E8B892"))
-		draw_circle(head_c + Vector2(0, -w * 0.18), w * 0.32, Color("#2A2028"))
+		draw_circle(head_c, w * 0.35, Palette.SKIN)
+		draw_circle(head_c + Vector2(0, -w * 0.18), w * 0.32, Palette.HAIR)
 		draw_rect(
 			Rect2(head_c + Vector2(-w * 0.32, -w * 0.12), Vector2(w * 0.64, w * 0.12)),
 			HudPresenter.RIOT
