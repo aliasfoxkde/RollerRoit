@@ -54,11 +54,6 @@ func emit_impact(position: Vector3, color: Color, intensity: float = 1.0) -> voi
 			break
 
 
-func emit_score_effect(position: Vector3, team_color: Color) -> void:
-	# Larger, more dramatic effect for scoring
-	emit_impact(position, team_color, 2.0)
-
-
 func emit_pass_trail(start: Vector3, end: Vector3, color: Color) -> void:
 	# Simple trail effect for passes
 	var distance = start.distance_to(end)

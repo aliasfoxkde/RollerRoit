@@ -33,8 +33,8 @@ func _ready() -> void:
 	_events = MatchEvents.new()
 	rng = RandomNumberGenerator.new()
 	rng.seed = 12345
-	kickoff_timer = config.kickoff_countdown if config else 3.0
-	match_timer = config.match_duration_seconds if config else 210.0
+	kickoff_timer = config.kickoff_countdown
+	match_timer = config.match_duration_seconds
 	_setup_teams()
 	_setup_zone_tracking()
 
@@ -126,7 +126,7 @@ func _check_match_end() -> void:
 func _start_overtime() -> void:
 	is_overtime = true
 	phase = MatchEvents.MatchPhase.OVERTIME
-	match_timer = config.overtime_duration_seconds if config else 60.0
+	match_timer = config.overtime_duration_seconds
 	_events.match_phase_changed.emit(phase)
 
 
@@ -152,7 +152,7 @@ func _process_score_pause(delta: float) -> void:
 
 func _reset_for_kickoff() -> void:
 	phase = MatchEvents.MatchPhase.KICKOFF
-	kickoff_timer = config.kickoff_countdown if config else 3.0
+	kickoff_timer = config.kickoff_countdown
 	_position_skaters_for_kickoff()
 	_reset_zone_progress()
 	_events.match_phase_changed.emit(phase)
@@ -185,7 +185,7 @@ func award_score(team_id: int) -> void:
 
 	# Score pause then reset
 	phase = MatchEvents.MatchPhase.SCORE_PAUSE
-	score_pause_timer = config.score_reset_delay if config else 2.0
+	score_pause_timer = config.score_reset_delay
 	_events.match_phase_changed.emit(phase)
 
 

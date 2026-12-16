@@ -312,12 +312,6 @@ func _build() -> void:
 	standings.add_child(stand_box)
 	var stand_title := _make_label("STANDINGS", BLITZ, 18)
 	stand_box.add_child(stand_title)
-	var roster := [
-		["1", "VOLT", "SPEEDSTER"], ["2", "RIPTIDE", "BLOCKER"], ["3", "PIXEL", "JAMMER"]
-	]
-	for row in roster:
-		var line := _make_label(row[0] + "  " + row[1] + " · " + row[2], CHALK, 15)
-		stand_box.add_child(line)
 
 	# Character card: bottom left (reference comp: portrait + name + speed).
 	var card := _make_panel(INK, 0, 10)

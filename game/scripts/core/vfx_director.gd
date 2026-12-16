@@ -107,7 +107,7 @@ func _on_ball_dropped(player_id: int) -> void:
 		impact_vfx.emit_impact(pos, CHALK, 0.6)
 
 
-func _on_ball_state_changed(new_state: int) -> void:
+func _on_ball_state_changed(new_state: BallData.State) -> void:
 	# Emit pass trail when ball goes in flight
 	if new_state == BallData.State.IN_FLIGHT and ball_controller:
 		var ball_data = ball_controller.get_data()

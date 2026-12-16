@@ -15,7 +15,7 @@ func attempt_push(attacker: SkaterData, target: SkaterData) -> bool:
 
 	var distance = attacker.position.distance_to(target.position)
 	var push_range = (
-		(config.push_range if config else 2.0) * attacker.get_role_modifier("push_range")
+		(config.push_range) * attacker.get_role_modifier("push_range")
 	)
 
 	if distance > push_range:
@@ -24,8 +24,8 @@ func attempt_push(attacker: SkaterData, target: SkaterData) -> bool:
 
 	# Successful push: costs boost energy and sets the push cooldown.
 	_apply_knockback(target, attacker.position, attacker)
-	attacker.apply_boost_cost(config.push_energy_cost if config else 20.0)
-	attacker.push_cooldown = config.push_cooldown if config else 1.0
+	attacker.apply_boost_cost(config.push_energy_cost)
+	attacker.push_cooldown = config.push_cooldown
 	push_landed.emit(attacker.id, target.id)
 	return true
 
@@ -33,12 +33,12 @@ func attempt_push(attacker: SkaterData, target: SkaterData) -> bool:
 func _apply_knockback(target: SkaterData, source_position: Vector3, attacker: SkaterData) -> void:
 	var knockback_dir = (target.position - source_position).normalized()
 	var knockback_force = (
-		(config.knockback_force if config else 8.0) * attacker.get_role_modifier("knockback")
+		(config.knockback_force) * attacker.get_role_modifier("knockback")
 	)
 	target.velocity += knockback_dir * knockback_force
 
 	# Stun target briefly
-	var recovery_duration = config.recovery_duration if config else 0.5
+	var recovery_duration = config.recovery_duration
 	target.start_stun(recovery_duration)
 
 	# Drop ball if carrying

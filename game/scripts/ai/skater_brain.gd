@@ -203,7 +203,7 @@ func _process_mark_opponent(skater: SkaterData, ball: BallData, all_skaters: Dic
 		return
 	target_position = target.position
 	# Push the carrier when in range to win the ball back.
-	var push_range = config.push_range if config else 2.0
+	var push_range = config.push_range
 	if skater.position.distance_to(target.position) <= push_range and skater.can_push():
 		push_requested.emit(skater_id, target_player_id)
 
@@ -212,7 +212,7 @@ func _process_intercept(skater: SkaterData, ball: BallData, _all_skaters: Dictio
 	if ball.is_in_flight():
 		# Lead the ball along its velocity; accuracy scales the lead so an
 		# imperfect predictor aims short of the true intercept point.
-		var accuracy: float = config.ai_prediction_accuracy if config else 0.7
+		var accuracy: float = config.ai_prediction_accuracy
 		var speed := ball.velocity.length()
 		if speed > 0.01:
 			var lead_time := skater.position.distance_to(ball.position) / speed

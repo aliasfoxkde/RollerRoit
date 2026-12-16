@@ -26,10 +26,6 @@ func is_in_flight() -> bool:
 	return state == State.IN_FLIGHT
 
 
-func is_resetting() -> bool:
-	return state == State.RESETTING
-
-
 func set_free() -> void:
 	state = State.FREE
 	carrier_id = -1

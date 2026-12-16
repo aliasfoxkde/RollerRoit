@@ -292,7 +292,7 @@ func _on_player_push_requested(player_id: int, _direction: Vector3) -> void:
 
 func _find_nearest_opponent(player_id: int) -> int:
 	var skater = skater_controllers[player_id].get_data()
-	var push_range = config.push_range if config else 2.0
+	var push_range = config.push_range
 	var best_id = -1
 	var best_dist = push_range
 	for other_id in skater_controllers:

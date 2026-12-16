@@ -29,12 +29,6 @@ func start_tutorial() -> void:
 	tutorial_step_changed.emit(current_step)
 
 
-func skip_tutorial() -> void:
-	tutorial_active = false
-	current_step = TutorialStep.COMPLETE
-	tutorial_completed.emit()
-
-
 func _process(delta: float) -> void:
 	if not tutorial_active:
 		return

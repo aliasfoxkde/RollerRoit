@@ -46,24 +46,11 @@ func _init(team_id: TeamId) -> void:
 	id = team_id
 
 
-func get_color() -> Color:
-	return TEAM_COLORS[id]
-
-
-func get_deep_color() -> Color:
-	return TEAM_DEEP_COLORS[id]
-
-
-func get_name() -> String:
-	return TEAM_NAMES[id]
-
-
 func add_player(player_id: int) -> void:
 	if not players.has(player_id):
 		players.append(player_id)
 
 
-func remove_player(player_id: int) -> void:
 	players.erase(player_id)
 
 

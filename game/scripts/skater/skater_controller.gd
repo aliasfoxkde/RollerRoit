@@ -40,22 +40,22 @@ func _physics_process(delta: float) -> void:
 
 func _update_boost(delta: float) -> void:
 	if is_boosting and data.can_boost():
-		data.apply_boost_cost(config.boost_recharge_rate * delta if config else 15.0 * delta)
+		data.apply_boost_cost(config.boost_recharge_rate * delta)
 		boost_timer -= delta
 		if boost_timer <= 0.0:
 			is_boosting = false
 	else:
 		# Recharge boost when not boosting
-		data.recharge_boost(config.boost_recharge_rate * delta if config else 15.0 * delta)
+		data.recharge_boost(config.boost_recharge_rate * delta)
 
 
 func _update_movement(delta: float) -> void:
-	var accel = (config.acceleration if config else 25.0) * data.get_role_modifier("accel")
-	var top_speed = (config.top_speed if config else 14.0) * data.get_role_modifier("top_speed")
-	var turn_resp = (config.turn_response if config else 0.4) * data.get_role_modifier("turn")
+	var accel = (config.acceleration) * data.get_role_modifier("accel")
+	var top_speed = (config.top_speed) * data.get_role_modifier("top_speed")
+	var turn_resp = (config.turn_response) * data.get_role_modifier("turn")
 
 	if is_boosting:
-		top_speed *= config.boost_multiplier if config else 1.8
+		top_speed *= config.boost_multiplier
 
 	# Apply input direction
 	var move_dir = Vector3(input_direction.x, 0, input_direction.y).normalized()
@@ -74,11 +74,11 @@ func _update_movement(delta: float) -> void:
 	# Active braking: input against current velocity gets brake_force scaling.
 	if move_dir.length() > 0.1 and data.velocity.length() > 0.1:
 		if move_dir.dot(data.velocity.normalized()) < -0.3:
-			var brake: float = accel * (config.brake_force if config else 0.6)
+			var brake: float = accel * (config.brake_force)
 			data.velocity = data.velocity.move_toward(Vector3.ZERO, brake * delta)
 
 	# Apply drift
-	var drift_factor = config.drift if config else 0.3
+	var drift_factor = config.drift
 	var lateral_vel = data.velocity.slide(
 		Vector3(sin(data.facing), 0, cos(data.facing)).normalized()
 	)
@@ -92,8 +92,8 @@ func _update_movement(delta: float) -> void:
 	data.position += data.velocity * delta
 
 	# Arena bounds from config (walls clamp position; velocity keeps direction).
-	var half_w = config.arena_half_width if config else 30.0
-	var half_l = config.arena_half_length if config else 45.0
+	var half_w = config.arena_half_width
+	var half_l = config.arena_half_length
 	data.position.x = clampf(data.position.x, -half_w, half_w)
 	data.position.z = clampf(data.position.z, -half_l, half_l)
 
@@ -106,7 +106,7 @@ func _update_cooldowns(delta: float) -> void:
 func start_boost() -> void:
 	if data.can_boost():
 		is_boosting = true
-		boost_timer = config.boost_duration if config else 2.0
+		boost_timer = config.boost_duration
 
 
 func stop_boost() -> void:
@@ -115,7 +115,7 @@ func stop_boost() -> void:
 
 func attempt_push() -> bool:
 	if data.can_push():
-		data.push_cooldown = config.push_cooldown if config else 1.0
+		data.push_cooldown = config.push_cooldown
 		push_requested.emit(skater_id, Vector3.FORWARD)
 		return true
 	return false

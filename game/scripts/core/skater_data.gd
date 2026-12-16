@@ -86,10 +86,6 @@ func _init(skater_id: int, skater_team: int, skater_role: Role) -> void:
 	role = skater_role
 
 
-func get_role_name() -> String:
-	return ROLE_NAMES[role]
-
-
 func get_role_modifier(key: String) -> float:
 	return ROLE_MODIFIERS[role].get(key, 1.0)
 

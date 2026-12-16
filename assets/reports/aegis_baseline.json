@@ -62,14 +62,14 @@
       "confidence": "medium",
       "location": {
         "file": "game/scripts/core/skater_data.gd",
-        "line": 105,
+        "line": 101,
         "column": 23
       },
       "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
       "reference": "https://martinfowler.com/eaaCatalog/money.html",
       "tags": [],
       "kind": "pattern",
-      "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:105:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
+      "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:101:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
       "stable_id": "aegis-fe82cc1975e1ac48e8319c35a0dbe6d3e578643691479286135dc6e094e4c4d3"
     },
     {
@@ -80,14 +80,14 @@
       "confidence": "medium",
       "location": {
         "file": "game/scripts/core/skater_data.gd",
-        "line": 109,
+        "line": 105,
         "column": 21
       },
       "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
       "reference": "https://martinfowler.com/eaaCatalog/money.html",
       "tags": [],
       "kind": "pattern",
-      "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:109:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
+      "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:105:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
       "stable_id": "aegis-925cb128ed99fdb319df380b811f55455937c32c767e79f0d993ed59e0b98dda"
     }
   ],
@@ -778,4 +778,3 @@
     }
   }
 }
-

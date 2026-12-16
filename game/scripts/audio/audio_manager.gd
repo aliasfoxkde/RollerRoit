@@ -4,10 +4,13 @@ extends Node
 
 var sfx_players: Dictionary = {}
 var sfx_volume: float = 1.0
+var _sfx_cache: Dictionary = {}
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_setup_audio_players()
+	_rng.seed = 12345
 
 
 func _setup_audio_players() -> void:
@@ -26,7 +29,9 @@ func play_sfx(sfx_name: String, position: Vector3 = Vector3.ZERO) -> void:
 		var player = sfx_players[player_id]
 		if not player.playing:
 			player.global_position = position
-			player.stream = _generate_sfx_stream(sfx_name)
+			if not _sfx_cache.has(sfx_name):
+				_sfx_cache[sfx_name] = _generate_sfx_stream(sfx_name)
+			player.stream = _sfx_cache[sfx_name]
 			player.volume_db = linear_to_db(sfx_volume)
 			player.play()
 			break
@@ -64,7 +69,7 @@ func _generate_noise(duration: float, amplitude: float) -> PackedByteArray:
 	data.resize(samples * 2)
 
 	for i in range(samples):
-		var value = int((randf() * 2.0 - 1.0) * amplitude * 32767.0)
+		var value = int((_rng.randf() * 2.0 - 1.0) * amplitude * 32767.0)
 		data.encode_s16(i * 2, value)
 
 	return data

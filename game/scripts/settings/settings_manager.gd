@@ -84,27 +84,3 @@ func load_settings(path: String = "user://settings.cfg") -> void:
 			if config.has_section_key("settings", key):
 				settings[key] = config.get_value("settings", key)
 				_apply_setting(key, settings[key])
-
-
-func reset_to_defaults() -> void:
-	settings = {
-		"fullscreen": false,
-		"vsync": true,
-		"resolution": Vector2i(1920, 1080),
-		"quality": "high",
-		"master_volume": 1.0,
-		"music_volume": 0.7,
-		"sfx_volume": 1.0,
-		"difficulty": "normal",
-		"match_duration": 210.0,
-		"target_score": 5,
-		"invert_y": false,
-		"controller_deadzone": 0.15,
-		"vibration": true,
-		"colorblind_mode": "none",
-		"ui_scale": 1.0,
-		"reduce_flashing": false,
-		"reduce_motion": false,
-		"high_contrast": false,
-		"tutorial_done": false
-	}

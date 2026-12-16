@@ -65,7 +65,7 @@ func _process_in_flight_ball(delta: float) -> void:
 
 	# Home toward the catch point so the pass arrives where the target is.
 	var to_target = target.global_position + CARRY_OFFSET - data.position
-	var step = (config.pass_speed if config else 20.0) * delta
+	var step = (config.pass_speed) * delta
 	if to_target.length() <= step:
 		# Arrived: the catch completes the pass.
 		data.set_carried(data.pass_target_id)
@@ -118,13 +118,13 @@ func throw_pass(from_id: int, target_id: int) -> void:
 		return
 	var passer = skater_controllers.get(from_id)
 	var pass_mod = passer.get_data().get_role_modifier("pass") if passer else 1.0
-	var travel_time = (config.pass_travel_time if config else 0.8) / pass_mod
+	var travel_time = (config.pass_travel_time) / pass_mod
 	data.set_in_flight(from_id, target_id, travel_time)
 	ball_state_changed.emit(data.state)
 
 
 func reset_ball() -> void:
-	var reset_duration = config.score_reset_delay if config else 2.0
+	var reset_duration = config.score_reset_delay
 	data.set_resetting(reset_duration)
 	ball_state_changed.emit(data.state)
 
