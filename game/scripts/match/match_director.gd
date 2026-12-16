@@ -23,7 +23,6 @@ var rng: RandomNumberGenerator
 
 var teams: Dictionary = {}  # Team.TeamId -> Team
 var skaters: Dictionary = {}  # int -> SkaterData
-var ball: BallData
 var zone_progress: Dictionary = {}  # team_id -> float (0..1)
 var zone_controller: Dictionary = {}  # team_id -> int (player_id or -1)
 
@@ -37,7 +36,6 @@ func _ready() -> void:
 	kickoff_timer = config.kickoff_countdown if config else 3.0
 	match_timer = config.match_duration_seconds if config else 210.0
 	_setup_teams()
-	_setup_ball()
 	_setup_zone_tracking()
 
 
@@ -71,11 +69,6 @@ func _setup_teams() -> void:
 		skaters[i + 5] = blitz_skater
 		riot.add_player(i)
 		blitz.add_player(i + 5)
-
-
-func _setup_ball() -> void:
-	ball = BallData.new()
-	ball.reset_to_center(Vector3.ZERO)
 
 
 func _setup_zone_tracking() -> void:
@@ -166,7 +159,6 @@ func _process_score_pause(delta: float) -> void:
 func _reset_for_kickoff() -> void:
 	phase = MatchEvents.MatchPhase.KICKOFF
 	kickoff_timer = config.kickoff_countdown if config else 3.0
-	ball.reset_to_center(Vector3.ZERO)
 	_position_skaters_for_kickoff()
 	_reset_zone_progress()
 	_events.match_phase_changed.emit(phase)

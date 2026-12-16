@@ -26,6 +26,7 @@ func _ready() -> void:
 	ball = BallController.new()
 	ball.set_config(config)
 	add_child(ball)
+	director.get_events().match_phase_changed.connect(_on_phase_changed)
 
 	contact = ContactResolver.new()
 	contact.set_config(config)
@@ -200,7 +201,12 @@ func _test_match_finish_and_restart() -> void:
 	director._reset_for_kickoff()
 	_check(
 		director.phase == MatchEvents.MatchPhase.KICKOFF
-		and director.ball.position == Vector3.ZERO
+		and ball.data.position == Vector3.ZERO
 		and director.zone_progress[Team.TeamId.BLITZ] == 0.0,
 		"restart resets phase, ball and zone progress (scores persist)"
 	)
+
+
+func _on_phase_changed(new_phase: int) -> void:
+	if new_phase == MatchEvents.MatchPhase.KICKOFF:
+		ball.reset_ball()

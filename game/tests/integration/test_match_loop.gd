@@ -4,6 +4,7 @@ extends Node
 
 var config: GameConfig
 var director: MatchDirector
+var ball: BallController
 var tests_passed: int = 0
 var tests_failed: int = 0
 
@@ -15,6 +16,12 @@ func _ready() -> void:
 	director = MatchDirector.new()
 	director.config = config
 	add_child(director)
+
+	# Live ball, reset on kickoff exactly like game_root wires it.
+	ball = BallController.new()
+	ball.set_config(config)
+	add_child(ball)
+	director.get_events().match_phase_changed.connect(_on_phase_changed)
 
 	_test_match_phases()
 	_test_scoring_flow()
@@ -105,7 +112,7 @@ func _test_restart() -> void:
 	director._reset_for_kickoff()
 
 	_assert_eq("restart_phase_kickoff", director.phase, MatchEvents.MatchPhase.KICKOFF)
-	_assert_eq("restart_ball_reset", director.ball.position, Vector3.ZERO)
+	_assert_eq("restart_ball_reset", ball.data.position, Vector3.ZERO)
 	_assert_eq("restart_zone_progress_reset", director.zone_progress[Team.TeamId.RIOT], 0.0)
 
 
@@ -125,3 +132,8 @@ func _assert_bool(test_name: String, value: bool) -> void:
 	else:
 		tests_failed += 1
 		print("✗ %s" % test_name)
+
+
+func _on_phase_changed(new_phase: int) -> void:
+	if new_phase == MatchEvents.MatchPhase.KICKOFF:
+		ball.reset_ball()
