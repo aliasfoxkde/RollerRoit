@@ -205,7 +205,7 @@ func _create_crowd() -> void:
 
 	# Fill transforms; remember base positions for the bob animation.
 	var body_cursor := {}
-	for ci in range(CROWD_COLORS.size()):
+	for ci in range(crowd_colors.size()):
 		body_cursor[ci] = 0
 	for k in range(positions.size()):
 		var p: Vector3 = positions[k]

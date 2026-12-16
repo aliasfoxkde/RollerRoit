@@ -213,10 +213,17 @@ func _process_mark_opponent(skater: SkaterData, ball: BallData, all_skaters: Dic
 		push_requested.emit(skater_id, target_player_id)
 
 
-func _process_intercept(_skater: SkaterData, ball: BallData, _all_skaters: Dictionary) -> void:
+func _process_intercept(skater: SkaterData, ball: BallData, _all_skaters: Dictionary) -> void:
 	if ball.is_in_flight():
-		# Move toward ball trajectory
-		target_position = ball.position
+		# Lead the ball along its velocity; accuracy scales the lead so an
+		# imperfect predictor aims short of the true intercept point.
+		var accuracy: float = config.ai_prediction_accuracy if config else 0.7
+		var speed := ball.velocity.length()
+		if speed > 0.01:
+			var lead_time := skater.position.distance_to(ball.position) / speed
+			target_position = ball.position + ball.velocity * lead_time * accuracy
+		else:
+			target_position = ball.position
 	else:
 		_set_state(AIState.FIND_BALL)
 
