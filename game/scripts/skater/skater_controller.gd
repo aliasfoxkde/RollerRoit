@@ -71,6 +71,12 @@ func _update_movement(delta: float) -> void:
 		# Decelerate when no input
 		data.velocity = data.velocity.move_toward(Vector3.ZERO, accel * delta)
 
+	# Active braking: input against current velocity gets brake_force scaling.
+	if move_dir.length() > 0.1 and data.velocity.length() > 0.1:
+		if move_dir.dot(data.velocity.normalized()) < -0.3:
+			var brake: float = accel * (config.brake_force if config else 0.6)
+			data.velocity = data.velocity.move_toward(Vector3.ZERO, brake * delta)
+
 	# Apply drift
 	var drift_factor = config.drift if config else 0.3
 	var lateral_vel = data.velocity.slide(

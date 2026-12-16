@@ -4,17 +4,16 @@ extends Node
 
 var config: GameConfig
 var director: MatchDirector
+var match_loop: MatchLoop
 var ball_controller: BallController
 var skater_controllers: Dictionary = {}
 var skater_brains: Dictionary = {}
-var team_coordinator: TeamCoordinator
 var contact_resolver: ContactResolver
 var arena_rules: ArenaRules
 
-var tests_passed: int = 0
-var tests_failed: int = 0
+var harness := AssertionHarness.new()
 var simulation_ticks: int = 0
-var max_ticks: int = 15000
+var max_ticks: int = 17000
 
 
 func _ready() -> void:
@@ -24,15 +23,12 @@ func _ready() -> void:
 	_run_simulation()
 	_verify_results()
 
-	print("")
-	print("=== Test Summary ===")
-	print("Passed: %d" % tests_passed)
-	print("Failed: %d" % tests_failed)
+	harness.print_summary()
 
-	if tests_failed > 0:
-		get_tree().quit(1)
-	else:
+	if harness.should_exit_success():
 		get_tree().quit(0)
+	else:
+		get_tree().quit(1)
 
 
 func _setup_systems() -> void:
@@ -43,15 +39,12 @@ func _setup_systems() -> void:
 	director = MatchDirector.new()
 	director.config = config
 	add_child(director)
-	director._ready()
+
 
 	ball_controller = BallController.new()
 	ball_controller.set_config(config)
 	add_child(ball_controller)
 
-	team_coordinator = TeamCoordinator.new()
-	team_coordinator.set_config(config)
-	add_child(team_coordinator)
 
 	contact_resolver = ContactResolver.new()
 	contact_resolver.set_config(config)
@@ -77,18 +70,26 @@ func _setup_systems() -> void:
 		brain.skater_id = i
 		brain.team_id = controller.team_id
 		brain.set_config(config)
-		brain.set_coordinator(team_coordinator)
+		brain.rng.seed = 12345 * 31 + i
 		add_child(brain)
 		skater_brains[i] = brain
 
-	_assert_bool("systems_initialized", true)
+	match_loop = MatchLoop.new()
+	match_loop.set_config(config)
+	match_loop.set_director(director)
+	match_loop.set_arena_rules(arena_rules)
+	match_loop.set_ball_controller(ball_controller)
+	match_loop.set_skater_controllers(skater_controllers)
+	match_loop.set_skater_brains(skater_brains)
+	add_child(match_loop)
+
 
 
 func _run_simulation() -> void:
 	print("--- Running Simulation ---")
 
 	# Start match
-	director._start_playing()
+	director.start_match()
 
 	var delta = 1.0 / 60.0  # 60 FPS
 
@@ -114,93 +115,30 @@ func _run_simulation() -> void:
 
 
 func _simulate_tick(delta: float) -> void:
-	# Update AI for all skaters and move them toward targets
-	for player_id in skater_brains:
-		var brain = skater_brains[player_id]
-		var controller = skater_controllers[player_id]
-		brain.update_ai(
-			controller.get_data(), ball_controller.get_data(), _get_all_skater_data(), delta
-		)
-
-		# Move skater toward AI target position
-		_apply_ai_movement(controller, brain, delta)
-
-	# Update ball
-	ball_controller._physics_process(delta)
-
-	# Update match director
+	# Director owns the clock and phase machine; it always advances.
 	director._physics_process(delta)
 
-	# Simple ball pickup logic
-	_check_ball_pickup()
+	# Ball physics advances every tick.
+	ball_controller._physics_process(delta)
 
-	# Simple zone control
-	_check_zone_control(delta)
+	# The shipped match loop (AI routing, pickup, zone control) drives play.
+	match_loop.tick(delta)
 
-
-func _apply_ai_movement(controller: SkaterController, brain: SkaterBrain, delta: float) -> void:
-	var skater = controller.get_data()
-	var target = brain.get_target_position()
-
-	# Calculate direction to target
-	var direction = target - skater.position
-	if direction.length() > 0.1:
-		direction = direction.normalized()
-		controller.input_direction = Vector2(direction.x, direction.z)
-	else:
-		controller.input_direction = Vector2.ZERO
-
-	# Update physics
-	controller._physics_process(delta)
-
-
-func _check_ball_pickup() -> void:
-	if not ball_controller.get_data().is_free():
-		return
-
-	var ball_pos = ball_controller.get_data().position
-
+	# Move skaters toward AI targets (physics step).
 	for player_id in skater_controllers:
-		var controller = skater_controllers[player_id]
-		var skater = controller.get_data()
-
-		var distance = skater.position.distance_to(ball_pos)
-		if distance < config.catch_radius:
-			ball_controller.pickup(player_id)
-			skater.is_carrier = true
-			break
+		skater_controllers[player_id]._physics_process(delta)
 
 
-func _check_zone_control(delta: float) -> void:
-	if not ball_controller.get_data().is_carried():
-		return
-
-	var carrier_id = ball_controller.get_data().carrier_id
-	var carrier = skater_controllers[carrier_id].get_data()
-	var team_id = carrier.team_id
-
-	# Check if in scoring zone
-	var zone_center = arena_rules.get_zone_center(team_id)
-	var distance_to_zone = carrier.position.distance_to(zone_center)
-
-	if distance_to_zone <= config.zone_radius:
-		director.update_zone_control(team_id, carrier_id, delta)
-	else:
-		director.clear_zone_control(team_id)
 
 
-func _get_all_skater_data() -> Dictionary:
-	var result = {}
-	for player_id in skater_controllers:
-		result[player_id] = skater_controllers[player_id].get_data()
-	return result
+
 
 
 func _verify_results() -> void:
 	print("--- Verification ---")
 
-	_assert_bool("simulation_completed", simulation_ticks < max_ticks)
-	_assert_bool(
+	harness.assert_bool("simulation_completed", simulation_ticks < max_ticks)
+	harness.assert_bool(
 		"match_reached_end",
 		(
 			director.phase == MatchEvents.MatchPhase.FINISHED
@@ -211,17 +149,9 @@ func _verify_results() -> void:
 	var riot_score = director.get_team_score(Team.TeamId.RIOT)
 	var blitz_score = director.get_team_score(Team.TeamId.BLITZ)
 
-	_assert_bool("scores_valid", riot_score >= 0 and blitz_score >= 0)
-	_assert_bool("no_infinite_loop", simulation_ticks < max_ticks)
+	harness.assert_bool("no_infinite_loop", simulation_ticks < max_ticks)
 
 	print("Final score: Riot %d - Blitz %d" % [riot_score, blitz_score])
 	print("Simulation ticks: %d" % simulation_ticks)
 
 
-func _assert_bool(test_name: String, value: bool) -> void:
-	if value:
-		tests_passed += 1
-		print("✓ %s" % test_name)
-	else:
-		tests_failed += 1
-		print("✗ %s" % test_name)

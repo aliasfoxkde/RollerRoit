@@ -7,10 +7,6 @@ extends Node3D
 ## The parent SkaterController drives position and facing (rotation.y); this
 ## node only builds geometry. Ink outlines via ToonMaterials for the comic look.
 
-const RIOT_PINK := Color("#FF2E91")
-const RIOT_DEEP := Color("#8F1459")
-const BLITZ_LIME := Color("#B7F52B")
-const BLITZ_DEEP := Color("#527D16")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
 const SKIN := Color("#E8B892")
@@ -18,18 +14,22 @@ const HAIR := Color("#2A2028")
 
 var skater_id: int = 0
 var team_id: int = 0
+var settings_manager: SettingsManager
 
 var _team_color: Color
 var _team_deep: Color
 
 
+func set_settings_manager(manager: SettingsManager) -> void:
+	settings_manager = manager
+
+
 func _ready() -> void:
-	if team_id == Team.TeamId.RIOT:
-		_team_color = RIOT_PINK
-		_team_deep = RIOT_DEEP
-	else:
-		_team_color = BLITZ_LIME
-		_team_deep = BLITZ_DEEP
+	var cb_mode := "none"
+	if settings_manager:
+		cb_mode = settings_manager.get_setting("colorblind_mode")
+	_team_color = Team.get_color_for_mode(team_id, cb_mode)
+	_team_deep = Team.get_deep_color_for_mode(team_id, cb_mode)
 	# Scale up for readability at gameplay distance (reference: characters
 	# read at quarter-screen height). 1.4 was too small; 1.8 matches the
 	# reference proportion where skaters dominate the frame.

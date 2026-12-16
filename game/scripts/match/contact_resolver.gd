@@ -22,8 +22,9 @@ func attempt_push(attacker: SkaterData, target: SkaterData) -> bool:
 		push_missed.emit(attacker.id)
 		return false
 
-	# Successful push
+	# Successful push: costs boost energy and sets the push cooldown.
 	_apply_knockback(target, attacker.position, attacker)
+	attacker.apply_boost_cost(config.push_energy_cost if config else 20.0)
 	attacker.push_cooldown = config.push_cooldown if config else 1.0
 	push_landed.emit(attacker.id, target.id)
 	return true

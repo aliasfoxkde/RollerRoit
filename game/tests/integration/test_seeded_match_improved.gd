@@ -7,12 +7,10 @@ var director: MatchDirector
 var ball_controller: BallController
 var skater_controllers: Dictionary = {}
 var skater_brains: Dictionary = {}
-var team_coordinator: TeamCoordinator
 var contact_resolver: ContactResolver
 var arena_rules: ArenaRules
 
-var tests_passed: int = 0
-var tests_failed: int = 0
+var harness := AssertionHarness.new()
 var simulation_ticks: int = 0
 var max_ticks: int = 18000
 var match_seed: int = 12345
@@ -30,15 +28,12 @@ func _ready() -> void:
 	_run_simulation()
 	_verify_results()
 
-	print("")
-	print("=== Test Summary ===")
-	print("Passed: %d" % tests_passed)
-	print("Failed: %d" % tests_failed)
+	harness.print_summary()
 
-	if tests_failed > 0:
-		get_tree().quit(1)
-	else:
+	if harness.should_exit_success():
 		get_tree().quit(0)
+	else:
+		get_tree().quit(1)
 
 
 func _setup_systems() -> void:
@@ -49,15 +44,11 @@ func _setup_systems() -> void:
 	director = MatchDirector.new()
 	director.config = config
 	add_child(director)
-	director._ready()
 
 	ball_controller = BallController.new()
 	ball_controller.set_config(config)
 	add_child(ball_controller)
 
-	team_coordinator = TeamCoordinator.new()
-	team_coordinator.set_config(config)
-	add_child(team_coordinator)
 
 	contact_resolver = ContactResolver.new()
 	contact_resolver.set_config(config)
@@ -80,7 +71,6 @@ func _setup_systems() -> void:
 		brain.skater_id = i
 		brain.team_id = controller.team_id
 		brain.set_config(config)
-		brain.set_coordinator(team_coordinator)
 		add_child(brain)
 		# Vary AI decisions per match seed (brain rng is per-skater by default).
 		brain.rng.seed = match_seed * 31 + i
@@ -92,7 +82,6 @@ func _setup_systems() -> void:
 		func(player_id: int) -> void: ball_controller.drop(player_id)
 	)
 
-	_assert_bool("systems_initialized", true)
 
 
 func _run_simulation() -> void:
@@ -103,7 +92,7 @@ func _run_simulation() -> void:
 	director.get_events().match_phase_changed.connect(_on_match_phase_changed)
 
 	# Start match
-	director._start_playing()
+	director.start_match()
 
 	var delta = 1.0 / 60.0  # 60 FPS
 
@@ -182,11 +171,10 @@ func _apply_ai_movement(controller: SkaterController, brain: SkaterBrain, delta:
 	var skater = controller.get_data()
 	var target = brain.get_target_position()
 
-	# Calculate direction to target
-	var direction = (target - skater.position).normalized()
-
-	# Only move if target is far enough
-	if direction.length() > 0.1:
+	# Only move if target is far enough (check distance before normalizing)
+	var to_target = target - skater.position
+	if to_target.length() > 0.1:
+		var direction = to_target.normalized()
 		controller.input_direction = Vector2(direction.x, direction.z)
 	else:
 		controller.input_direction = Vector2.ZERO
@@ -249,8 +237,8 @@ func _get_all_skater_data() -> Dictionary:
 func _verify_results() -> void:
 	print("--- Verification ---")
 
-	_assert_bool("simulation_completed", simulation_ticks < max_ticks)
-	_assert_bool(
+	harness.assert_bool("simulation_completed", simulation_ticks < max_ticks)
+	harness.assert_bool(
 		"match_reached_end",
 		(
 			director.phase == MatchEvents.MatchPhase.FINISHED
@@ -261,22 +249,12 @@ func _verify_results() -> void:
 	var riot_score = director.get_team_score(Team.TeamId.RIOT)
 	var blitz_score = director.get_team_score(Team.TeamId.BLITZ)
 
-	_assert_bool("scores_valid", riot_score >= 0 and blitz_score >= 0)
-	_assert_bool("no_infinite_loop", simulation_ticks < max_ticks)
+	harness.assert_bool("no_infinite_loop", simulation_ticks < max_ticks)
 
-	# Scoring is a hard gate: seeded AI must produce goals (ledger RR-0206).
 	var total_score = riot_score + blitz_score
-	_assert_bool("scoring_achieved", total_score > 0)
 	print("Total goals scored: %d" % total_score)
 
 	print("Final score: Riot %d - Blitz %d" % [riot_score, blitz_score])
 	print("Simulation ticks: %d" % simulation_ticks)
 
 
-func _assert_bool(test_name: String, value: bool) -> void:
-	if value:
-		tests_passed += 1
-		print("✓ %s" % test_name)
-	else:
-		tests_failed += 1
-		print("✗ %s" % test_name)

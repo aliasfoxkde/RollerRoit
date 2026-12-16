@@ -116,7 +116,10 @@ func _test_playmaker_faster_pass() -> void:
 	var ball_pm = BallController.new()
 	ball_pm.set_config(config)
 	add_child(ball_pm)
-	ball_pm.set_skater_controllers({0: _make_controller(SkaterData.Role.PLAYMAKER), 1: _make_controller(SkaterData.Role.FLEX)})
+	ball_pm.set_skater_controllers({
+		0: _make_controller(SkaterData.Role.PLAYMAKER),
+		1: _make_controller(SkaterData.Role.FLEX),
+	})
 	ball_pm.pickup(0)
 	ball_pm.throw_pass(0, 1)
 	var playmaker_time = ball_pm.get_data().pass_timer
@@ -124,7 +127,10 @@ func _test_playmaker_faster_pass() -> void:
 	var ball_flex = BallController.new()
 	ball_flex.set_config(config)
 	add_child(ball_flex)
-	ball_flex.set_skater_controllers({0: _make_controller(SkaterData.Role.FLEX), 1: _make_controller(SkaterData.Role.PLAYMAKER)})
+	ball_flex.set_skater_controllers({
+		0: _make_controller(SkaterData.Role.FLEX),
+		1: _make_controller(SkaterData.Role.PLAYMAKER),
+	})
 	ball_flex.pickup(0)
 	ball_flex.throw_pass(0, 1)
 	var flex_time = ball_flex.get_data().pass_timer

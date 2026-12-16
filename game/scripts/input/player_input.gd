@@ -32,8 +32,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	target_skater.input_direction = input_dir
 
-	# Boost using input action
-	target_skater.is_boosting = Input.is_action_pressed("boost")
+	# Boost using input action (route through controller API so boost_timer is set)
+	if Input.is_action_pressed("boost"):
+		target_skater.start_boost()
+	else:
+		target_skater.stop_boost()
 
 	# Power push (Q / left mouse) and quick pass (E / right mouse) via input map actions
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
