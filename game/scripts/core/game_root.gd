@@ -125,6 +125,7 @@ func _setup_ui() -> void:
 	hud = HudPresenter.new()
 	hud.set_match_director(match_director)
 	hud.set_settings_manager(settings_manager)
+	hud.set_ball_controller(ball_controller)
 	add_child(hud)
 	hud.minimap.arena_half_width = config.arena_half_width
 	hud.minimap.arena_half_length = config.arena_half_length

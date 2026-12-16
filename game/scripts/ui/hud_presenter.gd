@@ -22,6 +22,7 @@ const CB_PALETTES := {
 
 var match_director: MatchDirector
 var settings_manager: SettingsManager
+var ball_controller: BallController
 
 var riot_bug: Panel
 var blitz_bug: Panel
@@ -518,6 +519,10 @@ func set_settings_manager(manager: SettingsManager) -> void:
 	_apply_accessibility_settings()
 
 
+func set_ball_controller(controller: BallController) -> void:
+	ball_controller = controller
+
+
 func _apply_accessibility_settings() -> void:
 	if settings_manager == null:
 		return
@@ -586,7 +591,7 @@ func _process(_delta: float) -> void:
 			)
 		)
 	minimap.dots = dots
-	minimap.ball_pos = match_director.ball.position
+	minimap.ball_pos = ball_controller.get_data().position
 	minimap.queue_redraw()
 	boost_ring.queue_redraw()
 
