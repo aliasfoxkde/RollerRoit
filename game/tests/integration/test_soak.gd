@@ -168,13 +168,8 @@ func _run_single_match(seed: int) -> void:
 
 func _position_kickoff_lanes() -> void:
 	for i in range(10):
-		var team_id = 0 if i < 5 else 1
-		var spawn_z = (
-			-config.arena_half_length + 10.0
-			if team_id == Team.TeamId.RIOT
-			else config.arena_half_length - 10.0
-		)
-		var spawn = Vector3((i % 5 - 2) * 5.0, 0, spawn_z)
+		var team_id = Team.TeamId.RIOT if i < 5 else Team.TeamId.BLITZ
+		var spawn = ArenaRules.spawn_position(config, team_id, i % 5)
 		var controller = skater_controllers[i]
 		controller.global_position = spawn
 		controller.get_data().position = spawn

@@ -150,17 +150,11 @@ func _create_zone_marker(position: Vector3, radius: float, zone_name: String, co
 
 
 func _build_spawn_areas() -> void:
-	# Riot spawn (negative Z)
-	var riot_spawn_z = -config.arena_half_length + 10.0
 	for i in range(5):
-		var spawn_x = (i - 2) * 5.0
-		_create_spawn_marker(Vector3(spawn_x, 0.05, riot_spawn_z), "RiotSpawn%d" % i)
-
-	# Blitz spawn (positive Z)
-	var blitz_spawn_z = config.arena_half_length - 10.0
-	for i in range(5):
-		var spawn_x = (i - 2) * 5.0
-		_create_spawn_marker(Vector3(spawn_x, 0.05, blitz_spawn_z), "BlitzSpawn%d" % i)
+		var riot_pos = ArenaRules.spawn_position(config, Team.TeamId.RIOT, i)
+		_create_spawn_marker(Vector3(riot_pos.x, 0.05, riot_pos.z), "RiotSpawn%d" % i)
+		var blitz_pos = ArenaRules.spawn_position(config, Team.TeamId.BLITZ, i)
+		_create_spawn_marker(Vector3(blitz_pos.x, 0.05, blitz_pos.z), "BlitzSpawn%d" % i)
 
 
 func _create_spawn_marker(position: Vector3, marker_name: String) -> void:

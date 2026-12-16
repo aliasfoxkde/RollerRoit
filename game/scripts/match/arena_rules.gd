@@ -74,7 +74,12 @@ func get_zone_center(team_id: int) -> Vector3:
 func get_spawn_position(team_id: int, player_index: int) -> Vector3:
 	if not config:
 		return Vector3.ZERO
+	return spawn_position(config, team_id, player_index)
 
+
+## Single owner of kickoff spawn slots: game_root, MatchDirector reset,
+## greybox markers and tests all read this formula.
+static func spawn_position(config: GameConfig, team_id: int, player_index: int) -> Vector3:
 	var spawn_z = (
 		-config.arena_half_length + 10.0
 		if team_id == Team.TeamId.RIOT

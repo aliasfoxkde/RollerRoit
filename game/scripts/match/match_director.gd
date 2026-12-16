@@ -97,18 +97,12 @@ func _position_skaters_for_kickoff() -> void:
 	if not config:
 		return
 
-	var riot_spawn_z = -config.arena_half_length + 10.0
-	var blitz_spawn_z = config.arena_half_length - 10.0
-
 	for i in range(5):
 		var riot_skater = skaters[i]
 		var blitz_skater = skaters[i + 5]
 
-		var riot_x = (i - 2) * 5.0
-		var blitz_x = (i - 2) * 5.0
-
-		riot_skater.reset_for_kickoff(Vector3(riot_x, 0, riot_spawn_z))
-		blitz_skater.reset_for_kickoff(Vector3(blitz_x, 0, blitz_spawn_z))
+		riot_skater.reset_for_kickoff(ArenaRules.spawn_position(config, Team.TeamId.RIOT, i))
+		blitz_skater.reset_for_kickoff(ArenaRules.spawn_position(config, Team.TeamId.BLITZ, i))
 
 
 func _process_playing(delta: float) -> void:

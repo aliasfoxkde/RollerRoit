@@ -201,17 +201,9 @@ func _on_tutorial_completed() -> void:
 
 
 func _get_spawn_position(skater_id: int) -> Vector3:
-	var team_id = 0 if skater_id < 5 else 1
+	var team_id = Team.TeamId.RIOT if skater_id < 5 else Team.TeamId.BLITZ
 	var index_in_team = skater_id if skater_id < 5 else skater_id - 5
-
-	var z_offset = (
-		-config.zone_center_offset + config.zone_radius + 6.0
-		if team_id == Team.TeamId.RIOT
-		else config.zone_center_offset - config.zone_radius - 6.0
-	)
-	var x_offset = (index_in_team - 2) * 3.0
-
-	return Vector3(x_offset, 0, z_offset)
+	return arena_rules.get_spawn_position(team_id, index_in_team)
 
 
 func _connect_systems() -> void:
