@@ -93,7 +93,7 @@ func _run_simulation() -> void:
 	print("--- Running Simulation ---")
 
 	# Start match
-	director._start_playing()
+	director.start_match()
 
 	var delta = 1.0 / 60.0  # 60 FPS
 

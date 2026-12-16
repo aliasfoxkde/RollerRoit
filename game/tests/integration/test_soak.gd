@@ -148,7 +148,7 @@ func _run_single_match(seed: int) -> void:
 
 	_position_kickoff_lanes()
 	ball_controller.reset_ball()
-	director._start_playing()
+	director.start_match()
 
 	var ticks := 0
 	var match_start := Time.get_ticks_usec()

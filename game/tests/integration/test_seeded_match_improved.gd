@@ -97,7 +97,7 @@ func _run_simulation() -> void:
 	director.get_events().match_phase_changed.connect(_on_match_phase_changed)
 
 	# Start match
-	director._start_playing()
+	director.start_match()
 
 	var delta = 1.0 / 60.0  # 60 FPS
 

@@ -245,3 +245,8 @@ func get_match_timer() -> float:
 
 func get_phase() -> MatchEvents.MatchPhase:
 	return phase
+
+
+func start_match() -> void:
+	## Public wrapper for tests to skip kickoff countdown.
+	_start_playing()
