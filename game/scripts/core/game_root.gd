@@ -408,7 +408,11 @@ func _check_zone_control(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	# Countdown and post-whistle phases hold positions: no AI, no pickup.
-	if match_director.phase == MatchEvents.MatchPhase.PLAYING:
+	# Overtime runs the full loop so sudden-death zone control can be won.
+	if (
+		match_director.phase == MatchEvents.MatchPhase.PLAYING
+		or match_director.phase == MatchEvents.MatchPhase.OVERTIME
+	):
 		# Update AI for all skaters
 		for player_id in skater_brains:
 			var brain = skater_brains[player_id]
