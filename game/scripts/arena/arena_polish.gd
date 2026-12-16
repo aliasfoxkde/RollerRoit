@@ -12,19 +12,26 @@ const BLITZ := Color("#B7F52B")
 const CYAN := Color("#36D9F2")
 const CONCRETE := Color("#3B3835")
 const CONCRETE_DARK := Color("#262422")
+const CROWD_COLORS := [RIOT, BLITZ, CYAN, CHALK, Color("#FFB13D"), Color("#9B5DE5")]
 
-# Match the greybox arena extents (see GameConfig defaults).
-const ARENA_HALF_WIDTH := 30.0
-const ARENA_HALF_LENGTH := 45.0
+# Arena extents come from GameConfig via set_config(); defaults match config.
+var half_width: float = 30.0
+var half_length: float = 45.0
+var config: GameConfig
 
 # Crowd: one multimesh per palette color (body) + one ink head multimesh.
-const CROWD_COLORS := [RIOT, BLITZ, CYAN, CHALK, Color("#FFB13D"), Color("#9B5DE5")]
 var _body_meshes: Array[MultiMeshInstance3D] = []
 var _head_mesh: MultiMeshInstance3D
 var _crowd_base: Array[Vector3] = []
 var _crowd_phase: Array[float] = []
 var _crowd_color_at: Array[int] = []
 var _crowd_cursor_at: Array[int] = []
+
+
+func set_config(cfg: GameConfig) -> void:
+	config = cfg
+	half_width = cfg.arena_half_width
+	half_length = cfg.arena_half_length
 
 
 func _ready() -> void:
@@ -50,33 +57,33 @@ func _create_stands() -> void:
 		var out := 4.0 + t * tier_d
 		var mat := _concrete_mat() if t % 2 == 0 else _concrete_mat(CONCRETE_DARK)
 		# Long sides (east/west)
-		var side_len := ARENA_HALF_LENGTH * 2 + out * 2
-		_box(Vector3(tier_d, tier_h, side_len), Vector3(ARENA_HALF_WIDTH + out, y, 0), mat)
-		_box(Vector3(tier_d, tier_h, side_len), Vector3(-ARENA_HALF_WIDTH - out, y, 0), mat)
+		var side_len := half_length * 2 + out * 2
+		_box(Vector3(tier_d, tier_h, side_len), Vector3(half_width + out, y, 0), mat)
+		_box(Vector3(tier_d, tier_h, side_len), Vector3(-half_width - out, y, 0), mat)
 		# Short ends (north/south)
-		var end_len := ARENA_HALF_WIDTH * 2 + 2.0
-		_box(Vector3(end_len, tier_h, tier_d), Vector3(0, y, ARENA_HALF_LENGTH + out), mat)
-		_box(Vector3(end_len, tier_h, tier_d), Vector3(0, y, -ARENA_HALF_LENGTH - out), mat)
+		var end_len := half_width * 2 + 2.0
+		_box(Vector3(end_len, tier_h, tier_d), Vector3(0, y, half_length + out), mat)
+		_box(Vector3(end_len, tier_h, tier_d), Vector3(0, y, -half_length - out), mat)
 		# Neon trim strip on the inner face of every tier.
 		var trim := ToonMaterials.neon(CYAN if t % 2 == 0 else RIOT, 0.5)
 		_box(
 			Vector3(0.15, 0.12, side_len),
-			Vector3(ARENA_HALF_WIDTH + out - tier_d / 2.0, y + tier_h / 2.0, 0),
+			Vector3(half_width + out - tier_d / 2.0, y + tier_h / 2.0, 0),
 			trim
 		)
 		_box(
 			Vector3(0.15, 0.12, side_len),
-			Vector3(-ARENA_HALF_WIDTH - out + tier_d / 2.0, y + tier_h / 2.0, 0),
+			Vector3(-half_width - out + tier_d / 2.0, y + tier_h / 2.0, 0),
 			trim
 		)
 		_box(
 			Vector3(end_len, 0.12, 0.15),
-			Vector3(0, y + tier_h / 2.0, ARENA_HALF_LENGTH + out - tier_d / 2.0),
+			Vector3(0, y + tier_h / 2.0, half_length + out - tier_d / 2.0),
 			trim
 		)
 		_box(
 			Vector3(end_len, 0.12, 0.15),
-			Vector3(0, y + tier_h / 2.0, -(ARENA_HALF_LENGTH + out - tier_d / 2.0)),
+			Vector3(0, y + tier_h / 2.0, -(half_length + out - tier_d / 2.0)),
 			trim
 		)
 
@@ -123,10 +130,10 @@ func _create_crowd() -> void:
 	# Long sides (east/west): 8 rows x 80 per row (reference crowd is dense).
 	for side in [-1.0, 1.0]:
 		for row in range(8):
-			var x: float = side * (ARENA_HALF_WIDTH + 4.6 + row * 2.6)
+			var x: float = side * (half_width + 4.6 + row * 2.6)
 			var y: float = row * 1.2 + 0.5
 			for i in range(80):
-				var z := lerpf(-ARENA_HALF_LENGTH + 3.0, ARENA_HALF_LENGTH - 3.0, i / 79.0)
+				var z := lerpf(-half_length + 3.0, half_length - 3.0, i / 79.0)
 				positions.append(
 					Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6))
 				)
@@ -134,10 +141,10 @@ func _create_crowd() -> void:
 	# Short ends (north/south): 8 rows x 60 per row.
 	for side in [-1.0, 1.0]:
 		for row in range(8):
-			var z: float = side * (ARENA_HALF_LENGTH + 4.6 + row * 2.6)
+			var z: float = side * (half_length + 4.6 + row * 2.6)
 			var y: float = row * 1.2 + 0.5
 			for i in range(60):
-				var x := lerpf(-ARENA_HALF_WIDTH + 3.0, ARENA_HALF_WIDTH - 3.0, i / 59.0)
+				var x := lerpf(-half_width + 3.0, half_width - 3.0, i / 59.0)
 				positions.append(
 					Vector3(x + rng.randf_range(-0.6, 0.6), y, z + rng.randf_range(-0.6, 0.6))
 				)
@@ -201,23 +208,23 @@ func _create_crowd() -> void:
 
 func _create_billboards() -> void:
 	# Large "ROLLER RIOT" neon signs above the stands on both long sides.
-	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(ARENA_HALF_WIDTH + 16, 13, -20), -PI / 2.0)
-	_add_billboard("ROLLER\nRIOT", BLITZ, Vector3(ARENA_HALF_WIDTH + 16, 13, 20), -PI / 2.0)
-	_add_billboard("ROLLER\nRIOT", BLITZ, Vector3(-ARENA_HALF_WIDTH - 16, 13, -20), PI / 2.0)
-	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(-ARENA_HALF_WIDTH - 16, 13, 20), PI / 2.0)
+	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(half_width + 16, 13, -20), -PI / 2.0)
+	_add_billboard("ROLLER\nRIOT", BLITZ, Vector3(half_width + 16, 13, 20), -PI / 2.0)
+	_add_billboard("ROLLER\nRIOT", BLITZ, Vector3(-half_width - 16, 13, -20), PI / 2.0)
+	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(-half_width - 16, 13, 20), PI / 2.0)
 	# Team banners on side ends (avoid HUD clock overlap).
-	_add_billboard("RIOT", RIOT, Vector3(-ARENA_HALF_WIDTH - 10, 12, 0), PI / 2.0)
-	_add_billboard("BLITZ", BLITZ, Vector3(ARENA_HALF_WIDTH + 10, 12, 0), -PI / 2.0)
+	_add_billboard("RIOT", RIOT, Vector3(-half_width - 10, 12, 0), PI / 2.0)
+	_add_billboard("BLITZ", BLITZ, Vector3(half_width + 10, 12, 0), -PI / 2.0)
 	# Small sponsor boards ringing the track.
-	_add_billboard("RR", CYAN, Vector3(ARENA_HALF_WIDTH + 6, 4.5, -34), -PI / 2.0, 6.0, 2.4)
-	_add_billboard("RR", CHALK, Vector3(-ARENA_HALF_WIDTH - 6, 4.5, 34), PI / 2.0, 6.0, 2.4)
-	_add_billboard("5v5", BLITZ, Vector3(14, 4.5, -ARENA_HALF_LENGTH - 6), 0.0, 6.0, 2.4)
-	_add_billboard("5v5", RIOT, Vector3(-14, 4.5, ARENA_HALF_LENGTH + 6), PI, 6.0, 2.4)
+	_add_billboard("RR", CYAN, Vector3(half_width + 6, 4.5, -34), -PI / 2.0, 6.0, 2.4)
+	_add_billboard("RR", CHALK, Vector3(-half_width - 6, 4.5, 34), PI / 2.0, 6.0, 2.4)
+	_add_billboard("5v5", BLITZ, Vector3(14, 4.5, -half_length - 6), 0.0, 6.0, 2.4)
+	_add_billboard("5v5", RIOT, Vector3(-14, 4.5, half_length + 6), PI, 6.0, 2.4)
 	# Jumbotron screens at the corners.
-	_add_jumbotron(Vector3(ARENA_HALF_WIDTH + 10, 11, ARENA_HALF_LENGTH + 6))
-	_add_jumbotron(Vector3(-ARENA_HALF_WIDTH - 10, 11, -ARENA_HALF_LENGTH - 6))
+	_add_jumbotron(Vector3(half_width + 10, 11, half_length + 6))
+	_add_jumbotron(Vector3(-half_width - 10, 11, -half_length - 6))
 	# Huge center "ROLLER RIOT" screen above the north stand (reference hero).
-	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(0, 14, ARENA_HALF_LENGTH + 2), PI, 22.0, 9.0)
+	_add_billboard("ROLLER\nRIOT", RIOT, Vector3(0, 14, half_length + 2), PI, 22.0, 9.0)
 
 
 func _add_billboard(
@@ -308,7 +315,7 @@ func _add_jumbotron(pos: Vector3) -> void:
 func _create_floodlights() -> void:
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
-			var pos := Vector3(sx * (ARENA_HALF_WIDTH + 18), 0, sz * (ARENA_HALF_LENGTH + 14))
+			var pos := Vector3(sx * (half_width + 18), 0, sz * (half_length + 14))
 			var pole := _box(
 				Vector3(0.8, 22, 0.8),
 				pos + Vector3(0, 11, 0),
