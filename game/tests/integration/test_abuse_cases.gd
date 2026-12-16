@@ -18,7 +18,6 @@ func _ready() -> void:
 	director = MatchDirector.new()
 	director.config = config
 	add_child(director)
-	director._ready()
 
 	rules = ArenaRules.new()
 	rules.set_config(config)

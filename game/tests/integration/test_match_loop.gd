@@ -15,7 +15,6 @@ func _ready() -> void:
 	director = MatchDirector.new()
 	director.config = config
 	add_child(director)
-	director._ready()
 
 	_test_match_phases()
 	_test_scoring_flow()

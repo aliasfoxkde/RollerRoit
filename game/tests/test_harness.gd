@@ -103,7 +103,6 @@ func _test_scoring_rules() -> void:
 	var director = MatchDirector.new()
 	director.config = GameConfig.new()
 	add_child(director)
-	director._ready()
 
 	# Set phase to PLAYING so award_score works
 	director.phase = MatchEvents.MatchPhase.PLAYING
@@ -123,7 +122,6 @@ func _test_clock_rules() -> void:
 	var director = MatchDirector.new()
 	director.config = GameConfig.new()
 	add_child(director)
-	director._ready()
 
 	# Set phase to PLAYING and set timer
 	director.phase = MatchEvents.MatchPhase.PLAYING

@@ -49,7 +49,6 @@ func _setup_systems() -> void:
 	director = MatchDirector.new()
 	director.config = config
 	add_child(director)
-	director._ready()
 
 	ball_controller = BallController.new()
 	ball_controller.set_config(config)
