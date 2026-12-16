@@ -21,12 +21,12 @@
 | Seeded match improved | 6 | 6/6 |
 | Abuse cases | 23 | 23/23 |
 | Role balance | 50 | 50/50 |
-| Soak | 2 | 2/2 |
+| Soak | 3 | 3/3 |
 | Asset validator fixtures | 16 | 16/16 |
 | Sculta import | 21 | 21/21 |
 | Movement scenarios | 6 | 6/6 |
 | Tuning validator | 64 | 64/64 |
-| **Aggregate** | **183 tests + 64 tuning checks** | **all pass** |
+| **Aggregate** | **184 tests + 64 tuning checks** | **all pass** |
 
 ## Behavior-to-suite mapping
 
@@ -47,7 +47,7 @@
 ## Gaps
 
 1. **Visual regression** — fixed-seed screenshots exist as release evidence but are not asserted automatically in CI (no pixel-diff gate).
-2. **Performance percentiles** — soak covers memory stability; p50/p95/p99 frame-time gates are not automated.
+2. ~~Performance percentiles~~ — resolved 2026-12-16: soak now records per-tick times and asserts p50/p95/p99 with a p99 < 16 ms gate (60 FPS budget).
 3. **Line coverage** — not measurable in-engine; assertion density is the proxy.
 
 These gaps are recorded in the roadmap as future scope; they do not block the offline release.

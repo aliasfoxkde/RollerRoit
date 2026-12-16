@@ -25,13 +25,13 @@
 - Seeded match: 5/5; seeded match improved: 6/6.
 - Abuse cases: 23/23.
 - Role balance: 50/50.
-- Soak test: 2/2 (memory stable, all matches complete).
+- Soak test: 3/3 (memory stable, all matches complete, p99 tick time under 16 ms).
 - Asset validator fixtures: 16/16 (4 positive, 12 negative).
 - Sculta import suite: 21/21 (part counts, metric scale, Y-up axis, ground pivot, materials).
 - Movement scenarios: 6/6.
 - Tuning validator: 64/64.
 - Asset validator on real manifest: 8/8 entries pass; report + contact sheet generated.
-- Aggregate: 183/183 tests, 64/64 tuning checks.
+- Aggregate: 184/184 tests, 64/64 tuning checks.
 - Linting: gdlint clean (no problems found).
 - Security scan: aegis baseline established (5 findings in game/scripts, all false positives for game code).
 
