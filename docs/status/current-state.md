@@ -1,8 +1,8 @@
 # Current Repository State
 
-**Reconciled:** 2026-12-16 (fifth pass, release/v0.1.12)
+**Reconciled:** 2026-12-16 (sixth pass, release/v0.1.13)
 **Branch:** main (all feature branches merged and cleaned up)
-**Release:** v0.1.12 published (Win+Linux+Web) — https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.12
+**Release:** v0.1.13 published (Win+Linux+Web) — https://github.com/aliasfoxkde/RollerRoit/releases/tag/v0.1.13
 **Web build:** https://aliasfoxkde.github.io/RollerRoit/ (gh-pages, `app/` subdirectory)
 
 ## Present in repository
@@ -51,7 +51,8 @@
 - v0.1.10: published — CI lint job, pre-commit hook, aegis baseline, accessibility audit, coverage assessment, visual polish.
 - v0.1.11: published — arena build guard fix, formatting fixes.
 - v0.1.12: published — visual polish pass 6 (weighted crowd palette, face details, spiky hair, HUD overlap fixes).
-- gh-pages serves the v0.1.12 web build (landing + `app/` only); live `app/index.pck` byte-identical to the local build.
+- v0.1.13: published — reduced motion accessibility setting, soak performance percentiles (p99 < 16 ms gate), doc sync.
+- gh-pages serves the v0.1.13 web build (landing + `app/` only); live `app/index.pck` byte-identical to the local build.
 
 ## Open review leads
 - AI behavior and team coordination pass structural checks (seeded RNG shuffle, role assignment) and seeded matches produce scores; full-team tactical quality in live play is unproven.

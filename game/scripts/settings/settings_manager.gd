@@ -104,6 +104,7 @@ func reset_to_defaults() -> void:
 		"colorblind_mode": "none",
 		"ui_scale": 1.0,
 		"reduce_flashing": false,
+		"reduce_motion": false,
 		"high_contrast": false,
 		"tutorial_done": false
 	}
