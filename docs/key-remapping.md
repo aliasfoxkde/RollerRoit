@@ -32,7 +32,15 @@ Players can customize keyboard and controller bindings for all input actions.
 - Supports keyboard (physical keycodes) and controller (button/axis).
 
 ## Persistence
-Bindings are runtime-only (not saved to disk). Future: integrate with `SettingsManager` for persistence.
+Bindings are saved to `user://keybinds.cfg` via `SettingsManager.save_keybinds()`.
+Loaded on startup via `SettingsManager.load_keybinds()`.
+
+## Features
+- Multiple bindings per action (keyboard + mouse + joystick).
+- Joystick support: buttons and axes (left/right stick directions).
+- Reset to defaults button.
+- Right-click binding to remove.
+- "+" button to add additional bindings.
 
 ## Accessibility
 - Keyboard-only navigation supported.
