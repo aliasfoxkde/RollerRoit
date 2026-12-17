@@ -7,9 +7,13 @@ const PUCK := Color("#FF2E91")
 const PUCK_DEEP := Color("#8F1459")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
+const TRAIL_LENGTH := 8
+const TRAIL_INTERVAL := 0.03
 
 var ball_mesh: MeshInstance3D
 var _glow_ring: MeshInstance3D
+var _trail_timer := 0.0
+var _trail_positions: Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -72,3 +76,34 @@ func build_visuals() -> void:
 
 func update_position(position: Vector3) -> void:
 	global_position = position
+	# Motion trail at high speed (comic book effect).
+	_trail_timer += get_process_delta_time()
+	if _trail_timer > TRAIL_INTERVAL:
+		_trail_timer = 0.0
+		_trail_positions.append(position)
+		if _trail_positions.size() > TRAIL_LENGTH:
+			_trail_positions.pop_front()
+		_update_trail_visual()
+
+
+func _update_trail_visual() -> void:
+	# Remove old trail segments.
+	for child in get_children():
+		if child.name.begins_with("TrailSegment"):
+			child.queue_free()
+	# Draw new trail as fading segments.
+	for i in range(_trail_positions.size() - 1):
+		var seg := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		var start: Vector3 = _trail_positions[i]
+		var end: Vector3 = _trail_positions[i + 1]
+		var mid: Vector3 = (start + end) / 2.0
+		var length: float = start.distance_to(end)
+		mesh.size = Vector3(0.15, 0.15, length)
+		seg.mesh = mesh
+		seg.global_position = mid
+		seg.look_at(end, Vector3.UP)
+		var alpha := float(i) / float(_trail_positions.size())
+		seg.material_override = ToonMaterials.neon(Color(1, 1, 1, alpha * 0.5), 0.4)
+		seg.name = "TrailSegment%d" % i
+		add_child(seg)

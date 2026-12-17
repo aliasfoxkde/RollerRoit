@@ -18,6 +18,8 @@ var settings_manager: SettingsManager
 
 var _team_color: Color
 var _team_deep: Color
+var _speed_lines: Array[MeshInstance3D] = []
+var _speed_line_timer := 0.0
 
 
 func set_settings_manager(manager: SettingsManager) -> void:
@@ -215,6 +217,30 @@ func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vecto
 		# Bob up/down with a stride frequency tied to speed.
 		var bob := sin(Time.get_ticks_msec() * 0.01 * (1.0 + speed * 0.3)) * 0.03 * speed
 		position.y = bob
+		# Speed lines at high velocity (comic book motion effect).
+		if speed > 12.0:
+			_speed_line_timer += get_process_delta_time()
+			if _speed_line_timer > 0.05:
+				_speed_line_timer = 0.0
+				_emit_speed_line(velocity.normalized())
 	else:
 		rotation_degrees.x = 0.0
 		position.y = 0.0
+
+
+func _emit_speed_line(direction: Vector3) -> void:
+	# Brief chalk streak behind the skater (comic motion lines).
+	var line := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.05, 0.05, 1.2)
+	line.mesh = mesh
+	line.global_position = global_position - direction * 1.5 + Vector3(0, 1.0, 0)
+	line.material_override = ToonMaterials.neon(CHALK, 0.6)
+	get_parent().add_child(line)
+	_speed_lines.append(line)
+	# Auto-remove after brief lifetime.
+	get_tree().create_timer(0.15).timeout.connect(func():
+		if is_instance_valid(line):
+			line.queue_free()
+		_speed_lines.erase(line)
+	)
