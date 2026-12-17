@@ -32,6 +32,7 @@ var minimap: Minimap
 var banner_label: Label
 var banner_tween: Tween
 var combo_label: Label
+var momentum_bar: ProgressBar
 var _combo_count: int = 0
 var _combo_timer: float = 0.0
 
@@ -348,11 +349,12 @@ func _build() -> void:
 	card_box.add_theme_constant_override("separation", 6)
 	card.add_child(card_box)
 
-	# --- additional HUD polish: action icons, speed indicator, phase banner, combo ---
+	# --- additional HUD polish: action icons, speed indicator, phase banner, combo, momentum ---
 	_add_action_icons(root)
 	_add_speed_indicator(root)
 	_add_phase_banner(root)
 	_add_combo_counter(root)
+	_add_momentum_indicator(root)
 
 
 func _add_combo_counter(root: Control) -> void:
@@ -366,6 +368,37 @@ func _add_combo_counter(root: Control) -> void:
 	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	combo_label.visible = false
 	root.add_child(combo_label)
+
+
+func _add_momentum_indicator(root: Control) -> void:
+	# Momentum bar: bottom center, shows team momentum (-1.0 to 1.0).
+	var momentum_panel := _make_panel(INK, 0, 8)
+	momentum_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	momentum_panel.offset_left = -150.0
+	momentum_panel.offset_top = -80.0
+	momentum_panel.offset_right = 150.0
+	momentum_panel.offset_bottom = -50.0
+	root.add_child(momentum_panel)
+
+	var momentum_box := HBoxContainer.new()
+	momentum_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	momentum_box.offset_left = 10.0
+	momentum_box.offset_top = 8.0
+	momentum_box.offset_right = -10.0
+	momentum_box.offset_bottom = -8.0
+	momentum_box.add_theme_constant_override("separation", 8)
+	momentum_panel.add_child(momentum_box)
+
+	var momentum_label := _make_label("MOMENTUM", CHALK, 14)
+	momentum_box.add_child(momentum_label)
+
+	momentum_bar = ProgressBar.new()
+	momentum_bar.custom_minimum_size = Vector2(200, 16)
+	momentum_bar.min_value = -1.0
+	momentum_bar.max_value = 1.0
+	momentum_bar.step = 0.01
+	momentum_bar.show_percentage = false
+	momentum_box.add_child(momentum_bar)
 
 
 func _add_action_icons(root: Control) -> void:
@@ -592,6 +625,11 @@ func _process(delta: float) -> void:
 		if _combo_timer <= 0.0:
 			_combo_count = 0
 			combo_label.visible = false
+
+	# Update momentum bar (show player's team momentum).
+	if momentum_bar and match_director:
+		var player_team: int = match_director.skaters.get(0).team_id if match_director.skaters else Team.TeamId.RIOT
+		momentum_bar.value = match_director.get_momentum(player_team)
 
 	var dots: Array = []
 	for player_id in match_director.skaters:
