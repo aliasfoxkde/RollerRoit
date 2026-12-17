@@ -45,6 +45,12 @@ extends Resource
 @export var zone_radius: float = 8.0
 @export var zone_center_offset: float = 30.0
 
+@export_group("Visual Effects")
+@export_range(0.0, 1.0) var speed_line_threshold: float = 0.8  # Speed ratio for speed lines
+@export_range(0.0, 1.0) var ball_trail_threshold: float = 0.6  # Speed ratio for ball trail
+@export_range(0.1, 2.0) var impact_shake_scale: float = 1.0  # Camera shake intensity multiplier
+@export_range(0.0, 2.0) var combo_display_duration: float = 5.0  # Seconds to show combo counter
+
 
 func _init() -> void:
 	validate()
@@ -129,6 +135,15 @@ func validate() -> bool:
 				% [zone_center_offset, zone_radius, arena_half_length]
 			)
 		)
+		ok = false
+	# Visual Effects
+	if not _check_range("speed_line_threshold", speed_line_threshold, 0.0, 1.0):
+		ok = false
+	if not _check_range("ball_trail_threshold", ball_trail_threshold, 0.0, 1.0):
+		ok = false
+	if not _check_range("impact_shake_scale", impact_shake_scale, 0.1, 2.0):
+		ok = false
+	if not _check_range("combo_display_duration", combo_display_duration, 0.0, 10.0):
 		ok = false
 	return ok
 

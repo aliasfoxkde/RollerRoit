@@ -15,6 +15,7 @@ const HAIR := Color("#2A2028")
 var skater_id: int = 0
 var team_id: int = 0
 var settings_manager: SettingsManager
+var config: GameConfig
 
 var _team_color: Color
 var _team_deep: Color
@@ -24,6 +25,10 @@ var _speed_line_timer := 0.0
 
 func set_settings_manager(manager: SettingsManager) -> void:
 	settings_manager = manager
+
+
+func set_config(cfg: GameConfig) -> void:
+	config = cfg
 
 
 func _ready() -> void:
@@ -218,7 +223,10 @@ func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vecto
 		var bob := sin(Time.get_ticks_msec() * 0.01 * (1.0 + speed * 0.3)) * 0.03 * speed
 		position.y = bob
 		# Speed lines at high velocity (comic book motion effect).
-		if speed > 12.0:
+		var threshold := 12.0
+		if config:
+			threshold = config.top_speed * config.speed_line_threshold
+		if speed > threshold:
 			_speed_line_timer += get_process_delta_time()
 			if _speed_line_timer > 0.05:
 				_speed_line_timer = 0.0

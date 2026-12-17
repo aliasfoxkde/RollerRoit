@@ -133,6 +133,7 @@ func _setup_skaters() -> void:
 		visuals.skater_id = i
 		visuals.team_id = controller.team_id
 		visuals.set_settings_manager(settings_manager)
+		visuals.set_config(config)
 		controller.add_child(visuals)
 		skater_visuals[i] = visuals
 
@@ -142,6 +143,7 @@ func _setup_ui() -> void:
 	hud.set_match_director(match_director)
 	hud.set_settings_manager(settings_manager)
 	hud.set_ball_controller(ball_controller)
+	hud.set_config(config)
 	add_child(hud)
 	hud.minimap.arena_half_width = config.arena_half_width
 	hud.minimap.arena_half_length = config.arena_half_length
@@ -154,6 +156,7 @@ func _setup_ui() -> void:
 	chase_camera = ChaseCamera.new()
 	add_child(chase_camera)
 	chase_camera.set_settings_manager(settings_manager)
+	chase_camera.set_config(config)
 	# Camera follows player skater (id 0)
 	chase_camera.set_target(skater_controllers[0])
 	chase_camera.make_current()
