@@ -33,6 +33,11 @@ var target_player_id: int = -1
 var config: GameConfig
 var rng: RandomNumberGenerator
 
+# Personality traits (0.0 to 1.0) for varied AI behavior.
+var aggression: float = 0.5  # Likelihood to push/attack
+var supportiveness: float = 0.5  # Likelihood to support carrier
+var risk_tolerance: float = 0.5  # Willingness to take risky paths
+
 
 func _ready() -> void:
 	rng = RandomNumberGenerator.new()
@@ -42,6 +47,11 @@ func _ready() -> void:
 func set_config(cfg: GameConfig) -> void:
 	config = cfg
 	reaction_delay = cfg.ai_reaction_delay if cfg else 0.2
+	# Assign personality based on skater ID (deterministic variety).
+	rng.seed = skater_id * 1000 + 777
+	aggression = rng.randf_range(0.3, 0.8)
+	supportiveness = rng.randf_range(0.3, 0.8)
+	risk_tolerance = rng.randf_range(0.3, 0.8)
 
 
 func update_ai(skater: SkaterData, ball: BallData, all_skaters: Dictionary, delta: float) -> void:
@@ -140,9 +150,10 @@ func _process_carry(skater: SkaterData, _ball: BallData, all_skaters: Dictionary
 		)
 		target_position = enemy_zone_center
 
-	# Check if should pass
+	# Check if should pass (supportiveness trait influences pass frequency).
 	var nearest_teammate = _find_nearest_teammate(skater.id, all_skaters)
-	if nearest_teammate != -1 and rng.randf() < 0.3:  # 30% chance to pass
+	var pass_chance := 0.2 + supportiveness * 0.3  # 20-50% based on personality
+	if nearest_teammate != -1 and rng.randf() < pass_chance:
 		_set_state(AIState.PASS)
 		target_player_id = nearest_teammate
 
@@ -202,10 +213,12 @@ func _process_mark_opponent(skater: SkaterData, ball: BallData, all_skaters: Dic
 		_set_state(AIState.FIND_BALL)
 		return
 	target_position = target.position
-	# Push the carrier when in range to win the ball back.
+	# Push the carrier when in range (aggression trait influences push frequency).
 	var push_range = config.push_range
 	if skater.position.distance_to(target.position) <= push_range and skater.can_push():
-		push_requested.emit(skater_id, target_player_id)
+		# Aggressive AI pushes more often; passive AI waits.
+		if rng.randf() < aggression:
+			push_requested.emit(skater_id, target_player_id)
 
 
 func _process_intercept(skater: SkaterData, ball: BallData, _all_skaters: Dictionary) -> void:
