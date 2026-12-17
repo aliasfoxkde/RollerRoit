@@ -30,6 +30,9 @@ var boost_ring: BoostRing
 var minimap: Minimap
 var banner_label: Label
 var banner_tween: Tween
+var combo_label: Label
+var _combo_count: int = 0
+var _combo_timer: float = 0.0
 
 var _riot_color: Color = RIOT
 var _blitz_color: Color = BLITZ
@@ -340,10 +343,24 @@ func _build() -> void:
 	card_box.add_theme_constant_override("separation", 6)
 	card.add_child(card_box)
 
-	# --- additional HUD polish: action icons, speed indicator, phase banner ---
+	# --- additional HUD polish: action icons, speed indicator, phase banner, combo ---
 	_add_action_icons(root)
 	_add_speed_indicator(root)
 	_add_phase_banner(root)
+	_add_combo_counter(root)
+
+
+func _add_combo_counter(root: Control) -> void:
+	# Combo counter: top center, below clock (comic book "COMBO x3" style).
+	combo_label = _make_label("", RIOT, 32)
+	combo_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	combo_label.offset_left = -100.0
+	combo_label.offset_top = 120.0
+	combo_label.offset_right = 100.0
+	combo_label.offset_bottom = 160.0
+	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combo_label.visible = false
+	root.add_child(combo_label)
 
 
 func _add_action_icons(root: Control) -> void:
@@ -555,7 +572,7 @@ func _connect_events() -> void:
 	events.zone_control_progress.connect(_on_zone_progress)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if match_director == null or match_director.skaters.is_empty():
 		return
 	var player = match_director.skaters.get(0)
@@ -563,6 +580,13 @@ func _process(_delta: float) -> void:
 		speed_label.text = "%d KM/H" % int(player.velocity.length() * 3.6)
 		boost_ring.value = player.boost_meter / 100.0
 		boost_ring.get_meta("label").text = "%d%%" % int(player.boost_meter)
+
+	# Combo timer decay.
+	if _combo_count > 0:
+		_combo_timer -= delta
+		if _combo_timer <= 0.0:
+			_combo_count = 0
+			combo_label.visible = false
 
 	var dots: Array = []
 	for player_id in match_director.skaters:
@@ -593,6 +617,12 @@ func _on_score_changed(team_id: int, new_score: int) -> void:
 		score_blitz_chip.text = str(new_score)
 		_pulse(blitz_bug)
 	_show_banner("%s SCORE" % Team.TEAM_NAMES[team_id].to_upper(), _get_team_color(team_id))
+	# Combo: consecutive scores within 5 seconds.
+	_combo_count += 1
+	_combo_timer = 5.0
+	if _combo_count > 1:
+		combo_label.text = "COMBO x%d" % _combo_count
+		combo_label.visible = true
 
 
 func _on_timer_updated(remaining: float) -> void:
