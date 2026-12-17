@@ -20,21 +20,27 @@ var ball_visuals: BallVisuals
 var vfx_director: VfxDirector
 var audio_manager: AudioManager
 var player_input: PlayerInput
+var input_manager: InputManager
 var settings_manager: SettingsManager
 var tutorial: TutorialSystem
 var tutorial_panel: Panel
 var tutorial_label: Label
+var pause_overlay: CanvasLayer
+var key_remap_ui: KeyRemapUI
 var _polish_time := 0.0
 var _tutorial_started := false
+var _paused := false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_config()
 	_setup_systems()
 	_setup_arena()
 	_setup_skaters()
 	_setup_ui()
 	_setup_input()
+	_setup_pause_overlay()
 	_connect_systems()
 	_position_skaters()
 
@@ -45,6 +51,7 @@ func _setup_config() -> void:
 	settings_manager = SettingsManager.new()
 	add_child(settings_manager)
 	settings_manager.load_settings()
+	settings_manager.load_keybinds()
 	config.match_duration_seconds = settings_manager.get_setting("match_duration")
 	config.target_score = settings_manager.get_setting("target_score")
 	config.validate()
@@ -198,6 +205,66 @@ func _on_tutorial_completed() -> void:
 	tutorial_panel.visible = false
 	settings_manager.set_setting("tutorial_done", true)
 	settings_manager.save_settings()
+
+
+func _setup_pause_overlay() -> void:
+	input_manager = InputManager.new()
+	add_child(input_manager)
+
+	pause_overlay = CanvasLayer.new()
+	pause_overlay.layer = 10
+	pause_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(pause_overlay)
+
+	var panel := Panel.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = -300.0
+	panel.offset_top = -200.0
+	panel.offset_right = 300.0
+	panel.offset_bottom = 200.0
+	pause_overlay.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "Paused"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 32)
+	vbox.add_child(title)
+
+	var resume_btn := Button.new()
+	resume_btn.text = "Resume"
+	resume_btn.pressed.connect(_toggle_pause)
+	vbox.add_child(resume_btn)
+
+	var controls_btn := Button.new()
+	controls_btn.text = "Controls"
+	controls_btn.pressed.connect(_show_controls)
+	vbox.add_child(controls_btn)
+
+	key_remap_ui = KeyRemapUI.new()
+	key_remap_ui.visible = false
+	key_remap_ui.remap_completed.connect(_on_remap_completed)
+	pause_overlay.add_child(key_remap_ui)
+
+	pause_overlay.visible = false
+
+
+func _toggle_pause() -> void:
+	_paused = not _paused
+	pause_overlay.visible = _paused
+	get_tree().paused = _paused
+
+
+func _show_controls() -> void:
+	key_remap_ui.visible = not key_remap_ui.visible
+
+
+func _on_remap_completed(_action: String, _event: InputEvent) -> void:
+	settings_manager.save_keybinds()
 
 
 func _get_spawn_position(skater_id: int) -> Vector3:
@@ -370,7 +437,15 @@ func _on_match_phase_changed(new_phase: int) -> void:
 			tutorial.start_tutorial()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		_toggle_pause()
+		get_viewport().set_input_as_handled()
+
+
 func _process(delta: float) -> void:
+	if _paused:
+		return
 	# Countdown and post-whistle phases hold positions: no AI, no pickup.
 	# Overtime runs the full loop so sudden-death zone control can be won.
 	match_loop.tick(delta)

@@ -1,17 +1,42 @@
 class_name KeyRemapUI
 extends Control
 ## Key remapping UI for input actions.
-## Allows players to customize keyboard/controller bindings.
+## Supports keyboard, mouse, and joystick (buttons + axes).
+## Multiple bindings per action; reset to defaults available.
 
-signal remap_completed(action: String, new_key: int)
+signal remap_completed(action: String, event: InputEvent)
 
 const INPUT_ACTIONS := [
 	"move_forward", "move_back", "move_left", "move_right",
 	"power_push", "quick_pass", "trick", "boost", "switch_player", "pause"
 ]
 
+# Default bindings matching project.godot input map.
+const DEFAULTS := {
+	"move_forward": [{"type": "key", "physical_keycode": 87}, {"type": "joypad_motion", "axis": 1, "axis_value": -1.0}],
+	"move_back": [{"type": "key", "physical_keycode": 83}, {"type": "joypad_motion", "axis": 1, "axis_value": 1.0}],
+	"move_left": [{"type": "key", "physical_keycode": 65}, {"type": "joypad_motion", "axis": 0, "axis_value": -1.0}],
+	"move_right": [{"type": "key", "physical_keycode": 68}, {"type": "joypad_motion", "axis": 0, "axis_value": 1.0}],
+	"power_push": [
+		{"type": "key", "physical_keycode": 81},
+		{"type": "mouse_button", "button_index": 1},
+		{"type": "joypad_button", "button_index": 4}
+	],
+	"quick_pass": [
+		{"type": "key", "physical_keycode": 69},
+		{"type": "joypad_button", "button_index": 5},
+		{"type": "mouse_button", "button_index": 2}
+	],
+	"trick": [{"type": "key", "physical_keycode": 32}, {"type": "joypad_button", "button_index": 3}],
+	"boost": [{"type": "key", "physical_keycode": 4194325}, {"type": "joypad_button", "button_index": 0}],
+	"switch_player": [{"type": "key", "physical_keycode": 4194306}],
+	"pause": [{"type": "key", "physical_keycode": 4194305}, {"type": "joypad_button", "button_index": 6}],
+}
+
 var _current_action := ""
-var _remap_button: Button
+var _current_binding_index := -1
+var _binding_buttons: Dictionary = {}  # action -> Array of Buttons
+var _action_rows: Dictionary = {}  # action -> HBoxContainer
 
 
 func _ready() -> void:
@@ -19,72 +44,170 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(scroll)
+
 	var vbox := VBoxContainer.new()
-	add_child(vbox)
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(vbox)
 
 	var title := Label.new()
 	title.text = "Key Bindings"
+	title.add_theme_font_size_override("font_size", 24)
 	vbox.add_child(title)
 
 	for action in INPUT_ACTIONS:
-		var hbox := HBoxContainer.new()
-		vbox.add_child(hbox)
+		var row := HBoxContainer.new()
+		vbox.add_child(row)
+		_action_rows[action] = row
 
 		var label := Label.new()
 		label.text = action.replace("_", " ").capitalize()
-		hbox.add_child(label)
+		label.custom_minimum_size = Vector2(150, 0)
+		row.add_child(label)
 
-		var button := Button.new()
-		button.text = _get_key_name(action)
-		button.pressed.connect(_on_remap_pressed.bind(action, button))
-		hbox.add_child(button)
+		var bindings_box := HBoxContainer.new()
+		bindings_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(bindings_box)
+		_binding_buttons[action] = []
+
+		_refresh_binding_buttons(action)
+
+		var add_btn := Button.new()
+		add_btn.text = "+"
+		add_btn.tooltip_text = "Add binding"
+		add_btn.pressed.connect(_on_add_binding.bind(action))
+		row.add_child(add_btn)
+
+	var reset_btn := Button.new()
+	reset_btn.text = "Reset All to Defaults"
+	reset_btn.pressed.connect(_on_reset_all)
+	vbox.add_child(reset_btn)
 
 
-func _get_key_name(action: String) -> String:
+func _refresh_binding_buttons(action: String) -> void:
+	var bindings_box: HBoxContainer = _action_rows[action].get_child(1)
+	for child in bindings_box.get_children():
+		child.queue_free()
+
 	var events := InputMap.action_get_events(action)
-	if events.is_empty():
-		return "None"
+	var buttons: Array = _binding_buttons[action]
+	buttons.clear()
 
-	var event := events[0]
+	for i in range(events.size()):
+		var btn := Button.new()
+		btn.text = _event_to_string(events[i])
+		btn.pressed.connect(_on_remap_pressed.bind(action, i, btn))
+		btn.tooltip_text = "Click to rebind, right-click to remove"
+		btn.gui_input.connect(_on_binding_gui_input.bind(action, i))
+		bindings_box.add_child(btn)
+		buttons.append(btn)
+
+
+func _event_to_string(event: InputEvent) -> String:
 	if event is InputEventKey:
 		return OS.get_keycode_string(event.physical_keycode)
 	if event is InputEventJoypadButton:
 		return "Button %d" % event.button_index
 	if event is InputEventJoypadMotion:
-		return "Axis %d" % event.axis
-
+		var axis_name := "Left Stick" if event.axis == 0 else "Right Stick"
+		var direction := "+" if event.axis_value > 0 else "-"
+		return "%s %s" % [axis_name, direction]
+	if event is InputEventMouseButton:
+		return "Mouse %d" % event.button_index
 	return "Unknown"
 
 
-func _on_remap_pressed(action: String, button: Button) -> void:
+func _on_remap_pressed(action: String, binding_index: int, button: Button) -> void:
 	_current_action = action
-	_remap_button = button
+	_current_binding_index = binding_index
 	button.text = "Press key..."
+
+
+func _on_binding_gui_input(event: InputEvent, action: String, binding_index: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		_remove_binding(action, binding_index)
+
+
+func _on_add_binding(action: String) -> void:
+	var events := InputMap.action_get_events(action)
+	# Add a placeholder key event, then immediately enter remap mode.
+	var placeholder := InputEventKey.new()
+	placeholder.physical_keycode = 0
+	InputMap.action_add_event(action, placeholder)
+	_refresh_binding_buttons(action)
+	_on_remap_pressed(action, events.size(), _binding_buttons[action][-1])
+
+
+func _remove_binding(action: String, binding_index: int) -> void:
+	var events := InputMap.action_get_events(action)
+	if binding_index < events.size():
+		InputMap.action_erase_event(action, events[binding_index])
+	_refresh_binding_buttons(action)
+
+
+func _on_reset_all() -> void:
+	for action in INPUT_ACTIONS:
+		InputMap.action_erase_events(action)
+		for data in DEFAULTS[action]:
+			var event := _data_to_event(data)
+			if event != null:
+				InputMap.action_add_event(action, event)
+		_refresh_binding_buttons(action)
+
+
+func _data_to_event(data: Dictionary) -> InputEvent:
+	match data.get("type", ""):
+		"key":
+			var event := InputEventKey.new()
+			event.physical_keycode = data.get("physical_keycode", 0)
+			return event
+		"joypad_button":
+			var event := InputEventJoypadButton.new()
+			event.button_index = data.get("button_index", 0)
+			return event
+		"joypad_motion":
+			var event := InputEventJoypadMotion.new()
+			event.axis = data.get("axis", 0)
+			event.axis_value = data.get("axis_value", 0.0)
+			return event
+		"mouse_button":
+			var event := InputEventMouseButton.new()
+			event.button_index = data.get("button_index", 0)
+			return event
+	return null
 
 
 func _input(event: InputEvent) -> void:
 	if _current_action == "":
 		return
 
+	var captured: InputEvent = null
 	if event is InputEventKey and event.pressed:
-		_remap_action(_current_action, event.physical_keycode)
-		_remap_button.text = OS.get_keycode_string(event.physical_keycode)
-		_current_action = ""
-		_remap_button = null
-		remap_completed.emit(_current_action, event.physical_keycode)
-	if event is InputEventJoypadButton and event.pressed:
-		_remap_action(_current_action, event.button_index)
-		_remap_button.text = "Button %d" % event.button_index
-		_current_action = ""
-		_remap_button = null
-		remap_completed.emit(_current_action, event.button_index)
+		captured = InputEventKey.new()
+		captured.physical_keycode = event.physical_keycode
+	elif event is InputEventJoypadButton and event.pressed:
+		captured = InputEventJoypadButton.new()
+		captured.button_index = event.button_index
+	elif event is InputEventJoypadMotion:
+		captured = InputEventJoypadMotion.new()
+		captured.axis = event.axis
+		captured.axis_value = event.axis_value
+	elif event is InputEventMouseButton and event.pressed:
+		captured = InputEventMouseButton.new()
+		captured.button_index = event.button_index
 
+	if captured == null:
+		return
 
-func _remap_action(action: String, key: int) -> void:
-	# Remove existing bindings
-	InputMap.action_erase_events(action)
+	# Replace the binding at the captured index.
+	var events := InputMap.action_get_events(_current_action)
+	if _current_binding_index < events.size():
+		InputMap.action_erase_event(_current_action, events[_current_binding_index])
+	InputMap.action_add_event(_current_action, captured)
 
-	# Add new binding
-	var event := InputEventKey.new()
-	event.physical_keycode = key
-	InputMap.action_add_event(action, event)
+	_refresh_binding_buttons(_current_action)
+	remap_completed.emit(_current_action, captured)
+	_current_action = ""
+	_current_binding_index = -1

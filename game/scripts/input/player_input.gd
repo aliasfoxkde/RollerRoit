@@ -19,17 +19,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not target_skater:
 		return
 
-	# Movement using input actions
-	var input_dir = Vector2.ZERO
-	if Input.is_action_pressed("move_forward"):
-		input_dir.y -= 1
-	if Input.is_action_pressed("move_back"):
-		input_dir.y += 1
-	if Input.is_action_pressed("move_left"):
-		input_dir.x -= 1
-	if Input.is_action_pressed("move_right"):
-		input_dir.x += 1
-
+	# Movement using input actions (analog: joystick axes + keyboard)
+	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	target_skater.input_direction = input_dir
 
 	# Boost using input action (route through controller API so boost_timer is set)

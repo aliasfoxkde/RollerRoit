@@ -159,6 +159,22 @@
       "kind": "pattern",
       "fingerprint": "hardcoded-ip:game/scripts/network/network_test.gd:22:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
       "stable_id": "aegis-0ad626a5feb179d88d1cc2a5db6427f1699a103ee27b00229994731948cf331c"
+    },
+    {
+      "fingerprint": "go-replace-directive:game/scripts/ui/key_remap_ui.gd:204:71b576825729865e5a6fb2bddc6442f4d53f6a9de700a3907c7a06875e58f064",
+      "pattern": "go-replace-directive",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/ui/key_remap_ui.gd",
+        "line": 204,
+        "column": 4
+      },
+      "description": "Go replace directive detected",
+      "reference": "https://owasp.org/www-community/attacks/Go_replace_directive",
+      "tags": [],
+      "kind": "pattern",
+      "stable_id": "aegis-1d052bda6c4c34729ddb0f5742b796bc2b343d42cdd2a2d5f6a46dd56d8e361e"
     }
   ],
   "stats": {

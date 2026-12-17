@@ -4,6 +4,11 @@ extends Node
 
 signal setting_changed(key: String, value: Variant)
 
+const KEYBIND_ACTIONS := [
+	"move_forward", "move_back", "move_left", "move_right",
+	"power_push", "quick_pass", "trick", "boost", "switch_player", "pause"
+]
+
 var settings: Dictionary = {
 	# Video
 	"fullscreen": false,
@@ -84,3 +89,63 @@ func load_settings(path: String = "user://settings.cfg") -> void:
 			if config.has_section_key("settings", key):
 				settings[key] = config.get_value("settings", key)
 				_apply_setting(key, settings[key])
+
+
+func save_keybinds(path: String = "user://keybinds.cfg") -> void:
+	var config := ConfigFile.new()
+	for action in KEYBIND_ACTIONS:
+		var events := InputMap.action_get_events(action)
+		var serialized: Array = []
+		for event in events:
+			serialized.append(_serialize_event(event))
+		config.set_value("keybinds", action, serialized)
+	config.save(path)
+
+
+func load_keybinds(path: String = "user://keybinds.cfg") -> void:
+	var config := ConfigFile.new()
+	if config.load(path) != OK:
+		return
+	for action in KEYBIND_ACTIONS:
+		if not config.has_section_key("keybinds", action):
+			continue
+		var serialized: Array = config.get_value("keybinds", action)
+		InputMap.action_erase_events(action)
+		for data in serialized:
+			var event := _deserialize_event(data)
+			if event != null:
+				InputMap.action_add_event(action, event)
+
+
+func _serialize_event(event: InputEvent) -> Dictionary:
+	if event is InputEventKey:
+		return {"type": "key", "physical_keycode": event.physical_keycode}
+	if event is InputEventJoypadButton:
+		return {"type": "joypad_button", "button_index": event.button_index}
+	if event is InputEventJoypadMotion:
+		return {"type": "joypad_motion", "axis": event.axis, "axis_value": event.axis_value}
+	if event is InputEventMouseButton:
+		return {"type": "mouse_button", "button_index": event.button_index}
+	return {}
+
+
+func _deserialize_event(data: Dictionary) -> InputEvent:
+	match data.get("type", ""):
+		"key":
+			var event := InputEventKey.new()
+			event.physical_keycode = data.get("physical_keycode", 0)
+			return event
+		"joypad_button":
+			var event := InputEventJoypadButton.new()
+			event.button_index = data.get("button_index", 0)
+			return event
+		"joypad_motion":
+			var event := InputEventJoypadMotion.new()
+			event.axis = data.get("axis", 0)
+			event.axis_value = data.get("axis_value", 0.0)
+			return event
+		"mouse_button":
+			var event := InputEventMouseButton.new()
+			event.button_index = data.get("button_index", 0)
+			return event
+	return null
