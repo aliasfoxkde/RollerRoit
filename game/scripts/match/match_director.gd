@@ -26,6 +26,10 @@ var skaters: Dictionary = {}  # int -> SkaterData
 var zone_progress: Dictionary = {}  # team_id -> float (0..1)
 var zone_controller: Dictionary = {}  # team_id -> int (player_id or -1)
 
+# Momentum system: tracks team momentum from recent events.
+var momentum: Dictionary = {}  # team_id -> float (-1.0 to 1.0)
+var momentum_decay: float = 0.3  # Momentum decays over time
+
 var _events: MatchEvents
 
 
@@ -35,11 +39,17 @@ func _ready() -> void:
 	rng.seed = 12345
 	kickoff_timer = config.kickoff_countdown
 	match_timer = config.match_duration_seconds
+	momentum[Team.TeamId.RIOT] = 0.0
+	momentum[Team.TeamId.BLITZ] = 0.0
 	_setup_teams()
 	_setup_zone_tracking()
 
 
 func _physics_process(delta: float) -> void:
+	# Decay momentum over time.
+	for team_id in momentum:
+		momentum[team_id] = move_toward(momentum[team_id], 0.0, momentum_decay * delta)
+
 	match phase:
 		MatchEvents.MatchPhase.KICKOFF:
 			_process_kickoff(delta)
@@ -173,6 +183,11 @@ func award_score(team_id: int) -> void:
 	team.increment_score()
 	_events.score_changed.emit(team_id, team.score)
 
+	# Scoring shifts momentum toward the scoring team.
+	var other_team := Team.TeamId.BLITZ if team_id == Team.TeamId.RIOT else Team.TeamId.RIOT
+	momentum[team_id] = clamp(momentum[team_id] + 0.5, -1.0, 1.0)
+	momentum[other_team] = clamp(momentum[other_team] - 0.3, -1.0, 1.0)
+
 	# Sudden death: first overtime score ends the match.
 	if phase == MatchEvents.MatchPhase.OVERTIME:
 		_finish_match()
@@ -208,6 +223,8 @@ func update_zone_control(team_id: int, player_id: int, delta: float) -> void:
 
 	# Update progress
 	zone_progress[team_id] += delta / config.zone_hold_duration
+	# Zone control shifts momentum toward the controlling team.
+	momentum[team_id] = clamp(momentum[team_id] + 0.1 * delta, -1.0, 1.0)
 
 	_events.zone_control_progress.emit(team_id, zone_progress[team_id])
 
@@ -227,6 +244,10 @@ func clear_zone_control(team_id: int) -> void:
 
 func get_events() -> MatchEvents:
 	return _events
+
+
+func get_momentum(team_id: int) -> float:
+	return momentum.get(team_id, 0.0)
 
 
 func get_team_score(team_id: int) -> int:
