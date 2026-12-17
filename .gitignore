@@ -8,6 +8,9 @@ build/
 dist/
 export/
 
+# Visual regression diff artifacts (regenerated on each compare run)
+assets/reports/visual-diff/
+
 # Web build artifacts (generated into build/web/; not tracked at repo root)
 /index.pck
 /index.js
