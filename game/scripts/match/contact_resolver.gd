@@ -5,6 +5,7 @@ extends Node
 signal push_landed(attacker_id: int, target_id: int)
 signal push_missed(attacker_id: int)
 signal carrier_dropped(player_id: int)
+signal impact_shake_requested(intensity: float)
 
 var config: GameConfig
 
@@ -27,6 +28,7 @@ func attempt_push(attacker: SkaterData, target: SkaterData) -> bool:
 	attacker.apply_boost_cost(config.push_energy_cost)
 	attacker.push_cooldown = config.push_cooldown
 	push_landed.emit(attacker.id, target.id)
+	impact_shake_requested.emit(0.8)
 	return true
 
 

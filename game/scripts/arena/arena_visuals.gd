@@ -8,8 +8,8 @@ const RIOT_PINK := Color("#FF2E91")
 const RIOT_DEEP := Color("#8F1459")
 const BLITZ_LIME := Color("#B7F52B")
 const BLITZ_DEEP := Color("#527D16")
-const ASPHALT := Color("#25262D")
-const CONCRETE := Color("#B9B4AA")
+const ASPHALT := Color("#3A3B45")
+const CONCRETE := Color("#C9C4BA")
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
 const CYAN := Color("#36D9F2")
@@ -54,9 +54,9 @@ func build_arena() -> void:
 	var hw := config.arena_half_width
 	var hl := config.arena_half_length
 
-	# Reference floor is a flat dark charcoal mass (no shading gradient):
-	# unshaded ink keeps the painted markings the only bright elements.
-	_floor_mat = ToonMaterials.ink(ASPHALT)
+	# Lit cel-shaded track: the concept arena is a bright daytime stadium, so
+	# the floor takes the key light (toon bands) instead of flat unshaded ink.
+	_floor_mat = ToonMaterials.toon(ASPHALT, 3.0, 0.10)
 	_build_floor(hw, hl)
 	_build_markings(hw, hl)
 	_build_zones()
@@ -372,7 +372,7 @@ func _setup_lighting() -> void:
 	# Bright daytime key light with shadows for readable cel-style contrast.
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-50, -35, 0)
-	key.light_energy = 1.1
+	key.light_energy = 1.5
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 200.0
 	add_child(key)
@@ -380,7 +380,7 @@ func _setup_lighting() -> void:
 	# Soft cool fill from the opposite side.
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-30, 145, 0)
-	fill.light_energy = 0.35
+	fill.light_energy = 0.5
 	add_child(fill)
 
 	var env := Environment.new()
@@ -395,7 +395,7 @@ func _setup_lighting() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.0
+	env.ambient_light_energy = 1.25
 	# Light haze only: reference sky stays saturated blue to the horizon.
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.5, 0.7, 0.9)

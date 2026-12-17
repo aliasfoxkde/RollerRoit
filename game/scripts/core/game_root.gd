@@ -30,6 +30,8 @@ var key_remap_ui: KeyRemapUI
 var _polish_time := 0.0
 var _tutorial_started := false
 var _paused := false
+var _impact_shake_pending: bool = false
+var _impact_shake_intensity: float = 1.0
 
 
 func _ready() -> void:
@@ -237,11 +239,13 @@ func _setup_pause_overlay() -> void:
 
 	var resume_btn := Button.new()
 	resume_btn.text = "Resume"
+	resume_btn.focus_mode = Control.FOCUS_ALL
 	resume_btn.pressed.connect(_toggle_pause)
 	vbox.add_child(resume_btn)
 
 	var controls_btn := Button.new()
 	controls_btn.text = "Controls"
+	controls_btn.focus_mode = Control.FOCUS_ALL
 	controls_btn.pressed.connect(_show_controls)
 	vbox.add_child(controls_btn)
 
@@ -313,6 +317,7 @@ func _connect_audio_events() -> void:
 
 	# Connect contact events
 	contact_resolver.push_landed.connect(_on_push_landed_audio)
+	contact_resolver.impact_shake_requested.connect(_on_impact_shake)
 
 
 func _on_score_audio(_team_id: int, _new_score: int) -> void:
@@ -330,6 +335,11 @@ func _on_ball_caught_audio(_player_id: int) -> void:
 
 func _on_ball_dropped_audio(_player_id: int) -> void:
 	audio_manager.play_sfx("catch", Vector3.ZERO)
+
+
+func _on_impact_shake(intensity: float) -> void:
+	_impact_shake_pending = true
+	_impact_shake_intensity = intensity
 
 
 func _on_push_landed_audio(_attacker_id: int, _target_id: int) -> void:
@@ -457,6 +467,12 @@ func _process(delta: float) -> void:
 		visuals.update_visuals(
 			controller.global_position, controller.data.facing, controller.data.velocity
 		)
+
+	# Camera shake on impacts
+	if chase_camera and _impact_shake_pending:
+		chase_camera.trigger_shake(_impact_shake_intensity)
+		_impact_shake_pending = false
+		_impact_shake_intensity = 1.0
 
 	# Update ball visual
 	var ball_data = ball_controller.get_data()
