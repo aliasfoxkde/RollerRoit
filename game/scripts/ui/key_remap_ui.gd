@@ -77,11 +77,13 @@ func _build_ui() -> void:
 		var add_btn := Button.new()
 		add_btn.text = "+"
 		add_btn.tooltip_text = "Add binding"
+		add_btn.focus_mode = Control.FOCUS_ALL
 		add_btn.pressed.connect(_on_add_binding.bind(action))
 		row.add_child(add_btn)
 
 	var reset_btn := Button.new()
 	reset_btn.text = "Reset All to Defaults"
+	reset_btn.focus_mode = Control.FOCUS_ALL
 	reset_btn.pressed.connect(_on_reset_all)
 	vbox.add_child(reset_btn)
 
@@ -98,6 +100,7 @@ func _refresh_binding_buttons(action: String) -> void:
 	for i in range(events.size()):
 		var btn := Button.new()
 		btn.text = _event_to_string(events[i])
+		btn.focus_mode = Control.FOCUS_ALL
 		btn.pressed.connect(_on_remap_pressed.bind(action, i, btn))
 		btn.tooltip_text = "Click to rebind, right-click to remove"
 		btn.gui_input.connect(_on_binding_gui_input.bind(action, i))

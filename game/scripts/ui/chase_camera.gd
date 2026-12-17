@@ -8,10 +8,15 @@ extends Camera3D
 @export var damping: float = 5.0
 @export var look_ahead: float = 8.0
 @export var field_of_view: float = 75.0
+@export var fov_kick_amount: float = 8.0
+@export var shake_intensity: float = 0.15
 
 var _current_position: Vector3
 var _current_target: Vector3
 var _settings_manager: SettingsManager
+var _shake_time: float = 0.0
+var _shake_intensity: float = 1.0
+var _shake_offset: Vector3 = Vector3.ZERO
 
 
 func set_settings_manager(manager: SettingsManager) -> void:
@@ -39,8 +44,33 @@ func _process(delta: float) -> void:
 	_current_position = _current_position.lerp(desired_position, effective_damping * delta)
 	_current_target = _current_target.lerp(look_at_pos, effective_damping * delta)
 
-	global_position = _current_position
+	# Camera shake on impacts (decays over time; disabled under reduce motion)
+	if _shake_time > 0.0:
+		_shake_time -= delta
+		if reduce_motion:
+			_shake_offset = Vector3.ZERO
+		else:
+			var shake_amount = shake_intensity * _shake_intensity * (_shake_time / 0.3)
+			_shake_offset = Vector3(
+				randf_range(-shake_amount, shake_amount),
+				randf_range(-shake_amount, shake_amount),
+				randf_range(-shake_amount, shake_amount)
+			)
+	else:
+		_shake_offset = Vector3.ZERO
+
+	global_position = _current_position + _shake_offset
 	look_at(_current_target, Vector3.UP)
+
+	# Dynamic FOV: widen with speed for sense of velocity
+	var speed = target.data.velocity.length() if target.data else 0.0
+	var target_fov = field_of_view + (speed / 20.0) * fov_kick_amount
+	fov = lerp(fov, target_fov, 3.0 * delta)
+
+
+func trigger_shake(intensity: float = 1.0) -> void:
+	_shake_time = 0.3 * intensity
+	_shake_intensity = intensity
 
 
 ## Skater forward direction from its facing (rotation.y), matching the
