@@ -11,12 +11,17 @@ extends Camera3D
 @export var fov_kick_amount: float = 8.0
 @export var shake_intensity: float = 0.15
 
+var config: GameConfig
 var _current_position: Vector3
 var _current_target: Vector3
 var _settings_manager: SettingsManager
 var _shake_time: float = 0.0
 var _shake_intensity: float = 1.0
 var _shake_offset: Vector3 = Vector3.ZERO
+
+
+func set_config(cfg: GameConfig) -> void:
+	config = cfg
 
 
 func set_settings_manager(manager: SettingsManager) -> void:
@@ -69,8 +74,11 @@ func _process(delta: float) -> void:
 
 
 func trigger_shake(intensity: float = 1.0) -> void:
-	_shake_time = 0.3 * intensity
-	_shake_intensity = intensity
+	var scale := 1.0
+	if config:
+		scale = config.impact_shake_scale
+	_shake_time = 0.3 * intensity * scale
+	_shake_intensity = intensity * scale
 
 
 ## Skater forward direction from its facing (rotation.y), matching the

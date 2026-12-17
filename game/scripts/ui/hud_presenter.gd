@@ -16,6 +16,7 @@ const CB_PALETTES := Palette.CB_PALETTES
 var match_director: MatchDirector
 var settings_manager: SettingsManager
 var ball_controller: BallController
+var config: GameConfig
 
 var riot_bug: Panel
 var blitz_bug: Panel
@@ -36,6 +37,10 @@ var _combo_timer: float = 0.0
 
 var _riot_color: Color = RIOT
 var _blitz_color: Color = BLITZ
+
+
+func set_config(cfg: GameConfig) -> void:
+	config = cfg
 
 
 func _ready() -> void:
@@ -617,9 +622,9 @@ func _on_score_changed(team_id: int, new_score: int) -> void:
 		score_blitz_chip.text = str(new_score)
 		_pulse(blitz_bug)
 	_show_banner("%s SCORE" % Team.TEAM_NAMES[team_id].to_upper(), _get_team_color(team_id))
-	# Combo: consecutive scores within 5 seconds.
+	# Combo: consecutive scores within configured duration.
 	_combo_count += 1
-	_combo_timer = 5.0
+	_combo_timer = config.combo_display_duration if config else 5.0
 	if _combo_count > 1:
 		combo_label.text = "COMBO x%d" % _combo_count
 		combo_label.visible = true
