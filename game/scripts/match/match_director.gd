@@ -30,6 +30,9 @@ var zone_controller: Dictionary = {}  # team_id -> int (player_id or -1)
 var momentum: Dictionary = {}  # team_id -> float (-1.0 to 1.0)
 var momentum_decay: float = 0.3  # Momentum decays over time
 
+# Scoring streak tracking.
+var _streak: Dictionary = {}  # team_id -> consecutive score count
+
 var _events: MatchEvents
 
 
@@ -183,9 +186,22 @@ func award_score(team_id: int) -> void:
 	team.increment_score()
 	_events.score_changed.emit(team_id, team.score)
 
-	# Scoring shifts momentum toward the scoring team.
+	# Track scoring streak.
+	if not _streak.has(team_id):
+		_streak[team_id] = 0
+	_streak[team_id] += 1
+
+	# Reset opponent's streak.
 	var other_team := Team.TeamId.BLITZ if team_id == Team.TeamId.RIOT else Team.TeamId.RIOT
-	momentum[team_id] = clamp(momentum[team_id] + 0.5, -1.0, 1.0)
+	_streak[other_team] = 0
+
+	# Scoring shifts momentum toward the scoring team.
+	# Streak bonus: extra momentum for consecutive scores.
+	var streak_bonus := 0.0
+	if _streak[team_id] >= 2:
+		streak_bonus = 0.2 * min(_streak[team_id] - 1, 3.0)  # Cap at 3x streak
+
+	momentum[team_id] = clamp(momentum[team_id] + 0.5 + streak_bonus, -1.0, 1.0)
 	momentum[other_team] = clamp(momentum[other_team] - 0.3, -1.0, 1.0)
 
 	# Sudden death: first overtime score ends the match.
