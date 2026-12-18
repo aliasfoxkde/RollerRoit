@@ -442,6 +442,15 @@ func _add_speed_indicator(root: Control) -> void:
 
 func _add_phase_banner(root: Control) -> void:
 	# Center-screen phase banner (KICKOFF, GOAL, etc).
+	var banner_panel := _make_panel(CHALK, 3, 16)
+	banner_panel.set_anchors_preset(Control.PRESET_CENTER)
+	banner_panel.offset_left = -320.0
+	banner_panel.offset_top = -80.0
+	banner_panel.offset_right = 320.0
+	banner_panel.offset_bottom = 80.0
+	banner_panel.modulate.a = 0.0
+	root.add_child(banner_panel)
+
 	banner_label = _make_label("", CHALK, 64)
 	banner_label.set_anchors_preset(Control.PRESET_CENTER)
 	banner_label.offset_left = -300.0
@@ -451,7 +460,7 @@ func _add_phase_banner(root: Control) -> void:
 	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	banner_label.modulate.a = 0.0
-	root.add_child(banner_label)
+	banner_panel.add_child(banner_label)
 
 	# Boost ring: bottom center.
 	boost_ring = BoostRing.new()
