@@ -34,6 +34,7 @@ var banner_tween: Tween
 var combo_label: Label
 var momentum_bar: ProgressBar
 var streak_label: Label
+var fatigue_label: Label
 var _combo_count: int = 0
 var _combo_timer: float = 0.0
 
@@ -439,6 +440,17 @@ func _add_streak_indicator(root: Control) -> void:
 	streak_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	root.add_child(streak_label)
 
+	# Fatigue indicator: below the streak label.
+	fatigue_label = _make_label("", CHALK, 18)
+	fatigue_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	fatigue_label.offset_left = -80.0
+	fatigue_label.offset_top = 192.0
+	fatigue_label.offset_right = 80.0
+	fatigue_label.offset_bottom = 216.0
+	fatigue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fatigue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	root.add_child(fatigue_label)
+
 
 func _add_action_icons(root: Control) -> void:
 	# Bottom-right action icon row (reference comp: boost, dodge, trick).
@@ -684,6 +696,12 @@ func _process(delta: float) -> void:
 		speed_label.text = "%d KM/H" % int(player.velocity.length() * 3.6)
 		boost_ring.value = player.boost_meter / 100.0
 		boost_ring.get_meta("label").text = "%d%%" % int(player.boost_meter)
+		# Fatigue indicator: show when fatigue is significant.
+		if player.fatigue > 0.1:
+			fatigue_label.text = "FATIGUE %d%%" % int(player.fatigue * 100.0)
+			fatigue_label.visible = true
+		else:
+			fatigue_label.visible = false
 
 	# Combo timer decay.
 	if _combo_count > 0:
