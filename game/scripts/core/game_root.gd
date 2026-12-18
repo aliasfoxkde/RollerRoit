@@ -154,12 +154,12 @@ func _update_fatigue(delta: float) -> void:
 		var controller = skater_controllers[skater_id]
 		var data = controller.get_data()
 		var velocity_magnitude = data.velocity.length()
-		# Fatigue increases with movement (0.01 per second at top speed)
+		# Fatigue increases with movement (rate from config)
 		if velocity_magnitude > 1.0:
-			data.fatigue = min(data.fatigue + 0.01 * delta, 1.0)
-		# Fatigue decreases when resting (0.02 per second)
+			data.fatigue = min(data.fatigue + config.fatigue_gain_rate * delta, 1.0)
+		# Fatigue decreases when resting (rate from config)
 		else:
-			data.fatigue = max(data.fatigue - 0.02 * delta, 0.0)
+			data.fatigue = max(data.fatigue - config.fatigue_recovery_rate * delta, 0.0)
 
 
 func _setup_ui() -> void:
