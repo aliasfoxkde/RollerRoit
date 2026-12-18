@@ -231,9 +231,38 @@ func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vecto
 			if _speed_line_timer > 0.05:
 				_speed_line_timer = 0.0
 				_emit_speed_line(velocity.normalized())
+
+		# Boost glow effect when boosting (check parent controller).
+		var parent = get_parent()
+		if parent and parent.has_method("is_boosting"):
+			if parent.is_boosting():
+				_emit_boost_glow()
 	else:
 		rotation_degrees.x = 0.0
 		position.y = 0.0
+
+
+func _emit_boost_glow() -> void:
+	# Neon glow effect when boosting (comic book energy effect).
+	var glow := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.4
+	mesh.height = 0.8
+	glow.mesh = mesh
+	glow.position = Vector3(0, 0.5, 0)
+
+	var material = ToonMaterials.neon(_team_color, 1.5)
+	glow.set_surface_override_material(0, material)
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow.set_meta("lifetime", 0.3)
+	glow.set_meta("age", 0.0)
+
+	add_child(glow)
+	# Auto-remove after lifetime.
+	get_tree().create_timer(0.3).timeout.connect(func():
+		if is_instance_valid(glow):
+			glow.queue_free()
+	)
 
 
 func _emit_speed_line(direction: Vector3) -> void:
