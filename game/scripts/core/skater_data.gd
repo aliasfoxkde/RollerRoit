@@ -134,6 +134,10 @@ func update_stun(delta: float) -> void:
 			is_stunned = false
 			stun_timer = 0.0
 
+func is_fatigued() -> bool:
+	# Returns true if skater is fatigued (>0.5 fatigue).
+	return fatigue > 0.5
+
 
 func reset_for_kickoff(spawn_pos: Vector3) -> void:
 	position = spawn_pos
