@@ -59,6 +59,10 @@ func _should_reduce_motion() -> bool:
 		return false
 	return settings_manager.get_setting("reduce_flashing") or settings_manager.get_setting("reduce_motion")
 
+func _should_reduce_fatigue_vfx(fatigue: float) -> bool:
+	# Returns true if fatigue VFX should be reduced (fatigue < 0.5).
+	return fatigue < 0.5
+
 
 func _connect_events() -> void:
 	if _events_connected or not match_director:
