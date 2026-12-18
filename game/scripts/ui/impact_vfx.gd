@@ -11,24 +11,38 @@ func _ready() -> void:
 
 
 func _create_particle_pool() -> void:
-	# Create pool of 20 particles for reuse
-	for i in range(20):
+	# Create pool of 30 particles for reuse with varied shapes.
+	for i in range(30):
 		var particles = GPUParticles3D.new()
-		particles.amount = 20
-		particles.lifetime = 0.5
+		particles.amount = 25
+		particles.lifetime = 0.6
 		particles.one_shot = true
 		particles.emitting = false
 
 		var process_material = ParticleProcessMaterial.new()
 		process_material.direction = Vector3(0, 1, 0)
 		process_material.spread = 180.0
-		process_material.initial_velocity_min = 2.0
-		process_material.initial_velocity_max = 5.0
-		process_material.gravity = Vector3(0, -9.8, 0)
+		process_material.initial_velocity_min = 3.0
+		process_material.initial_velocity_max = 8.0
+		process_material.gravity = Vector3(0, -12.0, 0)
+		process_material.scale_min = 0.8
+		process_material.scale_max = 1.5
 		particles.process_material = process_material
 
-		var mesh = BoxMesh.new()
-		mesh.size = Vector3(0.1, 0.1, 0.1)
+		# Varied particle shapes for visual interest.
+		var mesh: Mesh
+		if i % 3 == 0:
+			mesh = SphereMesh.new()
+			(mesh as SphereMesh).radius = 0.08
+			(mesh as SphereMesh).height = 0.16
+		elif i % 3 == 1:
+			mesh = BoxMesh.new()
+			(mesh as BoxMesh).size = Vector3(0.1, 0.1, 0.1)
+		else:
+			mesh = CylinderMesh.new()
+			(mesh as CylinderMesh).top_radius = 0.06
+			(mesh as CylinderMesh).bottom_radius = 0.06
+			(mesh as CylinderMesh).height = 0.12
 		particles.draw_pass_1 = mesh
 
 		add_child(particles)
