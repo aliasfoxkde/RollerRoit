@@ -26,6 +26,7 @@ const ROLE_MODIFIERS := {
 		"pass": 1.0,
 		"boost_efficiency": 1.1,
 		"stamina": 0.9,
+		"accuracy": 0.9,
 	},
 	Role.ENFORCER:
 	{
@@ -38,6 +39,7 @@ const ROLE_MODIFIERS := {
 		"pass": 0.9,
 		"boost_efficiency": 0.9,
 		"stamina": 1.2,
+		"accuracy": 0.85,
 	},
 	Role.PLAYMAKER:
 	{
@@ -50,6 +52,7 @@ const ROLE_MODIFIERS := {
 		"pass": 1.2,
 		"boost_efficiency": 1.0,
 		"stamina": 1.0,
+		"accuracy": 1.3,
 	},
 	Role.BLOCKER:
 	{
@@ -62,6 +65,7 @@ const ROLE_MODIFIERS := {
 		"pass": 0.9,
 		"boost_efficiency": 1.2,
 		"stamina": 1.1,
+		"accuracy": 0.9,
 	},
 	Role.FLEX:
 	{
@@ -74,6 +78,7 @@ const ROLE_MODIFIERS := {
 		"pass": 1.0,
 		"boost_efficiency": 1.0,
 		"stamina": 1.0,
+		"accuracy": 1.0,
 	},
 }
 
