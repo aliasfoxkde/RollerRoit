@@ -38,6 +38,7 @@ var aggression: float = 0.5  # Likelihood to push/attack
 var supportiveness: float = 0.5  # Likelihood to support carrier
 var risk_tolerance: float = 0.5  # Willingness to take risky paths
 var clutch: float = 0.5  # Performance in high-pressure situations
+var leadership: float = 0.5  # Likelihood to organize teammates
 
 
 func _ready() -> void:
