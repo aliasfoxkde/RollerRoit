@@ -33,7 +33,10 @@ var settings: Dictionary = {
 	"reduce_flashing": false,
 	"reduce_motion": false,
 	"high_contrast": false,
-	"tutorial_done": false
+	"tutorial_done": false,
+	# Fatigue
+	"fatigue_enabled": true,  # Enable/disable fatigue system
+	"fatigue_intensity": 1.0  # Fatigue intensity multiplier (0.0 to 2.0)
 }
 
 
