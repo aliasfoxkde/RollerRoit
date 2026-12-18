@@ -37,6 +37,7 @@ var rng: RandomNumberGenerator
 var aggression: float = 0.5  # Likelihood to push/attack
 var supportiveness: float = 0.5  # Likelihood to support carrier
 var risk_tolerance: float = 0.5  # Willingness to take risky paths
+var clutch: float = 0.5  # Performance in high-pressure situations
 
 
 func _ready() -> void:
@@ -52,6 +53,7 @@ func set_config(cfg: GameConfig) -> void:
 	aggression = rng.randf_range(0.3, 0.8)
 	supportiveness = rng.randf_range(0.3, 0.8)
 	risk_tolerance = rng.randf_range(0.3, 0.8)
+	clutch = rng.randf_range(0.3, 0.8)
 
 
 func update_ai(skater: SkaterData, ball: BallData, all_skaters: Dictionary, delta: float) -> void:
