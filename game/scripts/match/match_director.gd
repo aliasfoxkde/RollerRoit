@@ -225,6 +225,12 @@ func award_score(team_id: int) -> void:
 	momentum[team_id] = clamp(momentum[team_id] + 0.5 + streak_bonus + comeback_bonus + fatigue_bonus, -1.0, 1.0)
 	momentum[other_team] = clamp(momentum[other_team] - 0.3, -1.0, 1.0)
 
+	# Fatigue recovery: reduce fatigue for all skaters on scoring team.
+	for skater_id in skaters:
+		var skater = skaters[skater_id]
+		if skater.team_id == team_id:
+			skater.fatigue = max(0.0, skater.fatigue - 0.1)
+
 	# Sudden death: first overtime score ends the match.
 	if phase == MatchEvents.MatchPhase.OVERTIME:
 		_finish_match()
