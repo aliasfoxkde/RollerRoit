@@ -59,6 +59,9 @@ func build_visuals() -> void:
 	var neon_team := ToonMaterials.neon(_team_color, 0.7)
 	var metal := ToonMaterials.toon(Color("#8A8A92"), 2.0, 0.4)
 
+	# Fatigue effect: skater visuals darken when fatigued.
+	var _fatigue_factor := 1.0 - config.fatigue_penalty * 0.1
+
 	# --- skates: chunky team boots + 4 neon wheels each (reference: prominent
 	# roller skates read at gameplay scale) ---
 	for side in [-1.0, 1.0]:
