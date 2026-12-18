@@ -31,6 +31,12 @@ static func toon(color: Color, bands := 3.0, rim := 0.12) -> ShaderMaterial:
 	m.set_shader_parameter("rim_strength", rim)
 	return m
 
+## Fatigue-adjusted toon material (darker when fatigued).
+static func toon_fatigued(color: Color, fatigue: float, bands := 3.0, rim := 0.12) -> ShaderMaterial:
+	var fatigue_factor := 1.0 - fatigue * 0.3
+	var fatigued_color := color * fatigue_factor
+	return toon(fatigued_color, bands, rim)
+
 
 ## Unshaded emissive accent that feeds the environment glow (neon signage).
 static func neon(color: Color, strength := 1.0) -> StandardMaterial3D:
