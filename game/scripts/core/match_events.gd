@@ -11,6 +11,7 @@ signal zone_control_lost(team: int)
 signal score_changed(team: int, new_score: int)
 signal match_timer_updated(remaining: float)
 signal match_phase_changed(new_phase: MatchPhase)
+signal streak_bonus(team: int, streak_count: int)
 
 enum BallState { FREE, CARRIED, IN_FLIGHT, RESETTING }
 enum MatchPhase { KICKOFF, PLAYING, SCORE_PAUSE, OVERTIME, FINISHED }
