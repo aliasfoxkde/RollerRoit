@@ -22,6 +22,12 @@ var push_timer: float = 0.0
 func _ready() -> void:
 	data = SkaterData.new(skater_id, team_id, SkaterData.Role.FLEX)
 
+func get_streak_count() -> int:
+	# Returns the current scoring streak count for this skater's team.
+	# This is a placeholder that returns 0; actual streak tracking would be
+	# implemented in the match director and queried here.
+	return 0
+
 
 func _physics_process(delta: float) -> void:
 	if data.is_stunned:
