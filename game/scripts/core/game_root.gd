@@ -147,6 +147,20 @@ func _setup_skaters() -> void:
 		controller.add_child(visuals)
 		skater_visuals[i] = visuals
 
+func _update_fatigue(delta: float) -> void:
+	## Update fatigue for all skaters based on activity.
+	## Fatigue increases with movement and decreases with rest.
+	for skater_id in skater_controllers:
+		var controller = skater_controllers[skater_id]
+		var data = controller.get_data()
+		var velocity_magnitude = data.velocity.length()
+		# Fatigue increases with movement (0.01 per second at top speed)
+		if velocity_magnitude > 1.0:
+			data.fatigue = min(data.fatigue + 0.01 * delta, 1.0)
+		# Fatigue decreases when resting (0.02 per second)
+		else:
+			data.fatigue = max(data.fatigue - 0.02 * delta, 0.0)
+
 
 func _setup_ui() -> void:
 	hud = HudPresenter.new()
