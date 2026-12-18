@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/integration/test_fatigue_system.gd" id="1"]
+
+[node name="TestFatigueSystem" type="Node"]
+script = ExtResource("1")
