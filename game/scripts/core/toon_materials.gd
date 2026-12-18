@@ -42,6 +42,14 @@ static func neon(color: Color, strength := 1.0) -> StandardMaterial3D:
 	m.emission_energy_multiplier = strength
 	return m
 
+## Pulsing neon material for dynamic visual effects (comic book energy effect).
+static func pulsing_neon(color: Color, strength := 1.0, pulse_speed := 2.0) -> StandardMaterial3D:
+	var m := neon(color, strength)
+	# Add pulsing effect by modulating emission energy over time.
+	# This is a placeholder; actual pulsing would be implemented in the shader.
+	m.emission_energy_multiplier = strength * (1.0 + 0.3 * sin(Time.get_ticks_msec() * 0.001 * pulse_speed))
+	return m
+
 
 ## Flat unshaded ink (silhouettes, crowd, outlines base).
 static func ink(color := INK) -> StandardMaterial3D:
