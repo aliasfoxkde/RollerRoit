@@ -179,6 +179,24 @@ class ActionIcon:
 					star.append(center + Vector2(cos(a) * r, sin(a) * r))
 				draw_polygon(star, PackedColorArray([HudPresenter.BLITZ]))
 
+## Ability cooldown indicator with circular progress.
+class AbilityCooldown:
+	extends Control
+	var index: int = 0
+	var cooldown_progress: float = 1.0  # 0.0 to 1.0, 1.0 = ready
+
+	func _draw() -> void:
+		var center := size / 2.0
+		var radius := minf(size.x, size.y) / 2.0 - 2.0
+		# Background circle
+		draw_circle(center, radius, HudPresenter.INK)
+		# Cooldown arc (fills as ability becomes ready)
+		var start_angle := -PI / 2.0
+		var end_angle := start_angle + TAU * cooldown_progress
+		draw_arc(center, radius, start_angle, end_angle, 32, HudPresenter.CYAN, 4.0, true)
+		# Center indicator
+		draw_circle(center, radius * 0.3, HudPresenter.CHALK if cooldown_progress >= 1.0 else HudPresenter.GRID)
+
 
 ## Tactical minimap, comp: r105 circle bottom right with pitch ellipse and dots.
 class Minimap:
@@ -356,13 +374,14 @@ func _build() -> void:
 	card_box.add_theme_constant_override("separation", 6)
 	card.add_child(card_box)
 
-	# --- additional HUD polish: action icons, speed indicator, phase banner, combo, momentum, streak ---
+	# --- additional HUD polish: action icons, speed, phase banner, combo, momentum, streak, cooldowns ---
 	_add_action_icons(root)
 	_add_speed_indicator(root)
 	_add_phase_banner(root)
 	_add_combo_counter(root)
 	_add_momentum_indicator(root)
 	_add_streak_indicator(root)
+	_add_ability_cooldowns(root)
 
 
 func _add_combo_counter(root: Control) -> void:
@@ -438,6 +457,24 @@ func _add_action_icons(root: Control) -> void:
 		icon.custom_minimum_size = Vector2(64, 64)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon_row.add_child(icon)
+
+func _add_ability_cooldowns(root: Control) -> void:
+	# Bottom-left ability cooldown indicators.
+	var cooldown_row := HBoxContainer.new()
+	cooldown_row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	cooldown_row.offset_left = 20.0
+	cooldown_row.offset_top = -100.0
+	cooldown_row.offset_right = 280.0
+	cooldown_row.offset_bottom = -20.0
+	cooldown_row.add_theme_constant_override("separation", 8)
+	root.add_child(cooldown_row)
+
+	for i in range(3):
+		var cooldown := AbilityCooldown.new()
+		cooldown.index = i
+		cooldown.custom_minimum_size = Vector2(48, 48)
+		cooldown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cooldown_row.add_child(cooldown)
 
 
 func _add_speed_indicator(root: Control) -> void:
