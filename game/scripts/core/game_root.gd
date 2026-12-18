@@ -490,6 +490,7 @@ func _process(delta: float) -> void:
 	# Countdown and post-whistle phases hold positions: no AI, no pickup.
 	# Overtime runs the full loop so sudden-death zone control can be won.
 	match_loop.tick(delta)
+	_update_fatigue(delta)
 
 	# Update visuals
 	for player_id in skater_visuals:
