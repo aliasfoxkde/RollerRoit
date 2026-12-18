@@ -63,6 +63,10 @@ func _should_reduce_fatigue_vfx(fatigue: float) -> bool:
 	# Returns true if fatigue VFX should be reduced (fatigue < 0.5).
 	return fatigue < 0.5
 
+func get_fatigue_vfx_intensity(fatigue: float) -> float:
+	# Returns fatigue VFX intensity (0.0 to 1.0).
+	return clamp(fatigue, 0.0, 1.0)
+
 
 func _connect_events() -> void:
 	if _events_connected or not match_director:
