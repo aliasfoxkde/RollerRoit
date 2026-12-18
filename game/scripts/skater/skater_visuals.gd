@@ -249,6 +249,9 @@ func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vecto
 			var data = parent.get_data()
 			if data.fatigue > 0.5:
 				rotation_degrees.x += data.fatigue * 10.0  # Extra droop when fatigued
+			# Recovery effect: sparkles when resting and recovering.
+			elif data.fatigue > 0.1 and speed < 0.5:
+				_emit_recovery_sparkle()
 	else:
 		rotation_degrees.x = 0.0
 		position.y = 0.0
@@ -298,6 +301,29 @@ func _emit_streak_glow(streak_count: int) -> void:
 	get_tree().create_timer(0.3).timeout.connect(func():
 		if is_instance_valid(glow):
 			glow.queue_free()
+	)
+
+
+func _emit_recovery_sparkle() -> void:
+	# Recovery sparkle effect when resting and recovering fatigue.
+	var sparkle := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.1
+	mesh.height = 0.2
+	sparkle.mesh = mesh
+	sparkle.position = Vector3(randf_range(-0.3, 0.3), randf_range(0.8, 1.2), randf_range(-0.3, 0.3))
+
+	var material = ToonMaterials.neon(CHALK, 0.8)
+	sparkle.set_surface_override_material(0, material)
+	sparkle.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sparkle.set_meta("lifetime", 0.2)
+	sparkle.set_meta("age", 0.0)
+
+	add_child(sparkle)
+	# Auto-remove after lifetime.
+	get_tree().create_timer(0.2).timeout.connect(func():
+		if is_instance_valid(sparkle):
+			sparkle.queue_free()
 	)
 
 
