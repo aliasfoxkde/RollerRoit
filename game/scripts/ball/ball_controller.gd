@@ -52,6 +52,12 @@ func _process_carried_ball() -> void:
 	if carrier == null:
 		return
 	data.position = carrier.global_position + CARRY_OFFSET
+	# Fatigued carriers have reduced control: ball wobbles.
+	var carrier_data = carrier.get_data()
+	if carrier_data.fatigue > 0.5:
+		var wobble: float = sin(Time.get_ticks_msec() * 0.02) * carrier_data.fatigue * 0.1
+		data.position.x += wobble
+		data.position.z += wobble
 
 
 func _process_in_flight_ball(delta: float) -> void:
