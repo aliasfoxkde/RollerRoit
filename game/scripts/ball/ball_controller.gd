@@ -6,6 +6,7 @@ signal ball_state_changed(new_state: BallData.State)
 signal ball_position_updated(position: Vector3)
 signal ball_caught(player_id: int)
 signal ball_dropped(player_id: int)
+signal perfect_pass(player_id: int)
 
 const CARRY_OFFSET := Vector3(0, 0.6, 0)
 
@@ -78,6 +79,13 @@ func _process_in_flight_ball(delta: float) -> void:
 		data.set_carried(data.pass_target_id)
 		ball_state_changed.emit(data.state)
 		ball_caught.emit(data.pass_target_id)
+
+		# Check for perfect pass: target moving toward ball trajectory.
+		var target_velocity = target.get_data().velocity
+		var ball_direction = to_target.normalized()
+		var velocity_dot = target_velocity.dot(ball_direction)
+		if velocity_dot > 0.5:  # Target moving toward ball
+			perfect_pass.emit(data.pass_target_id)
 		return
 
 	data.position += to_target.normalized() * step
