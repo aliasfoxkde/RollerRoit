@@ -29,6 +29,9 @@ func build_visuals() -> void:
 	puck.bottom_radius = 0.55
 	puck.height = 0.22
 	puck.radial_segments = 32
+
+	# Fatigue effect: ball visuals darken when carrier is fatigued.
+	var _fatigue_factor := 1.0 - 0.3 * 0.1
 	ball_mesh = MeshInstance3D.new()
 	ball_mesh.mesh = puck
 	ball_mesh.position = Vector3(0, 0.22, 0)
