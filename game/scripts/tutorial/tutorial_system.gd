@@ -21,6 +21,10 @@ var current_step: TutorialStep = TutorialStep.NONE
 var step_timer: float = 0.0
 var tutorial_active: bool = false
 
+func get_fatigue_tutorial_text() -> String:
+	# Returns tutorial text for fatigue system.
+	return "Fatigue builds as you move. Rest to recover and maintain peak performance."
+
 
 func start_tutorial() -> void:
 	tutorial_active = true
