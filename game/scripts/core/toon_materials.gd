@@ -37,6 +37,18 @@ static func toon_fatigued(color: Color, fatigue: float, bands := 3.0, rim := 0.1
 	var fatigued_color := color * fatigue_factor
 	return toon(fatigued_color, bands, rim)
 
+## Fatigue UI material (pulsing effect for fatigue indicator).
+static func fatigue_ui_material(color: Color, opacity := 0.8, pulse_speed := 2.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color.a = opacity
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = 0.5 * pulse_speed
+	return m
+
 
 ## Unshaded emissive accent that feeds the environment glow (neon signage).
 static func neon(color: Color, strength := 1.0) -> StandardMaterial3D:
