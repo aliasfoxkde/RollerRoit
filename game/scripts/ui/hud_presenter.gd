@@ -193,6 +193,12 @@ class Minimap:
 		draw_circle(center, radius, HudPresenter.INK)
 		draw_arc(center, radius, 0.0, TAU, 64, HudPresenter.CHALK, 5.0, true)
 		draw_polyline(_pitch_ellipse(center, radius), HudPresenter.GRID, 3.0)
+
+		# Draw score zones (top and bottom).
+		var zone_radius := radius * 0.3
+		draw_circle(center + Vector2(0, -radius * 0.6), zone_radius, Color(HudPresenter.RIOT, 0.3))
+		draw_circle(center + Vector2(0, radius * 0.6), zone_radius, Color(HudPresenter.BLITZ, 0.3))
+
 		for dot in dots:
 			var p := _to_map(dot.pos, center, radius)
 			if dot.carrier:
