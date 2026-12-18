@@ -46,8 +46,9 @@ func _update_boost(delta: float) -> void:
 		if boost_timer <= 0.0:
 			is_boosting = false
 	else:
-		# Recharge boost when not boosting
-		data.recharge_boost(config.boost_recharge_rate * delta)
+		# Recharge boost when not boosting (role modifier affects recharge rate).
+		var recharge_rate = config.boost_recharge_rate * data.get_role_modifier("boost_efficiency")
+		data.recharge_boost(recharge_rate * delta)
 
 
 func _update_movement(delta: float) -> void:

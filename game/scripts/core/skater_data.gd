@@ -24,6 +24,7 @@ const ROLE_MODIFIERS := {
 		"knockback": 0.85,
 		"catch": 1.0,
 		"pass": 1.0,
+		"boost_efficiency": 1.1,
 	},
 	Role.ENFORCER:
 	{
@@ -34,6 +35,7 @@ const ROLE_MODIFIERS := {
 		"knockback": 1.3,
 		"catch": 1.0,
 		"pass": 0.9,
+		"boost_efficiency": 0.9,
 	},
 	Role.PLAYMAKER:
 	{
@@ -44,6 +46,7 @@ const ROLE_MODIFIERS := {
 		"knockback": 1.0,
 		"catch": 1.25,
 		"pass": 1.2,
+		"boost_efficiency": 1.0,
 	},
 	Role.BLOCKER:
 	{
@@ -54,6 +57,7 @@ const ROLE_MODIFIERS := {
 		"knockback": 1.0,
 		"catch": 0.9,
 		"pass": 0.9,
+		"boost_efficiency": 1.2,
 	},
 	Role.FLEX:
 	{
@@ -64,6 +68,7 @@ const ROLE_MODIFIERS := {
 		"knockback": 1.0,
 		"catch": 1.0,
 		"pass": 1.0,
+		"boost_efficiency": 1.0,
 	},
 }
 
