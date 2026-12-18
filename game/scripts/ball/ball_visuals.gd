@@ -84,6 +84,8 @@ func update_position(position: Vector3) -> void:
 		if _trail_positions.size() > TRAIL_LENGTH:
 			_trail_positions.pop_front()
 		_update_trail_visual()
+	# Spin visual effect when ball is in flight (comic book energy effect).
+	_emit_spin_visual()
 
 
 func _update_trail_visual() -> void:
@@ -107,3 +109,25 @@ func _update_trail_visual() -> void:
 		seg.material_override = ToonMaterials.neon(Color(1, 1, 1, alpha * 0.5), 0.4)
 		seg.name = "TrailSegment%d" % i
 		add_child(seg)
+
+func _emit_spin_visual() -> void:
+	# Spin visual effect when ball is in flight (comic book energy effect).
+	var spin := MeshInstance3D.new()
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = 0.3
+	mesh.outer_radius = 0.5
+	spin.mesh = mesh
+	spin.position = Vector3(0, 0.5, 0)
+
+	var material = ToonMaterials.neon(Palette.CYAN, 1.0)
+	spin.set_surface_override_material(0, material)
+	spin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	spin.set_meta("lifetime", 0.2)
+	spin.set_meta("age", 0.0)
+
+	add_child(spin)
+	# Auto-remove after lifetime.
+	get_tree().create_timer(0.2).timeout.connect(func():
+		if is_instance_valid(spin):
+			spin.queue_free()
+	)
