@@ -66,6 +66,13 @@ func _process_in_flight_ball(delta: float) -> void:
 	# Home toward the catch point so the pass arrives where the target is.
 	var to_target = target.global_position + CARRY_OFFSET - data.position
 	var step = (config.pass_speed) * delta
+
+	# Add curve to pass based on lateral velocity (spin effect).
+	if data.velocity.length() > 0.1:
+		var lateral = data.velocity.slide(Vector3(0, 1, 0)).normalized()
+		var curve_strength = 0.3  # Tunable curve factor
+		to_target += lateral * curve_strength * to_target.length() * delta
+
 	if to_target.length() <= step:
 		# Arrived: the catch completes the pass.
 		data.set_carried(data.pass_target_id)
