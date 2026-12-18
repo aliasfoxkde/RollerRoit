@@ -294,6 +294,18 @@ func _build_floor_graffiti(_hw: float, hl: float) -> void:
 	var y := 0.008
 	_crown_mark(Vector3(0, y, hl - 6.0), _get_team_color(Team.TeamId.RIOT))
 	_crown_mark(Vector3(0, y, -hl + 6.0), _get_team_color(Team.TeamId.BLITZ))
+	_build_crowd_noise_visuals(_hw, hl)
+
+func _build_crowd_noise_visuals(_hw: float, hl: float) -> void:
+	# Crowd noise visual effect: subtle ambient particles around the arena.
+	# Creates atmosphere without distracting from gameplay.
+	var y := 0.005
+	for i in range(8):
+		var angle := TAU * float(i) / 8.0
+		var radius: float = min(_hw, hl) * 0.7
+		var pos := Vector3(cos(angle) * radius, y, sin(angle) * radius)
+		var mat := ToonMaterials.neon(Palette.GRID, 0.3)
+		_disc(0.15, pos, mat, 0.01)
 
 
 func _crown_mark(pos: Vector3, color: Color) -> void:
