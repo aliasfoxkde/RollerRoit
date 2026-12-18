@@ -208,7 +208,21 @@ func award_score(team_id: int) -> void:
 	if score_diff >= 2:
 		comeback_bonus = 0.1 * min(score_diff - 1, 3.0)  # Cap at 3x deficit
 
-	momentum[team_id] = clamp(momentum[team_id] + 0.5 + streak_bonus + comeback_bonus, -1.0, 1.0)
+	# Fatigue bonus: extra momentum for team with fresher skaters.
+	var fatigue_bonus: float = 0.0
+	var team_fatigue: float = 0.0
+	var team_skater_count: int = 0
+	for skater_id in skaters:
+		var skater = skaters[skater_id]
+		if skater.team_id == team_id:
+			team_fatigue += skater.fatigue
+			team_skater_count += 1
+	if team_skater_count > 0:
+		team_fatigue /= team_skater_count
+		# Fresh team (low fatigue) gets bonus; tired team gets less.
+		fatigue_bonus = 0.1 * (1.0 - team_fatigue)
+
+	momentum[team_id] = clamp(momentum[team_id] + 0.5 + streak_bonus + comeback_bonus + fatigue_bonus, -1.0, 1.0)
 	momentum[other_team] = clamp(momentum[other_team] - 0.3, -1.0, 1.0)
 
 	# Sudden death: first overtime score ends the match.

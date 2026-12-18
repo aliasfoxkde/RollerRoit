@@ -1,7 +1,7 @@
 {
   "findings": [
     {
-      "id": "000000000000000018f2406a91ecf8f2",
+      "id": "000000000000000018f242643144685f",
       "pattern": "terraform-count",
       "category": "infrastructure",
       "severity": "medium",
@@ -19,7 +19,7 @@
       "stable_id": "aegis-083e06b1d3b99f37346f56331ed952f55cf46639b35bade02bb3c50649cc9466"
     },
     {
-      "id": "000000000000000018f2406a91ed3125",
+      "id": "000000000000000018f242643144a5c2",
       "pattern": "terraform-count",
       "category": "infrastructure",
       "severity": "medium",
@@ -37,25 +37,7 @@
       "stable_id": "aegis-e10412d9c0edca2c2733823b1bbc1f849a0b6a8049c8318a0bd011a6075d0661"
     },
     {
-      "id": "000000000000000018f2406a8b91ad51",
-      "pattern": "finance-float-money-field",
-      "category": "finance",
-      "severity": "high",
-      "confidence": "medium",
-      "location": {
-        "file": "game/scripts/core/game_config.gd",
-        "line": 31,
-        "column": 42
-      },
-      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
-      "reference": "https://martinfowler.com/eaaCatalog/money.html",
-      "tags": [],
-      "kind": "pattern",
-      "fingerprint": "finance-float-money-field:game/scripts/core/game_config.gd:31:f9dcb2a3e965208e00ab4ef1d73b24f3f37d21c027135a4bf7e403d8ebc635e7",
-      "stable_id": "aegis-e8b5f2b2155f430215a10a1e0eb6dabb281fb298e162f0b545795887416efbcb"
-    },
-    {
-      "id": "000000000000000018f2406a891d9aff",
+      "id": "000000000000000018f242642a8a5b4f",
       "pattern": "finance-float-money-field",
       "category": "finance",
       "severity": "high",
@@ -73,7 +55,7 @@
       "stable_id": "aegis-fa3ab6f5879192213ade267587aead9a338398adc1a53450156e59c3e69f8e24"
     },
     {
-      "id": "000000000000000018f2406a891dd6be",
+      "id": "000000000000000018f242642a8a956b",
       "pattern": "finance-float-money-field",
       "category": "finance",
       "severity": "high",
@@ -91,7 +73,42 @@
       "stable_id": "aegis-8d0f004f86013c29d331f40218d0c04786b0a40d054d78347576832c88582ea3"
     },
     {
-      "id": "000000000000000018f2406a8d79fcd1",
+      "id": "000000000000000018f242642d984d7a",
+      "pattern": "finance-float-money-field",
+      "category": "finance",
+      "severity": "high",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/core/game_config.gd",
+        "line": 31,
+        "column": 42
+      },
+      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
+      "reference": "https://martinfowler.com/eaaCatalog/money.html",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "finance-float-money-field:game/scripts/core/game_config.gd:31:f9dcb2a3e965208e00ab4ef1d73b24f3f37d21c027135a4bf7e403d8ebc635e7",
+      "stable_id": "aegis-e8b5f2b2155f430215a10a1e0eb6dabb281fb298e162f0b545795887416efbcb"
+    },
+    {
+      "id": "000000000000000018f242643053916f",
+      "pattern": "adversarial-testing",
+      "category": "ai-safety",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/match/match_director.gd",
+        "line": 222,
+        "column": 44
+      },
+      "description": "Adversarial testing reference detected",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "adversarial-testing:game/scripts/match/match_director.gd:222:7b9d03921904ac13e69ea29431f519b8d8087fb0ed25a72a633a72079479b11d",
+      "stable_id": "aegis-b7b07f8a19dd12928e3aa2219150e6bf96859a91ce8a784cfd88521c44b571cf"
+    },
+    {
+      "id": "000000000000000018f2426429ee98f6",
       "pattern": "terraform-count",
       "category": "infrastructure",
       "severity": "medium",
@@ -109,7 +126,7 @@
       "stable_id": "aegis-b62f2c1e7332beb2bb6e092733353d181a731ed176c6e32694b56339796c3cd4"
     },
     {
-      "id": "000000000000000018f2406a91cdf36f",
+      "id": "000000000000000018f242642ca0c285",
       "pattern": "go-replace-directive",
       "category": "supply-chain",
       "severity": "medium",
@@ -127,7 +144,7 @@
       "stable_id": "aegis-53c33e54ed329d412dda89256a056fc530f399f1551e1c20d175380940b7b2a7"
     },
     {
-      "id": "000000000000000018f2406a8bd1ba52",
+      "id": "000000000000000018f242642a510c0b",
       "pattern": "finance-float-money-field",
       "category": "finance",
       "severity": "high",
@@ -145,7 +162,7 @@
       "stable_id": "aegis-bb9ff4dea280bddc5aba53e5d106580cf5f7b53c54770ab839b327f3f17c7f52"
     },
     {
-      "id": "000000000000000018f2406a93808e1a",
+      "id": "000000000000000018f242642ea6eda4",
       "pattern": "terraform-count",
       "category": "infrastructure",
       "severity": "medium",
@@ -163,7 +180,7 @@
       "stable_id": "aegis-e235223aba122d97109ab30f67cfca39baf8b0b8245ab538628eac38f0251319"
     },
     {
-      "id": "000000000000000018f2406a8d04a790",
+      "id": "000000000000000018f2426430eefea9",
       "pattern": "ssrf-localhost",
       "category": "web-security",
       "severity": "medium",
@@ -181,7 +198,7 @@
       "stable_id": "aegis-e24d8019787f461aae6e1a00b9ef74f90444e9130af4fd0d8301adb12fe3e82e"
     },
     {
-      "id": "000000000000000018f2406a8d04df7d",
+      "id": "000000000000000018f2426430ef2bf2",
       "pattern": "ssrf-localhost",
       "category": "web-security",
       "severity": "medium",
@@ -199,7 +216,7 @@
       "stable_id": "aegis-44da70ae9a2cdc224c7b39ebe4cbe414ef7c0a48d96b52c474356bc82d6971a2"
     },
     {
-      "id": "000000000000000018f2406a8eedacc0",
+      "id": "000000000000000018f24264320b2a99",
       "pattern": "hardcoded-ip",
       "category": "devops",
       "severity": "medium",
@@ -216,7 +233,7 @@
       "stable_id": "aegis-d863123c8c941f0c7fea300bb60b635579edc9303dd3e3da854a4e4b878d13f3"
     },
     {
-      "id": "000000000000000018f2406a8eede096",
+      "id": "000000000000000018f24264320b7cb7",
       "pattern": "hardcoded-ip",
       "category": "devops",
       "severity": "medium",
