@@ -45,6 +45,18 @@ func tick(delta: float) -> void:
 		_route_ai(delta)
 		_check_ball_pickup()
 		_check_zone_control(delta)
+		_update_momentum_decay(delta)
+
+func _update_momentum_decay(delta: float) -> void:
+	## Momentum decays toward zero over time when no events occur.
+	## Creates dynamic momentum swings and prevents momentum from staying locked.
+	var decay_rate := 0.1  # Momentum decay per second
+	for team_id in match_director.momentum:
+		var current: float = match_director.momentum[team_id]
+		if abs(current) > 0.01:
+			match_director.momentum[team_id] = move_toward(current, 0.0, decay_rate * delta)
+		else:
+			match_director.momentum[team_id] = 0.0
 
 
 func _route_ai(delta: float) -> void:
