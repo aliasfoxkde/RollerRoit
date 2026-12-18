@@ -62,6 +62,11 @@ func update_ai(skater: SkaterData, ball: BallData, all_skaters: Dictionary, delt
 		_set_state(AIState.RECOVER_FROM_HIT)
 		return
 
+	# Fatigued skaters rest instead of chasing (unless carrying the ball).
+	if skater.fatigue > 0.7 and not skater.is_carrier:
+		_set_state(AIState.RECOVER)
+		return
+
 	state_timer -= delta
 
 	# State machine
