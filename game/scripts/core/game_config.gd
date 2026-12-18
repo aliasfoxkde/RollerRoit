@@ -56,6 +56,7 @@ extends Resource
 @export_range(0.0, 1.0) var zone_momentum_bonus: float = 0.1  # Momentum bonus for zone control
 @export_range(0.0, 1.0) var perfect_pass_threshold: float = 0.5  # Velocity dot product for perfect pass
 @export_range(0.0, 1.0) var perfect_boost_threshold: float = 0.8  # Boost energy for perfect boost
+@export_range(0.0, 1.0) var comeback_bonus_multiplier: float = 0.1  # Momentum bonus per deficit point
 
 
 func _init() -> void:
