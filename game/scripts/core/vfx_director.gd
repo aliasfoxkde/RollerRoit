@@ -78,11 +78,28 @@ func _team_color(team_id: int) -> Color:
 	return Team.get_color_for_mode(team_id, cb_mode)
 
 
+func _emit_screen_flash(color: Color, duration: float) -> void:
+	# Brief screen flash for high-intensity impacts.
+	var flash := ColorRect.new()
+	flash.color = Color(color, 0.3)
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_tree().root.add_child(flash)
+
+	# Fade out and remove.
+	var tween = flash.create_tween()
+	tween.tween_property(flash, "color:a", 0.0, duration)
+	tween.tween_callback(flash.queue_free)
+
+
 func _on_push_landed(attacker_id: int, _target_id: int) -> void:
 	var attacker_pos = _skater_position(attacker_id)
 	if attacker_pos != Vector3.INF:
 		var intensity = 0.6 if _should_reduce_motion() else 1.2
 		impact_vfx.emit_impact(attacker_pos, ELECTRIC_CYAN, intensity)
+		# Screen flash for high-intensity impacts.
+		if intensity > 1.0:
+			_emit_screen_flash(ELECTRIC_CYAN, 0.15)
 
 
 func _on_score_changed(team_id: int, _new_score: int) -> void:
