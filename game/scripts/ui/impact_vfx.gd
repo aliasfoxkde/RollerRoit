@@ -67,6 +67,10 @@ func emit_impact(position: Vector3, color: Color, intensity: float = 1.0) -> voi
 			get_tree().create_timer(0.5).timeout.connect(func(): particles.emitting = false)
 			break
 
+func get_fatigue_impact_intensity(fatigue: float) -> float:
+	# Returns fatigue impact intensity (0.0 to 1.0).
+	return clamp(fatigue, 0.0, 1.0)
+
 
 func emit_pass_trail(start: Vector3, end: Vector3, color: Color) -> void:
 	# Simple trail effect for passes
