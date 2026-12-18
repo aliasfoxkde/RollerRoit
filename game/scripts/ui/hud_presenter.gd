@@ -457,6 +457,12 @@ func _add_streak_indicator(root: Control) -> void:
 	fatigue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	root.add_child(fatigue_label)
 
+func update_fatigue_ui(fatigue: float) -> void:
+	# Updates fatigue UI with current fatigue level.
+	if fatigue_label:
+		fatigue_label.text = "FATIGUE: %.0f%%" % (fatigue * 100.0)
+		fatigue_label.modulate.a = config.fatigue_ui_opacity
+
 
 func _add_action_icons(root: Control) -> void:
 	# Bottom-right action icon row (reference comp: boost, dodge, trick).
