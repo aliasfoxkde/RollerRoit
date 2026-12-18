@@ -61,6 +61,10 @@ extends Resource
 @export_range(0.0, 0.1) var fatigue_recovery_rate: float = 0.02  # Fatigue lost per second while resting
 @export_range(0.0, 1.0) var fatigue_threshold: float = 0.7  # Fatigue level where AI rests
 @export_range(0.0, 0.5) var fatigue_penalty: float = 0.3  # Performance reduction at full fatigue
+@export_range(0.0, 0.5) var fatigue_ball_wobble: float = 0.1  # Ball wobble amplitude when carrier fatigued
+@export_range(0.0, 0.5) var fatigue_knockback_reduction: float = 0.3  # Knockback force reduction when attacker fatigued
+@export_range(0.0, 0.5) var fatigue_zone_penalty: float = 0.2  # Zone effectiveness reduction when fatigued
+@export_range(0.0, 1.0) var fatigue_reaction_penalty: float = 0.5  # Reaction speed reduction when fatigued
 
 
 func _init() -> void:
