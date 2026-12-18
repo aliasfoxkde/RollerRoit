@@ -51,6 +51,12 @@ extends Resource
 @export_range(0.1, 2.0) var impact_shake_scale: float = 1.0  # Camera shake intensity multiplier
 @export_range(0.0, 2.0) var combo_display_duration: float = 5.0  # Seconds to show combo counter
 
+@export_group("Gameplay Tuning")
+@export_range(0.0, 1.0) var streak_bonus_multiplier: float = 0.2  # Momentum bonus per streak level
+@export_range(0.0, 1.0) var zone_momentum_bonus: float = 0.1  # Momentum bonus for zone control
+@export_range(0.0, 1.0) var perfect_pass_threshold: float = 0.5  # Velocity dot product for perfect pass
+@export_range(0.0, 1.0) var perfect_boost_threshold: float = 0.8  # Boost energy for perfect boost
+
 
 func _init() -> void:
 	validate()
