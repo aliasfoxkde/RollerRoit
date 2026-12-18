@@ -68,6 +68,10 @@ func build_arena() -> void:
 	_build_walls(hw, hl)
 	_setup_lighting()
 
+func get_fatigue_arena_intensity(fatigue: float) -> float:
+	# Returns fatigue arena intensity (0.0 to 1.0).
+	return clamp(fatigue, 0.0, 1.0)
+
 
 # --- geometry helpers -------------------------------------------------------
 
