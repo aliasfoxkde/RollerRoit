@@ -33,6 +33,7 @@ var banner_label: Label
 var banner_tween: Tween
 var combo_label: Label
 var momentum_bar: ProgressBar
+var streak_label: Label
 var _combo_count: int = 0
 var _combo_timer: float = 0.0
 
@@ -355,12 +356,13 @@ func _build() -> void:
 	card_box.add_theme_constant_override("separation", 6)
 	card.add_child(card_box)
 
-	# --- additional HUD polish: action icons, speed indicator, phase banner, combo, momentum ---
+	# --- additional HUD polish: action icons, speed indicator, phase banner, combo, momentum, streak ---
 	_add_action_icons(root)
 	_add_speed_indicator(root)
 	_add_phase_banner(root)
 	_add_combo_counter(root)
 	_add_momentum_indicator(root)
+	_add_streak_indicator(root)
 
 
 func _add_combo_counter(root: Control) -> void:
@@ -405,6 +407,18 @@ func _add_momentum_indicator(root: Control) -> void:
 	momentum_bar.step = 0.01
 	momentum_bar.show_percentage = false
 	momentum_box.add_child(momentum_bar)
+
+func _add_streak_indicator(root: Control) -> void:
+	# Streak indicator: top center, below clock, shows scoring streak.
+	streak_label = _make_label("", RIOT, 24)
+	streak_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	streak_label.offset_left = -80.0
+	streak_label.offset_top = 160.0
+	streak_label.offset_right = 80.0
+	streak_label.offset_bottom = 190.0
+	streak_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	streak_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	root.add_child(streak_label)
 
 
 func _add_action_icons(root: Control) -> void:
