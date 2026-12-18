@@ -40,6 +40,10 @@ func play_fatigue_sound(position: Vector3 = Vector3.ZERO) -> void:
 	# Plays a heavy breathing sound for fatigued skaters.
 	play_sfx("fatigue_breath", position)
 
+func get_fatigue_sound_intensity(fatigue: float) -> float:
+	# Returns fatigue sound intensity (0.0 to 1.0).
+	return clamp(fatigue, 0.0, 1.0)
+
 
 func _generate_sfx_stream(sfx_name: String) -> AudioStreamWAV:
 	# Generate simple procedural audio streams
