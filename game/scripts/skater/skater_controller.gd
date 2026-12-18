@@ -62,7 +62,7 @@ func _update_movement(delta: float) -> void:
 	var top_speed = (config.top_speed) * data.get_role_modifier("top_speed")
 	var turn_resp = (config.turn_response) * data.get_role_modifier("turn")
 	var stamina = data.get_role_modifier("stamina")
-	var fatigue_factor = 1.0 - data.fatigue * 0.3  # Fatigue reduces performance by up to 30%
+	var fatigue_factor = 1.0 - data.fatigue * config.fatigue_penalty  # Fatigue reduces performance
 
 	if is_boosting:
 		top_speed *= config.boost_multiplier

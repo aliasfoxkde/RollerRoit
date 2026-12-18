@@ -57,6 +57,10 @@ extends Resource
 @export_range(0.0, 1.0) var perfect_pass_threshold: float = 0.5  # Velocity dot product for perfect pass
 @export_range(0.0, 1.0) var perfect_boost_threshold: float = 0.8  # Boost energy for perfect boost
 @export_range(0.0, 1.0) var comeback_bonus_multiplier: float = 0.1  # Momentum bonus per deficit point
+@export_range(0.0, 0.1) var fatigue_gain_rate: float = 0.01  # Fatigue gained per second while moving
+@export_range(0.0, 0.1) var fatigue_recovery_rate: float = 0.02  # Fatigue lost per second while resting
+@export_range(0.0, 1.0) var fatigue_threshold: float = 0.7  # Fatigue level where AI rests
+@export_range(0.0, 0.5) var fatigue_penalty: float = 0.3  # Performance reduction at full fatigue
 
 
 func _init() -> void:
@@ -118,6 +122,15 @@ func validate() -> bool:
 	if not _check_range("ai_reaction_delay", ai_reaction_delay, 0.0, 1.0):
 		ok = false
 	if not _check_range("ai_prediction_accuracy", ai_prediction_accuracy, 0.0, 1.0):
+		ok = false
+	# Fatigue
+	if not _check_range("fatigue_gain_rate", fatigue_gain_rate, 0.0, 0.1):
+		ok = false
+	if not _check_range("fatigue_recovery_rate", fatigue_recovery_rate, 0.0, 0.1):
+		ok = false
+	if not _check_range("fatigue_threshold", fatigue_threshold, 0.0, 1.0):
+		ok = false
+	if not _check_range("fatigue_penalty", fatigue_penalty, 0.0, 0.5):
 		ok = false
 	# Arena dimensions must be positive
 	if not _check_positive("arena_half_width", arena_half_width):
