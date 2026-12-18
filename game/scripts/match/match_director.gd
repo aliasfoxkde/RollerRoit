@@ -239,6 +239,11 @@ func update_zone_control(team_id: int, player_id: int, delta: float) -> void:
 
 	# Update progress
 	zone_progress[team_id] += delta / config.zone_hold_duration
+
+	# Zone control momentum bonus: reward sustained control.
+	if zone_progress[team_id] >= 0.5 and zone_progress[team_id] < 0.5 + delta / config.zone_hold_duration:
+		# Crossed 50% threshold: small momentum boost.
+		momentum[team_id] = clamp(momentum[team_id] + 0.1, -1.0, 1.0)
 	# Zone control shifts momentum toward the controlling team.
 	momentum[team_id] = clamp(momentum[team_id] + 0.1 * delta, -1.0, 1.0)
 
