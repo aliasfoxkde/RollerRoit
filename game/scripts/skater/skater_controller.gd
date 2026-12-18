@@ -6,6 +6,7 @@ extends Node3D
 signal movement_updated(position: Vector3, velocity: Vector3, facing: float)
 signal push_requested(skater_id: int, direction: Vector3)
 signal pass_requested(skater_id: int)
+signal perfect_boost(skater_id: int)
 
 @export var skater_id: int = 0
 @export var team_id: int = 0
@@ -107,6 +108,10 @@ func start_boost() -> void:
 	if data.can_boost():
 		is_boosting = true
 		boost_timer = config.boost_duration
+
+		# Check for perfect boost: high energy level.
+		if data.boost_energy > 0.8:
+			perfect_boost.emit(skater_id)
 
 
 func stop_boost() -> void:
