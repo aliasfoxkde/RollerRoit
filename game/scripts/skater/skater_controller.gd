@@ -61,6 +61,7 @@ func _update_movement(delta: float) -> void:
 	var accel = (config.acceleration) * data.get_role_modifier("accel")
 	var top_speed = (config.top_speed) * data.get_role_modifier("top_speed")
 	var turn_resp = (config.turn_response) * data.get_role_modifier("turn")
+	var stamina = data.get_role_modifier("stamina")
 
 	if is_boosting:
 		top_speed *= config.boost_multiplier
@@ -92,9 +93,9 @@ func _update_movement(delta: float) -> void:
 	)
 	data.velocity -= lateral_vel * drift_factor * delta
 
-	# Clamp to top speed
-	if data.velocity.length() > top_speed:
-		data.velocity = data.velocity.normalized() * top_speed
+	# Clamp to top speed (stamina modifier affects top speed)
+	if data.velocity.length() > top_speed * stamina:
+		data.velocity = data.velocity.normalized() * top_speed * stamina
 
 	# Update position
 	data.position += data.velocity * delta
