@@ -706,6 +706,11 @@ func _process(delta: float) -> void:
 		if player.fatigue > 0.1:
 			fatigue_label.text = "FATIGUE %d%%" % int(player.fatigue * 100.0)
 			fatigue_label.visible = true
+			# Color code: yellow for moderate, red for high fatigue.
+			if player.fatigue > 0.7:
+				fatigue_label.add_theme_color_override("font_color", WARNING)
+			else:
+				fatigue_label.add_theme_color_override("font_color", CHALK)
 		else:
 			fatigue_label.visible = false
 
