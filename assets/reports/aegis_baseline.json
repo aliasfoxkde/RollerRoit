@@ -248,6 +248,255 @@
       "kind": "pattern",
       "fingerprint": "ssrf-localhost:game/scripts/network/network_test.gd:22:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
       "stable_id": "aegis-44da70ae9a2cdc224c7b39ebe4cbe414ef7c0a48d96b52c474356bc82d6971a2"
+    },
+    {
+      "id": "000000000000000018f2496fd523b684",
+      "pattern": "terraform-count",
+      "category": "infrastructure",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/arena/arena_polish.gd",
+        "line": 193,
+        "column": 15
+      },
+      "description": "Terraform count detected",
+      "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:193:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "stable_id": "aegis-cbf0e0d28fb5646c3c7c464212980491316eeed4499ddd29a8a18dddb0c76ca9"
+    },
+    {
+      "id": "000000000000000018f2496fd523f172",
+      "pattern": "terraform-count",
+      "category": "infrastructure",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/arena/arena_polish.gd",
+        "line": 204,
+        "column": 14
+      },
+      "description": "Terraform count detected",
+      "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "terraform-count:game/scripts/arena/arena_polish.gd:204:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "stable_id": "aegis-228fc75d9da7f01c9c75b12fe7a4c4089a32213cbcd7c519e6cdd5fba7946815"
+    },
+    {
+      "id": "000000000000000018f2496fd903895b",
+      "pattern": "finance-float-money-field",
+      "category": "finance",
+      "severity": "high",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/core/skater_data.gd",
+        "line": 117,
+        "column": 23
+      },
+      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
+      "reference": "https://martinfowler.com/eaaCatalog/money.html",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:117:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
+      "stable_id": "aegis-fa3ab6f5879192213ade267587aead9a338398adc1a53450156e59c3e69f8e24"
+    },
+    {
+      "id": "000000000000000018f2496fd903d7ed",
+      "pattern": "finance-float-money-field",
+      "category": "finance",
+      "severity": "high",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/core/skater_data.gd",
+        "line": 121,
+        "column": 21
+      },
+      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
+      "reference": "https://martinfowler.com/eaaCatalog/money.html",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "finance-float-money-field:game/scripts/core/skater_data.gd:121:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
+      "stable_id": "aegis-8d0f004f86013c29d331f40218d0c04786b0a40d054d78347576832c88582ea3"
+    },
+    {
+      "id": "000000000000000018f2496fd701b409",
+      "pattern": "finance-float-money-field",
+      "category": "finance",
+      "severity": "high",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/core/game_config.gd",
+        "line": 31,
+        "column": 42
+      },
+      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
+      "reference": "https://martinfowler.com/eaaCatalog/money.html",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "finance-float-money-field:game/scripts/core/game_config.gd:31:f9dcb2a3e965208e00ab4ef1d73b24f3f37d21c027135a4bf7e403d8ebc635e7",
+      "stable_id": "aegis-e8b5f2b2155f430215a10a1e0eb6dabb281fb298e162f0b545795887416efbcb"
+    },
+    {
+      "id": "000000000000000018f2496fd441f419",
+      "pattern": "adversarial-testing",
+      "category": "ai-safety",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/match/match_director.gd",
+        "line": 222,
+        "column": 44
+      },
+      "description": "Adversarial testing reference detected",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "adversarial-testing:game/scripts/match/match_director.gd:222:7b9d03921904ac13e69ea29431f519b8d8087fb0ed25a72a633a72079479b11d",
+      "stable_id": "aegis-b7b07f8a19dd12928e3aa2219150e6bf96859a91ce8a784cfd88521c44b571cf"
+    },
+    {
+      "id": "000000000000000018f2496fce807343",
+      "pattern": "terraform-count",
+      "category": "infrastructure",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/skater/skater_visuals.gd",
+        "line": 246,
+        "column": 15
+      },
+      "description": "Terraform count detected",
+      "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "terraform-count:game/scripts/skater/skater_visuals.gd:246:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "stable_id": "aegis-ea0dbfddd2ea35e708132022b6357bcaedcfb38d09e3a438417e7e01cfafdf47"
+    },
+    {
+      "id": "000000000000000018f2496fd4d176c8",
+      "pattern": "go-replace-directive",
+      "category": "supply-chain",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/ui/key_remap_ui.gd",
+        "line": 207,
+        "column": 4
+      },
+      "description": "Go replace directive detected",
+      "reference": "https://go.dev/ref/mod#go.sum",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "go-replace-directive:game/scripts/ui/key_remap_ui.gd:207:71b576825729865e5a6fb2bddc6442f4d53f6a9de700a3907c7a06875e58f064",
+      "stable_id": "aegis-53c33e54ed329d412dda89256a056fc530f399f1551e1c20d175380940b7b2a7"
+    },
+    {
+      "id": "000000000000000018f2496fd3c14858",
+      "pattern": "terraform-count",
+      "category": "infrastructure",
+      "severity": "medium",
+      "confidence": "high",
+      "location": {
+        "file": "game/scripts/ui/hud_presenter.gd",
+        "line": 727,
+        "column": 11
+      },
+      "description": "Terraform count detected",
+      "reference": "https://developer.hashicorp.com/terraform/language/meta-arguments/count",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "terraform-count:game/scripts/ui/hud_presenter.gd:727:4d5ad4891fcecfbec54dcece6f473aca7969311a55692e94b3feb33e907d1227",
+      "stable_id": "aegis-1d34eff28d4636b5032233061b099828712aa35bed561c7d284e1c7e42e61879"
+    },
+    {
+      "id": "000000000000000018f2496fdb140022",
+      "pattern": "finance-float-money-field",
+      "category": "finance",
+      "severity": "high",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/ui/chase_camera.gd",
+        "line": 11,
+        "column": 22
+      },
+      "description": "Money held in a binary floating-point field; IEEE 754 cannot represent decimal currency exactly",
+      "reference": "https://martinfowler.com/eaaCatalog/money.html",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "finance-float-money-field:game/scripts/ui/chase_camera.gd:11:3dab7058f345bbe8c0e94f7773d4d7b0ee766d5f3501dd9047af00a48fe24a41",
+      "stable_id": "aegis-bb9ff4dea280bddc5aba53e5d106580cf5f7b53c54770ab839b327f3f17c7f52"
+    },
+    {
+      "id": "000000000000000018f2496fda42b280",
+      "pattern": "hardcoded-ip",
+      "category": "devops",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/network/network_test.gd",
+        "line": 4,
+        "column": 95
+      },
+      "description": "Hardcoded IP address detected",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "hardcoded-ip:game/scripts/network/network_test.gd:4:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
+      "stable_id": "aegis-d863123c8c941f0c7fea300bb60b635579edc9303dd3e3da854a4e4b878d13f3"
+    },
+    {
+      "id": "000000000000000018f2496fda42e2ca",
+      "pattern": "hardcoded-ip",
+      "category": "devops",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/network/network_test.gd",
+        "line": 22,
+        "column": 19
+      },
+      "description": "Hardcoded IP address detected",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "hardcoded-ip:game/scripts/network/network_test.gd:22:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
+      "stable_id": "aegis-0ad626a5feb179d88d1cc2a5db6427f1699a103ee27b00229994731948cf331c"
+    },
+    {
+      "id": "000000000000000018f2496fda9d6dd4",
+      "pattern": "ssrf-localhost",
+      "category": "web-security",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/network/network_test.gd",
+        "line": 4,
+        "column": 95
+      },
+      "description": "Potential SSRF targeting internal resources",
+      "reference": "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "ssrf-localhost:game/scripts/network/network_test.gd:4:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
+      "stable_id": "aegis-e24d8019787f461aae6e1a00b9ef74f90444e9130af4fd0d8301adb12fe3e82e"
+    },
+    {
+      "id": "000000000000000018f2496fda9d9a92",
+      "pattern": "ssrf-localhost",
+      "category": "web-security",
+      "severity": "medium",
+      "confidence": "medium",
+      "location": {
+        "file": "game/scripts/network/network_test.gd",
+        "line": 22,
+        "column": 19
+      },
+      "description": "Potential SSRF targeting internal resources",
+      "reference": "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery",
+      "tags": [],
+      "kind": "pattern",
+      "fingerprint": "ssrf-localhost:game/scripts/network/network_test.gd:22:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0",
+      "stable_id": "aegis-44da70ae9a2cdc224c7b39ebe4cbe414ef7c0a48d96b52c474356bc82d6971a2"
     }
   ]
 }
