@@ -133,7 +133,10 @@ func throw_pass(from_id: int, target_id: int) -> void:
 		return
 	var passer = skater_controllers.get(from_id)
 	var pass_mod = passer.get_data().get_role_modifier("pass") if passer else 1.0
+	var accuracy_mod = passer.get_data().get_role_modifier("accuracy") if passer else 1.0
 	var travel_time = (config.pass_travel_time) / pass_mod
+	# Accuracy modifier affects pass travel time (higher accuracy = faster, more precise pass)
+	travel_time /= accuracy_mod
 	data.set_in_flight(from_id, target_id, travel_time)
 	ball_state_changed.emit(data.state)
 
