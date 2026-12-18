@@ -32,6 +32,7 @@ var _tutorial_started := false
 var _paused := false
 var _impact_shake_pending: bool = false
 var _impact_shake_intensity: float = 1.0
+var _fatigue_audio_cooldown: Dictionary = {}
 
 
 func _ready() -> void:
@@ -154,12 +155,21 @@ func _update_fatigue(delta: float) -> void:
 		var controller = skater_controllers[skater_id]
 		var data = controller.get_data()
 		var velocity_magnitude = data.velocity.length()
+		var prev_fatigue = data.fatigue
 		# Fatigue increases with movement (rate from config)
 		if velocity_magnitude > 1.0:
 			data.fatigue = min(data.fatigue + config.fatigue_gain_rate * delta, 1.0)
 		# Fatigue decreases when resting (rate from config)
 		else:
 			data.fatigue = max(data.fatigue - config.fatigue_recovery_rate * delta, 0.0)
+		# Play fatigue sound when crossing threshold (with cooldown)
+		if prev_fatigue < config.fatigue_threshold and data.fatigue >= config.fatigue_threshold:
+			if not _fatigue_audio_cooldown.has(skater_id) or _fatigue_audio_cooldown[skater_id] <= 0.0:
+				audio_manager.play_sfx("fatigue", data.position)
+				_fatigue_audio_cooldown[skater_id] = 3.0  # 3 second cooldown
+		# Update cooldown
+		if _fatigue_audio_cooldown.has(skater_id):
+			_fatigue_audio_cooldown[skater_id] -= delta
 
 
 func _setup_ui() -> void:
