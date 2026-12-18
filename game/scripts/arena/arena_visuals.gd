@@ -233,6 +233,8 @@ func _build_zone(center: Vector3, bright: Color, _deep: Color, label_text: Strin
 	_ring(r * 0.7, 0.35, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 1.0))
 	_ring(r * 0.4, 0.3, center + Vector3(0, 0.02, 0), ToonMaterials.neon(bright, 0.8))
 	_disc(r * 0.15, center + Vector3(0, 0.028, 0), ToonMaterials.neon(CHALK, 0.8), 0.004)
+	# Zone control visual effect: pulsing glow when zone is controlled
+	_emit_zone_control_glow(center, bright)
 
 
 # --- track chevrons (directional arrows toward each zone) --------------------
@@ -249,6 +251,28 @@ func _build_chevrons(_hw: float, _hl: float) -> void:
 			var z_s := -config.zone_center_offset + config.zone_radius + 4.0 + i * 3.0
 			_chevron(Vector3(lane_x, y, z_n), 0.0, pink)
 			_chevron(Vector3(lane_x, y, z_s), PI, lime)
+
+func _emit_zone_control_glow(center: Vector3, color: Color) -> void:
+	# Pulsing glow effect when zone is controlled (comic book energy effect).
+	var glow := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = config.zone_radius * 0.8
+	mesh.height = config.zone_radius * 1.6
+	glow.mesh = mesh
+	glow.position = center + Vector3(0, 0.1, 0)
+
+	var material = ToonMaterials.neon(color, 0.8)
+	glow.set_surface_override_material(0, material)
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow.set_meta("lifetime", 1.0)
+	glow.set_meta("age", 0.0)
+
+	add_child(glow)
+	# Auto-remove after lifetime.
+	get_tree().create_timer(1.0).timeout.connect(func():
+		if is_instance_valid(glow):
+			glow.queue_free()
+	)
 
 
 func _chevron(pos: Vector3, yaw: float, mat: Material) -> void:
