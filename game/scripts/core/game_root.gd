@@ -313,6 +313,7 @@ func _connect_audio_events() -> void:
 	var events = match_director.get_events()
 	events.score_changed.connect(_on_score_audio)
 	events.match_phase_changed.connect(_on_phase_audio)
+	events.streak_bonus.connect(_on_streak_bonus_audio)
 
 	# Connect ball events
 	ball_controller.ball_caught.connect(_on_ball_caught_audio)
@@ -325,6 +326,9 @@ func _connect_audio_events() -> void:
 
 func _on_score_audio(_team_id: int, _new_score: int) -> void:
 	audio_manager.play_sfx("score", Vector3.ZERO)
+
+func _on_streak_bonus_audio(_team_id: int, _streak_count: int) -> void:
+	audio_manager.play_sfx("streak_bonus", Vector3.ZERO)
 
 
 func _on_phase_audio(new_phase: int) -> void:
