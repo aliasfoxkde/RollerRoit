@@ -28,6 +28,7 @@ const TEAM_NAMES := {TeamId.RIOT: "Riot", TeamId.BLITZ: "Blitz"}
 var id: TeamId
 var score: int = 0
 var players: Array[int] = []
+var chemistry: float = 1.0  # Team chemistry modifier (affects coordination)
 
 
 static func get_color_for_mode(team_id: TeamId, cb_mode: String) -> Color:
