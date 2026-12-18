@@ -167,6 +167,11 @@ func _update_fatigue(delta: float) -> void:
 			if not _fatigue_audio_cooldown.has(skater_id) or _fatigue_audio_cooldown[skater_id] <= 0.0:
 				audio_manager.play_sfx("fatigue", data.position)
 				_fatigue_audio_cooldown[skater_id] = 3.0  # 3 second cooldown
+		# Update fatigue visual effect (darkens skater when fatigued)
+		if skater_visuals.has(skater_id):
+			var visuals = skater_visuals[skater_id]
+			if visuals.has_method("set_fatigue"):
+				visuals.set_fatigue(data.fatigue)
 		# Update cooldown
 		if _fatigue_audio_cooldown.has(skater_id):
 			_fatigue_audio_cooldown[skater_id] -= delta
