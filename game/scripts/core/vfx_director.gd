@@ -68,6 +68,8 @@ func _connect_events() -> void:
 		events.score_changed.connect(_on_score_changed)
 	if not events.zone_control_started.is_connected(_on_zone_started):
 		events.zone_control_started.connect(_on_zone_started)
+	if not events.streak_bonus.is_connected(_on_streak_bonus):
+		events.streak_bonus.connect(_on_streak_bonus)
 	_events_connected = true
 
 
@@ -110,6 +112,11 @@ func _on_score_changed(team_id: int, _new_score: int) -> void:
 func _on_zone_started(team_id: int, _player_id: int) -> void:
 	var intensity = 0.4 if _should_reduce_motion() else 0.8
 	impact_vfx.emit_impact(Vector3.ZERO, _team_color(team_id), intensity)
+
+func _on_streak_bonus(team_id: int, _streak_count: int) -> void:
+	# Streak bonus - celebratory flash
+	var color := _team_color(team_id)
+	_emit_screen_flash(color, 0.25)
 
 
 func _on_ball_caught(player_id: int) -> void:
