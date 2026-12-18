@@ -243,6 +243,12 @@ func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vecto
 			var streak_count = parent.get_streak_count()
 			if streak_count >= 2:
 				_emit_streak_glow(streak_count)
+
+		# Fatigue effect: droop posture when tired (check parent controller).
+		if parent and parent.has_method("get_data"):
+			var data = parent.get_data()
+			if data.fatigue > 0.5:
+				rotation_degrees.x += data.fatigue * 10.0  # Extra droop when fatigued
 	else:
 		rotation_degrees.x = 0.0
 		position.y = 0.0
