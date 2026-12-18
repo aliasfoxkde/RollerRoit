@@ -202,7 +202,13 @@ func award_score(team_id: int) -> void:
 		streak_bonus = 0.2 * min(_streak[team_id] - 1, 3.0)  # Cap at 3x streak
 		_events.streak_bonus.emit(team_id, _streak[team_id])
 
-	momentum[team_id] = clamp(momentum[team_id] + 0.5 + streak_bonus, -1.0, 1.0)
+	# Comeback bonus: extra momentum for trailing team.
+	var comeback_bonus: float = 0.0
+	var score_diff: int = abs(team.score - teams[other_team].score)
+	if score_diff >= 2:
+		comeback_bonus = 0.1 * min(score_diff - 1, 3.0)  # Cap at 3x deficit
+
+	momentum[team_id] = clamp(momentum[team_id] + 0.5 + streak_bonus + comeback_bonus, -1.0, 1.0)
 	momentum[other_team] = clamp(momentum[other_team] - 0.3, -1.0, 1.0)
 
 	# Sudden death: first overtime score ends the match.
