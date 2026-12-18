@@ -36,6 +36,10 @@ func play_sfx(sfx_name: String, position: Vector3 = Vector3.ZERO) -> void:
 			player.play()
 			break
 
+func play_fatigue_sound(position: Vector3 = Vector3.ZERO) -> void:
+	# Plays a heavy breathing sound for fatigued skaters.
+	play_sfx("fatigue_breath", position)
+
 
 func _generate_sfx_stream(sfx_name: String) -> AudioStreamWAV:
 	# Generate simple procedural audio streams
