@@ -93,6 +93,7 @@ var boost_meter: float = 100.0
 var push_cooldown: float = 0.0
 var is_stunned: bool = false
 var stun_timer: float = 0.0
+var fatigue: float = 0.0  # Fatigue level (0.0 to 1.0, affects performance)
 
 
 func _init(skater_id: int, skater_team: int, skater_role: Role) -> void:
