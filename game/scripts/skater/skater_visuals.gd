@@ -237,6 +237,12 @@ func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vecto
 		if parent and parent.has_method("is_boosting"):
 			if parent.is_boosting():
 				_emit_boost_glow()
+
+		# Streak glow effect when on scoring streak (check parent controller).
+		if parent and parent.has_method("get_streak_count"):
+			var streak_count = parent.get_streak_count()
+			if streak_count >= 2:
+				_emit_streak_glow(streak_count)
 	else:
 		rotation_degrees.x = 0.0
 		position.y = 0.0
@@ -246,12 +252,36 @@ func _emit_boost_glow() -> void:
 	# Neon glow effect when boosting (comic book energy effect).
 	var glow := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
-	mesh.radius = 0.4
-	mesh.height = 0.8
+	mesh.radius = 0.3
+	mesh.height = 0.6
 	glow.mesh = mesh
 	glow.position = Vector3(0, 0.5, 0)
 
-	var material = ToonMaterials.neon(_team_color, 1.5)
+	var material = ToonMaterials.neon(_team_color, 1.2)
+	glow.set_surface_override_material(0, material)
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow.set_meta("lifetime", 0.2)
+	glow.set_meta("age", 0.0)
+
+	add_child(glow)
+	# Auto-remove after lifetime.
+	get_tree().create_timer(0.2).timeout.connect(func():
+		if is_instance_valid(glow):
+			glow.queue_free()
+	)
+
+func _emit_streak_glow(streak_count: int) -> void:
+	# Streak glow effect when on scoring streak (comic book energy effect).
+	var glow := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	# Scale glow size with streak count (max 3x streak)
+	var scale_factor = 1.0 + min(streak_count - 1, 3) * 0.2
+	mesh.radius = 0.4 * scale_factor
+	mesh.height = 0.8 * scale_factor
+	glow.mesh = mesh
+	glow.position = Vector3(0, 0.5, 0)
+
+	var material = ToonMaterials.neon(_team_color, 1.5 * scale_factor)
 	glow.set_surface_override_material(0, material)
 	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glow.set_meta("lifetime", 0.3)
