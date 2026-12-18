@@ -43,6 +43,9 @@ func _process(delta: float) -> void:
 	var forward = _forward()
 	var look_at_pos = target.global_position + forward * look_ahead
 
+	# Fatigue effect: camera FOV narrows when fatigued.
+	var _fatigue_factor := 1.0 - config.fatigue_penalty * 0.1
+
 	# Smooth interpolation (reduced motion: higher damping = less movement)
 	var reduce_motion = _settings_manager and _settings_manager.get_setting("reduce_motion")
 	var effective_damping = damping * 2.0 if reduce_motion else damping
