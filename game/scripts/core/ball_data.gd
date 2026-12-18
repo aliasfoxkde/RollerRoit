@@ -71,11 +71,3 @@ func pickup(player_id: int) -> void:
 func drop(player_id: int) -> void:
 	if is_carried() and carrier_id == player_id:
 		set_free()
-
-func get_carrier_fatigue(carrier_fatigue: float) -> float:
-	# Returns fatigue-adjusted ball control factor (1.0 = full control).
-	return 1.0 - carrier_fatigue * 0.3
-
-func get_fatigue_ball_intensity(fatigue: float) -> float:
-	# Returns fatigue ball intensity (0.0 to 1.0).
-	return clamp(fatigue, 0.0, 1.0)

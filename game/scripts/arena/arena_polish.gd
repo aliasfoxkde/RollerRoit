@@ -61,10 +61,6 @@ func _ready() -> void:
 	_create_clouds()
 	_create_skyline()
 
-	# Fatigue effect: crowd energy decreases when fatigue is high.
-	var _fatigue_factor := 1.0 - config.fatigue_penalty * 0.1
-
-
 # --- tiered stands -----------------------------------------------------------
 
 

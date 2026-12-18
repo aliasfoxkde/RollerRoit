@@ -246,11 +246,6 @@ func award_score(team_id: int) -> void:
 	score_pause_timer = config.score_reset_delay
 	_events.match_phase_changed.emit(phase)
 
-func get_fatigue_match_intensity(fatigue: float) -> float:
-	# Returns fatigue match intensity (0.0 to 1.0).
-	return clamp(fatigue, 0.0, 1.0)
-
-
 func update_zone_control(team_id: int, player_id: int, delta: float) -> void:
 	if phase != MatchEvents.MatchPhase.PLAYING and phase != MatchEvents.MatchPhase.OVERTIME:
 		return

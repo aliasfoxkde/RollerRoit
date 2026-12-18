@@ -63,10 +63,7 @@ extends Resource
 @export_range(0.0, 0.5) var fatigue_penalty: float = 0.3  # Performance reduction at full fatigue
 @export_range(0.0, 0.5) var fatigue_ball_wobble: float = 0.1  # Ball wobble amplitude when carrier fatigued
 @export_range(0.0, 0.5) var fatigue_knockback_reduction: float = 0.3  # Knockback force reduction when attacker fatigued
-@export_range(0.0, 0.5) var fatigue_zone_penalty: float = 0.2  # Zone effectiveness reduction when fatigued
 @export_range(0.0, 1.0) var fatigue_reaction_penalty: float = 0.5  # Reaction speed reduction when fatigued
-@export_range(0.0, 1.0) var fatigue_ui_opacity: float = 0.8  # Fatigue UI opacity
-@export_range(0.0, 1.0) var fatigue_ui_pulse_speed: float = 2.0  # Fatigue UI pulse speed
 
 
 func _init() -> void:
