@@ -200,6 +200,7 @@ func award_score(team_id: int) -> void:
 	var streak_bonus := 0.0
 	if _streak[team_id] >= 2:
 		streak_bonus = 0.2 * min(_streak[team_id] - 1, 3.0)  # Cap at 3x streak
+		_events.streak_bonus.emit(team_id, _streak[team_id])
 
 	momentum[team_id] = clamp(momentum[team_id] + 0.5 + streak_bonus, -1.0, 1.0)
 	momentum[other_team] = clamp(momentum[other_team] - 0.3, -1.0, 1.0)
