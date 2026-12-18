@@ -37,6 +37,8 @@ func _apply_knockback(target: SkaterData, source_position: Vector3, attacker: Sk
 	var knockback_force = (
 		(config.knockback_force) * attacker.get_role_modifier("knockback")
 	)
+	# Fatigued attackers have reduced knockback force.
+	knockback_force *= 1.0 - attacker.fatigue * 0.3
 	target.velocity += knockback_dir * knockback_force
 
 	# Stun target briefly
