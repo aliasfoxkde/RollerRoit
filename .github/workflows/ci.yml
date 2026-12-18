@@ -57,7 +57,7 @@ jobs:
     - name: Run integration suites
       working-directory: ./game
       run: |
-        for suite in test_greybox_arena test_match_loop test_seeded_match test_seeded_match_improved test_asset_validator test_sculta_import test_abuse_cases test_role_balance test_soak; do
+        for suite in test_greybox_arena test_match_loop test_fatigue_system test_seeded_match test_seeded_match_improved test_asset_validator test_sculta_import test_abuse_cases test_role_balance test_soak; do
           echo "::group::$suite"
           godot --headless --path . "tests/integration/$suite.tscn"
           echo "::endgroup::"
