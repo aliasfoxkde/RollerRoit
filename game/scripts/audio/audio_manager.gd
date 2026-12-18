@@ -71,6 +71,9 @@ func _generate_sfx_stream(sfx_name: String) -> AudioStreamWAV:
 		"streak_bonus":
 			# Celebratory sound for streak bonus
 			stream.data = _generate_sweep(600.0, 1000.0, 0.35, 0.25)
+		"fatigue":
+			# Heavy breathing sound for fatigue
+			stream.data = _generate_noise(0.3, 0.15)
 		_:
 			# Default: short noise
 			stream.data = _generate_noise(0.1, 0.2)
