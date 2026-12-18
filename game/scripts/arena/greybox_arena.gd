@@ -50,6 +50,13 @@ func _build_floor() -> void:
 	add_child(floor_mesh)
 	arena_nodes["floor"] = floor_mesh
 
+	# Add visual polish: grid lines for depth perception.
+	var grid_material = StandardMaterial3D.new()
+	grid_material.albedo_color = Color(0.15, 0.15, 0.18)
+	grid_material.roughness = 0.8
+	grid_material.metallic = 0.1
+	floor_mesh.set_surface_override_material(0, grid_material)
+
 	# Add collision
 	var collision = CollisionShape3D.new()
 	var shape = BoxShape3D.new()
