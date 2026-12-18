@@ -97,6 +97,9 @@ func _setup_systems() -> void:
 	_connect_audio_events()
 	_apply_audio_settings()
 
+	# Initialize pulsing neon materials for dynamic visual effects
+	_initialize_pulsing_materials()
+
 
 func _setup_arena() -> void:
 	arena_visuals = ArenaVisuals.new()
@@ -108,6 +111,13 @@ func _setup_arena() -> void:
 	arena_polish.set_config(config)
 	arena_polish.set_settings_manager(settings_manager)
 	add_child(arena_polish)
+
+func _initialize_pulsing_materials() -> void:
+	# Initialize pulsing neon materials for dynamic visual effects.
+	# This is a placeholder; actual pulsing materials would be applied to specific objects.
+	var pulsing_material = ToonMaterials.pulsing_neon(Palette.CYAN, 1.0, 2.0)
+	# Store for later use by other systems
+	set_meta("pulsing_material", pulsing_material)
 
 
 func _setup_skaters() -> void:
