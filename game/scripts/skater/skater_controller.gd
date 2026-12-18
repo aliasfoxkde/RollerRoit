@@ -63,6 +63,8 @@ func _update_movement(delta: float) -> void:
 	var turn_resp = (config.turn_response) * data.get_role_modifier("turn")
 	var stamina = data.get_role_modifier("stamina")
 	var fatigue_factor = 1.0 - data.fatigue * config.fatigue_penalty  # Fatigue reduces performance
+	# Fatigued skaters have reduced acceleration.
+	accel *= fatigue_factor
 
 	if is_boosting:
 		top_speed *= config.boost_multiplier
