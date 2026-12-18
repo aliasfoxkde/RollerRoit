@@ -11,6 +11,7 @@ const BLITZ := Palette.BLITZ
 const GRID := Palette.GRID
 const CYAN := Palette.CYAN
 const PANEL_TRACK := Palette.PANEL_TRACK
+const WARNING := Palette.WARNING
 const CB_PALETTES := Palette.CB_PALETTES
 
 var match_director: MatchDirector
@@ -202,7 +203,7 @@ class AbilityCooldown:
 ## Tactical minimap, comp: r105 circle bottom right with pitch ellipse and dots.
 class Minimap:
 	extends Control
-	var dots: Array = []  # {pos: Vector3, color: Color, carrier: bool}
+	var dots: Array = []  # {pos: Vector3, color: Color, carrier: bool, fatigued: bool}
 	var ball_pos: Vector3 = Vector3.ZERO
 	var arena_half_width: float = 30.0
 	var arena_half_length: float = 45.0
@@ -223,7 +224,12 @@ class Minimap:
 			var p := _to_map(dot.pos, center, radius)
 			if dot.carrier:
 				draw_arc(p, 11.0, 0.0, TAU, 24, HudPresenter.CHALK, 3.0, true)
-			draw_circle(p, 7.0, dot.color)
+			if dot.get("fatigued", false):
+				# Fatigued skater: dimmed dot with warning ring.
+				draw_circle(p, 7.0, Color(dot.color, 0.5))
+				draw_arc(p, 9.0, 0.0, TAU, 24, HudPresenter.WARNING, 2.0, true)
+			else:
+				draw_circle(p, 7.0, dot.color)
 		draw_circle(_to_map(ball_pos, center, radius), 5.0, HudPresenter.CYAN)
 
 	func _center() -> Vector2:
@@ -725,6 +731,7 @@ func _process(delta: float) -> void:
 					"pos": skater.position,
 					"color": _get_team_color(skater.team_id),
 					"carrier": skater.is_carrier,
+					"fatigued": skater.fatigue > 0.5,
 				}
 			)
 		)
