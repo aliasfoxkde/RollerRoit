@@ -55,7 +55,7 @@ func _process_carried_ball() -> void:
 	# Fatigued carriers have reduced control: ball wobbles.
 	var carrier_data = carrier.get_data()
 	if carrier_data.fatigue > 0.5:
-		var wobble: float = sin(Time.get_ticks_msec() * 0.02) * carrier_data.fatigue * 0.1
+		var wobble: float = sin(Time.get_ticks_msec() * 0.02) * carrier_data.fatigue * config.fatigue_ball_wobble
 		data.position.x += wobble
 		data.position.z += wobble
 

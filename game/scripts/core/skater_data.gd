@@ -101,11 +101,6 @@ func _init(skater_id: int, skater_team: int, skater_role: Role) -> void:
 	team_id = skater_team
 	role = skater_role
 
-func get_fatigue_level() -> float:
-	# Returns current fatigue level (0.0 to 1.0).
-	return fatigue
-
-
 func get_role_modifier(key: String) -> float:
 	return ROLE_MODIFIERS[role].get(key, 1.0)
 

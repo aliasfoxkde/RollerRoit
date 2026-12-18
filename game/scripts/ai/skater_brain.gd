@@ -69,7 +69,7 @@ func update_ai(skater: SkaterData, ball: BallData, all_skaters: Dictionary, delt
 
 	# Fatigued skaters have reduced reaction speed.
 	if skater.fatigue > 0.5:
-		reaction_delay = config.ai_reaction_delay * (1.0 + skater.fatigue * 0.5)
+		reaction_delay = config.ai_reaction_delay * (1.0 + skater.fatigue * config.fatigue_reaction_penalty)
 	else:
 		reaction_delay = config.ai_reaction_delay
 

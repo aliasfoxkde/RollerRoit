@@ -66,11 +66,6 @@ func update_zone_tracking(player_id: int, team_id: int, position: Vector3) -> vo
 		_skater_in_zone[player_id] = false
 		skater_exited_zone.emit(team_id, player_id)
 
-func get_fatigue_zone_penalty(fatigue: float) -> float:
-	# Fatigued skaters have reduced zone effectiveness.
-	return 1.0 - fatigue * 0.2
-
-
 func get_zone_center(team_id: int) -> Vector3:
 	return _zone_centers.get(team_id, Vector3.ZERO)
 

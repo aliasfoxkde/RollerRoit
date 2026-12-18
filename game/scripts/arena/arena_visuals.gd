@@ -54,9 +54,6 @@ func build_arena() -> void:
 	var hw := config.arena_half_width
 	var hl := config.arena_half_length
 
-	# Fatigue effect: arena floor darkens when fatigue is high.
-	var _fatigue_factor := 1.0 - config.fatigue_penalty * 0.1
-
 	# Lit cel-shaded track: the concept arena is a bright daytime stadium, so
 	# the floor takes the key light (toon bands) instead of flat unshaded ink.
 	_floor_mat = ToonMaterials.toon(ASPHALT, 3.0, 0.10)
