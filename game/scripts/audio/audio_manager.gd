@@ -56,6 +56,18 @@ func _generate_sfx_stream(sfx_name: String) -> AudioStreamWAV:
 		"whistle":
 			# Sine sweep
 			stream.data = _generate_sweep(800.0, 1200.0, 0.4, 0.3)
+		"boost":
+			# Whoosh sound for boost activation
+			stream.data = _generate_sweep(200.0, 600.0, 0.3, 0.2)
+		"knockback":
+			# Impact sound for knockback
+			stream.data = _generate_noise(0.2, 0.4)
+		"zone_start":
+			# Alert sound for zone capture start
+			stream.data = _generate_tone(660.0, 0.15, 0.3)
+		"combo":
+			# Success sound for combo counter
+			stream.data = _generate_tone(880.0, 0.1, 0.25)
 		_:
 			# Default: short noise
 			stream.data = _generate_noise(0.1, 0.2)
