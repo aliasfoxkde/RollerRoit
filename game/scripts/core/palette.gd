@@ -12,6 +12,7 @@ const GRID := Color("#777982")
 const CYAN := Color("#36D9F2")
 const PANEL_TRACK := Color("#2A2B33")
 const WARNING := Color("#FFB020")
+const FATIGUE := Color("#FF6B35")
 
 # Character portrait colors
 const SKIN := Color("#E8B892")
