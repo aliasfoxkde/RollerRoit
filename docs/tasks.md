@@ -75,7 +75,7 @@ Statuses: done, in_progress, ready, blocked, deferred.
 
 ## Phase 8 — optional online
 - **RR-0801 Networking architecture research** — deferred, depends RR-0704; evidence-backed ADR.
-- **RR-0802 Isolated multiplayer proof** — deferred, depends RR-0801; two-client vertical slice with latency/authority evidence.
+- **RR-0802 Isolated multiplayer proof** — deferred, depends RR-0801; two-client vertical slice with latency/authority evidence. **Deferred 2026-12-19:** offline game is complete and released (Phase 7 done); Phase 8 is explicitly optional online scope. Building a two-client authoritative-server vertical slice is substantial engineering that would destabilize the shipped offline game. ADR-0004 documents the full architecture; implementation awaits a dedicated Phase 8 effort with networking infrastructure budget.
 
 ## Phase 9 — consolidation & quality hardening
 Derived from the 2026-12-16 four-axis audit (operations/code-smell-audit.md). Work in order; each task is one bounded, observable outcome.
