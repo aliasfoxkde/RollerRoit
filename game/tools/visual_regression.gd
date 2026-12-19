@@ -32,6 +32,10 @@ func _ready() -> void:
 	var match_scene: Node = load("res://scenes/match/match.tscn").instantiate()
 	add_child(match_scene)
 
+	# SceneTreeTimer only ticks once the tree has processed a frame; awaiting
+	# it directly in _ready would hang forever. Let one frame pass first.
+	await get_tree().process_frame
+
 	var shots := {}
 	for capture in CAPTURES:
 		await get_tree().create_timer(capture.delay).timeout
