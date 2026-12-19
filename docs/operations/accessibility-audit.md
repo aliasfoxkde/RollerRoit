@@ -1,8 +1,8 @@
 # Accessibility Audit — WCAG 2.1 AAA Mapping
 
-**Audited:** 2026-12-14
+**Audited:** 2026-12-19 (keyboard-only navigation added)
 **Scope:** Roller Riot offline game UI and settings surface.
-**Method:** Settings dictionary (`game/scripts/settings/settings_manager.gd`) cross-referenced against wiring in `arena_visuals.gd`, `vfx_director.gd`, `hud_presenter.gd`. Godot 4.7.2 has no screen-reader API; criteria requiring one are marked N/A with rationale.
+**Method:** Settings dictionary (`game/scripts/settings/settings_manager.gd`) cross-referenced against wiring in `arena_visuals.gd`, `vfx_director.gd`, `hud_presenter.gd`. Interactive controls enumerated from `game_root.gd` (pause overlay) and `key_remap_ui.gd`. Godot 4.7.2 has no screen-reader API; criteria requiring one are marked N/A with rationale.
 
 ## Settings surface (verified)
 
@@ -34,12 +34,26 @@
 | 1.3.1 Info and Relationships | Pass | HUD presents score, clock, possession and role state as persistent text, not color-only signals. |
 | 4.1.2 Name, Role, Value | Partial | Godot Control nodes expose names to the engine; no OS screen-reader bridge exists in Godot 4.7.2. Marked as engine limitation, not a product defect. |
 
+## Keyboard-only navigation (2026-12-19)
+
+All interactive controls are `Button` nodes with `focus_mode = Control.FOCUS_ALL`, reachable via Tab/Shift+Tab in tree order. No control requires a pointer.
+
+**Focus traversal order:**
+1. Pause overlay (`game_root.gd:_setup_pause_overlay`): Resume → Controls.
+2. Key remap UI (`key_remap_ui.gd`, shown via Controls): per action row → binding button → remove (×) button → add (+) button; then Reset All → Cancel Remap.
+
+**Pointer-free paths (verified):**
+- Binding removal: dedicated × button per binding (was right-click-only before 2026-12-19).
+- Remap cancel: Esc key or Cancel Remap button (no cancel path before 2026-12-19).
+- All actions (move, push, pass, trick, boost, switch, pause) are keyboard/gamepad bound via the input map; no mouse-required gameplay action.
+
+**Engine limitation:** Godot 4.7.2 exposes no OS screen-reader bridge (WCAG 4.1.2 Name/Role/Value). Control names are available to the engine but not to assistive technology. Recorded as an engine constraint, not a product defect.
+
 ## Known gaps (future scope)
 
-1. **Key remapping UI** — input map is fixed (validated by harness `input_map_valid`); no in-game remap screen yet.
-2. **Reduced motion** — `reduce_flashing` covers flash suppression; a dedicated camera-shake/motion-reduction toggle is not yet exposed.
-3. **Screen reader** — blocked by Godot engine limitation; no workaround available in 4.7.2.
+1. **Reduced motion** — `reduce_flashing` covers flash suppression; a dedicated camera-shake/motion-reduction toggle is not yet exposed.
+2. **Screen reader** — blocked by Godot engine limitation; no workaround available in 4.7.2.
 
 ## Verdict
 
-All AAA criteria achievable within the engine pass or are N/A with rationale. Three gaps are recorded as future scope; none block the offline release.
+All AAA criteria achievable within the engine pass or are N/A with rationale. Keyboard-only navigation is complete: every interactive control is focusable and operable without a pointer. Two gaps are recorded as future scope; neither blocks the offline release.

@@ -37,6 +37,7 @@ var _current_action := ""
 var _current_binding_index := -1
 var _binding_buttons: Dictionary = {}  # action -> Array of Buttons
 var _action_rows: Dictionary = {}  # action -> HBoxContainer
+var _cancel_btn: Button
 
 
 func _ready() -> void:
@@ -87,6 +88,13 @@ func _build_ui() -> void:
 	reset_btn.pressed.connect(_on_reset_all)
 	vbox.add_child(reset_btn)
 
+	_cancel_btn = Button.new()
+	_cancel_btn.text = "Cancel Remap (Esc)"
+	_cancel_btn.focus_mode = Control.FOCUS_ALL
+	_cancel_btn.visible = false
+	_cancel_btn.pressed.connect(_cancel_remap)
+	vbox.add_child(_cancel_btn)
+
 
 func _refresh_binding_buttons(action: String) -> void:
 	var bindings_box: HBoxContainer = _action_rows[action].get_child(1)
@@ -102,10 +110,17 @@ func _refresh_binding_buttons(action: String) -> void:
 		btn.text = _event_to_string(events[i])
 		btn.focus_mode = Control.FOCUS_ALL
 		btn.pressed.connect(_on_remap_pressed.bind(action, i, btn))
-		btn.tooltip_text = "Click to rebind, right-click to remove"
+		btn.tooltip_text = "Activate to rebind; use the × button to remove"
 		btn.gui_input.connect(_on_binding_gui_input.bind(action, i))
 		bindings_box.add_child(btn)
 		buttons.append(btn)
+
+		var remove_btn := Button.new()
+		remove_btn.text = "×"
+		remove_btn.tooltip_text = "Remove binding"
+		remove_btn.focus_mode = Control.FOCUS_ALL
+		remove_btn.pressed.connect(_remove_binding.bind(action, i))
+		bindings_box.add_child(remove_btn)
 
 
 func _event_to_string(event: InputEvent) -> String:
@@ -126,6 +141,16 @@ func _on_remap_pressed(action: String, binding_index: int, button: Button) -> vo
 	_current_action = action
 	_current_binding_index = binding_index
 	button.text = "Press key..."
+	_cancel_btn.visible = true
+	_cancel_btn.grab_focus()
+
+
+func _cancel_remap() -> void:
+	if _current_action != "":
+		_refresh_binding_buttons(_current_action)
+	_current_action = ""
+	_current_binding_index = -1
+	_cancel_btn.visible = false
 
 
 func _on_binding_gui_input(event: InputEvent, action: String, binding_index: int) -> void:
@@ -188,6 +213,9 @@ func _input(event: InputEvent) -> void:
 
 	var captured: InputEvent = null
 	if event is InputEventKey and event.pressed:
+		if event.physical_keycode == KEY_ESCAPE:
+			_cancel_remap()
+			return
 		captured = InputEventKey.new()
 		captured.physical_keycode = event.physical_keycode
 	elif event is InputEventJoypadButton and event.pressed:
@@ -204,7 +232,7 @@ func _input(event: InputEvent) -> void:
 	if captured == null:
 		return
 
-	# Replace the binding at the captured index.
+	# Update the binding at the captured index.
 	var events := InputMap.action_get_events(_current_action)
 	if _current_binding_index < events.size():
 		InputMap.action_erase_event(_current_action, events[_current_binding_index])
@@ -214,3 +242,4 @@ func _input(event: InputEvent) -> void:
 	remap_completed.emit(_current_action, captured)
 	_current_action = ""
 	_current_binding_index = -1
+	_cancel_btn.visible = false
