@@ -49,6 +49,10 @@ func _ready() -> void:
 func set_config(cfg: GameConfig) -> void:
 	config = cfg
 	reaction_delay = cfg.ai_reaction_delay if cfg else 0.2
+	# rng may be accessed before _ready (set_config runs pre-add_child), so
+	# ensure it exists here rather than relying on _ready having run.
+	if rng == null:
+		rng = RandomNumberGenerator.new()
 	# Assign personality based on skater ID (deterministic variety).
 	rng.seed = skater_id * 1000 + 777
 	aggression = rng.randf_range(0.3, 0.8)

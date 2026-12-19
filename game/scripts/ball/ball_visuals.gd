@@ -104,12 +104,15 @@ func _update_trail_visual() -> void:
 		var length: float = start.distance_to(end)
 		mesh.size = Vector3(0.15, 0.15, length)
 		seg.mesh = mesh
-		seg.global_position = mid
-		seg.look_at(end, Vector3.UP)
 		var alpha := float(i) / float(_trail_positions.size())
 		seg.material_override = ToonMaterials.neon(Color(1, 1, 1, alpha * 0.5), 0.4)
 		seg.name = "TrailSegment%d" % i
 		add_child(seg)
+		# global_position/look_at require the node to be inside the tree.
+		seg.global_position = mid
+		# look_at fails when origin and target coincide (stationary ball).
+		if start.distance_to(end) > 0.001:
+			seg.look_at(end, Vector3.UP)
 
 func _emit_spin_visual() -> void:
 	# Spin visual effect when ball is in flight (comic book energy effect).
