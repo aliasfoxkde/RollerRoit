@@ -333,9 +333,10 @@ func _emit_speed_line(direction: Vector3) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(0.05, 0.05, 1.2)
 	line.mesh = mesh
-	line.global_position = global_position - direction * 1.5 + Vector3(0, 1.0, 0)
 	line.material_override = ToonMaterials.neon(CHALK, 0.6)
 	get_parent().add_child(line)
+	# global_position requires the node to be inside the tree.
+	line.global_position = global_position - direction * 1.5 + Vector3(0, 1.0, 0)
 	_speed_lines.append(line)
 	# Auto-remove after brief lifetime.
 	get_tree().create_timer(0.15).timeout.connect(func():

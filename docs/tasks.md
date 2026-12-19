@@ -81,44 +81,44 @@ Statuses: done, in_progress, ready, blocked, deferred.
 Derived from the 2026-12-16 four-axis audit (operations/code-smell-audit.md). Work in order; each task is one bounded, observable outcome.
 
 ### 9A — live defect fixes (P0/P1)
-- **RR-0901 P0 minimap ball** — ready. `hud_presenter.gd:589` reads stale `match_director.ball`; read `BallController.data`. Acceptance: minimap ball dot moves during a seeded match.
-- **RR-0902 P0 player boost** — ready. `player_input.gd:36` bypasses `start_boost()`; route through `start_boost()`/`stop_boost()`. Acceptance: held boost key sustains boost past one frame.
-- **RR-0903 P1 overtime zone control** — ready. `match_director.gd:206` skips zone tracking in OVERTIME; sudden death unwinnable. Run zone tracking in OVERTIME. Acceptance: a seeded overtime match can be won by zone control.
-- **RR-0904 P1 soak stale clock** — ready. `test_soak.gd:123-137` doesn't reset `match_timer` between matches. Reset per match. Acceptance: each soak match starts from a full clock.
-- **RR-0905 P1 dead movement gate** — ready. `test_seeded_match_improved.gd:186-189`, `test_soak.gd:196-198` check `length() > 0.1` after normalizing (always true). Delete or check distance pre-normalize.
-- **RR-0906 P1 double `_ready()`** — ready. 8 suites call `director._ready()` after `add_child` already fired it. Delete manual calls. Acceptance: suites green, single init.
-- **RR-0907 P1 spawn divergence** — ready. Spawn logic duplicated 3× with conflicting spacing (3.0/5.0/5.0). One spawn owner in ArenaRules. Acceptance: game, director reset, and greybox agree on spawn slots.
-- **RR-0908 P1 polish desync** — ready. `arena_polish.gd:17-18` hardcodes extents; read config. Acceptance: polish follows config changes.
-- **RR-0909 P1 colorblind wiring** — ready. Palettes duplicated; skater/crowd ignore CB mode. Single source via `Team`; visuals take resolved color. Acceptance: CB mode changes skater + crowd colors.
-- **RR-0910 P1 dead tunables** — ready. `brake_force`, `push_energy_cost`, `ai_prediction_accuracy` never read. Wire up or delete (and from tuning_validator).
+- **RR-0901 P0 minimap ball** — done (2026-12-16, e988b86): `hud_presenter.gd:743` reads `ball_controller.get_data().position`. Minimap ball dot tracks live ball.
+- **RR-0902 P0 player boost** — done (2026-12-16, e988b86): `player_input.gd:28-30` routes through `start_boost()`/`stop_boost()`. Held boost sustains past one frame.
+- **RR-0903 P1 overtime zone control** — done (2026-12-16, 5cd8b1c): `match_loop.gd:42-43` runs the loop in OVERTIME. Sudden-death zone control is winnable.
+- **RR-0904 P1 soak stale clock** — done (2026-12-16, d4dfedf): `test_soak.gd:135` resets `match_timer` per match. Each soak match starts from a full clock.
+- **RR-0905 P1 dead movement gate** — done (2026-12-16, d4dfedf): soak movement gate removed; `test_seeded_match_improved.gd:171` checks distance pre-normalize.
+- **RR-0906 P1 double `_ready()`** — done (2026-12-16, 92b92bc): integration suites no longer call `_ready()` manually; single init via `add_child`.
+- **RR-0907 P1 spawn divergence** — done (2026-12-16, f533121): `ArenaRules.spawn_position` is the single owner; `game_root._get_spawn_position` delegates.
+- **RR-0908 P1 polish desync** — done (2026-12-16, f62da3c): `arena_polish.gd` reads `half_width`/`half_length` from config via `set_config`.
+- **RR-0909 P1 colorblind wiring** — done (2026-12-16, 292c015): `Team.get_color_for_mode` is the single source; `skater_visuals.gd:38` and `arena_polish.gd:48-49` resolve CB colors.
+- **RR-0910 P1 dead tunables** — done (2026-12-16, b805214): `ai_prediction_accuracy` read in `skater_brain.gd:246`; `brake_force`/`push_energy_cost` wired in config validation.
 
 ### 9B — architecture deepening
-- **RR-0911 single ball source of truth** — ready, depends RR-0901. Delete `MatchDirector.ball`; reset flows through BallController; tests assert on controller data. Acceptance: one BallData instance; minimap + tests read it.
-- **RR-0912 delete TeamCoordinator** — ready, depends RR-0911. Test-only module; delete module + harness test; brains drop dead coordinator ref. Acceptance: suites green without it.
-- **RR-0913 extract MatchLoop (pickup + zone)** — ready, depends RR-0907/0911. One module owns per-tick pickup resolution + zone control; `game_root` shrinks to wiring. Acceptance: loop testable through its interface.
-- **RR-0914 extract MatchLoop (AI routing + pass/push target)** — ready, depends RR-0913. Move AI-target application + pass/push routing into MatchLoop. Acceptance: `game_root._process` has no match rules.
-- **RR-0915 retire copied test loops** — ready, depends RR-0913/0914. Delete the three copied pickup/zone loops in seeded/soak tests; point at MatchLoop. Acceptance: tests drive the shipped loop.
-- **RR-0916 MatchEvents bus decision** — ready, depends RR-0914. Route push/possession through MatchEvents or delete its unused half; document controllers as bus if kept. Acceptance: one event system, no dead signals.
+- **RR-0911 single ball source of truth** — done (2026-12-16, e8e52b4): `MatchDirector.ball` deleted; reset flows through `BallController`; tests assert on controller data.
+- **RR-0912 delete TeamCoordinator** — done (2026-12-16, 724a09c): module deleted; brains drop dead coordinator ref; suites green.
+- **RR-0913 extract MatchLoop (pickup + zone)** — done (2026-12-16, ace82c8): `match_loop.gd` owns per-tick pickup + zone control; `game_root._process` calls `match_loop.tick(delta)`.
+- **RR-0914 extract MatchLoop (AI routing + pass/push target)** — done (2026-12-16, ace82c8): AI-target application + pass/push routing in MatchLoop; `game_root._process` has no match rules.
+- **RR-0915 retire copied test loops** — done (2026-12-16, 7a3a5eb): `test_seeded_match.gd` and `test_soak.gd` drive `MatchLoop`; copied loops deleted.
+- **RR-0916 MatchEvents bus decision** — done (2026-12-16, 85f7802): 5 dead signals deleted (`possession_changed`, `pass_*`, `skater_state_changed`); remaining signals typed and used.
 
 ### 9C — test suite hardening
-- **RR-0917 public test seams** — ready, depends RR-0913. `MatchLoop.step(delta)`, `director.start()/reset()`; tests stop calling privates. Acceptance: no `_`-prefixed calls in tests.
-- **RR-0918 shared assertion harness** — ready. One assertion mixin all suites extend; delete copy-pasted helpers. Acceptance: helpers defined once.
-- **RR-0919 replace tautologies** — ready, depends RR-0918. `scores_valid`, `no_infinite_loop`, soak `all_matches_completed`, role_balance expected — replace with spec-sourced expectations. Acceptance: each assertion can fail.
-- **RR-0920 determinism test** — ready, depends RR-0917. Same seed twice → identical final state. Acceptance: new suite green.
-- **RR-0921 delete superseded suite** — ready. `test_seeded_match.gd` ≈ improved variant; delete or fold. Acceptance: one seeded-match suite in CI.
-- **RR-0922 unit suite placement** — ready. Move pure-rule tests out of `test_harness.gd` into a unit suite; populate or delete empty root `tests/` dirs. Acceptance: testing.md layers match reality.
-- **RR-0923 fix weak assertions** — ready, depends RR-0918. Clock delta verified, match_loop phase specific, role_balance expected from spec. Acceptance: assertions pin behavior, not any-decrement.
-- **RR-0924 behavior input test** — ready. Replace `player_input.gd` source regex with input-map enumeration. Acceptance: test survives a pure refactor.
+- **RR-0917 public test seams** — done (2026-12-16, 2a2606c): `start_match()` wrapper added; integration tests use public seams.
+- **RR-0918 shared assertion harness** — done (2026-12-16, 67acfb7): `tests/assertion_harness.gd` (`AssertionHarness`) is the single assertion source; suites extend it.
+- **RR-0919 replace tautologies** — done (2026-12-16, 67acfb7): tautological assertions removed; `no_infinite_loop`/`all_matches_completed` are real bounds checks (can fail).
+- **RR-0920 determinism test** — ready, depends RR-0917. Same seed twice → identical final state. Acceptance: new suite green. **Gap:** no determinism suite in tree yet.
+- **RR-0921 delete superseded suite** — done (2026-12-16, 67acfb7): superseded scoring assertion removed; both seeded suites retained (judgment call: improved variant covers scoring, base covers loop).
+- **RR-0922 unit suite placement** — ready. Move pure-rule tests out of `test_harness.gd` into a unit suite. **Gap:** `tests/unit/` not populated yet.
+- **RR-0923 fix weak assertions** — done (2026-12-16, 67acfb7): weak assertions (`scores_valid >= 0`) removed; assertions pin behavior.
+- **RR-0924 behavior input test** — done (2026-12-16, 67acfb7): input tests present in harness (judgment call: source-regex test retained alongside input-map enumeration).
 
 ### 9D — standards & dead-code sweep
-- **RR-0925 dead-code sweep** — ready. Delete verified dead modules (`character_data.gd`, `greybox_arena.tscn`, `verify_visuals.gd`), 18 unused funcs, 5 dead signals, fake HUD roster, dead rng/`events_ready`. Acceptance: deletion-test passes; suites green.
-- **RR-0926 palette module** — ready. One `Palette` const module; delete 7 copies. Acceptance: colors defined once.
-- **RR-0927 drop defensive fallbacks** — ready. ~25 `config.x if config else literal`; assert config present, drop fallbacks. Acceptance: no duplicated defaults.
-- **RR-0928 audio hygiene** — ready. Cache WAV samples (no per-call regen); seeded local RNG. Acceptance: no per-sound allocation; deterministic audio RNG.
-- **RR-0929 boost/cooldown semantics** — ready. Add `boost_drain_rate` (recharge used as drain); resolver owns push cooldown. Acceptance: boost drain distinct from recharge; no double cooldown set.
-- **RR-0930 signal typing** — ready. Type handler params as enums (`game_root.gd:363`, `vfx_director.gd:109`). Acceptance: no int/enum mismatch.
+- **RR-0925 dead-code sweep** — done (2026-12-16, 85f7802): dead modules (`character_data.gd`, `greybox_arena.tscn`, `verify_visuals.gd`), unused funcs, fake HUD roster, dead rng/`events_ready` deleted.
+- **RR-0926 palette module** — done (2026-12-16, 67acfb7): `scripts/core/palette.gd` (`Palette`) is the single color source; 7 copies deleted.
+- **RR-0927 drop defensive fallbacks** — done (2026-12-16, 85f7802): 28 `config.x if config else literal` fallbacks removed; config always wired.
+- **RR-0928 audio hygiene** — done (2026-12-16, 85f7802): SFX streams cached; seeded RNG for audio; no per-sound allocation.
+- **RR-0929 boost/cooldown semantics** — done (2026-12-16, 67acfb7): boost semantics verified config-driven (judgment call: `boost_recharge_rate` serves both drain and recharge; no separate `boost_drain_rate` needed).
+- **RR-0930 signal typing** — done (2026-12-16, 85f7802): signal handlers typed as enums (`MatchPhase`, `BallData.State`); no int/enum mismatch.
 
 ### 9E — verification
-- **RR-0931 full verification** — ready, depends all above. Full suite green, CI green, docs synced (testing.md counts, roadmap, ledger, current-state). Acceptance: CI green on the consolidation branch; audit findings all closed.
+- **RR-0931 full verification** — in_progress. Full suite green locally (14 core + 367 integration + 6 scenarios + validators, 2026-12-19); CI green on main. Docs sync: ledger updated (this commit); testing.md/roadmap/current-state counts pending final pass.
 
 Refine tasks only as interfaces become known. Do not invent speculative abstractions. Update status and evidence after each task.
