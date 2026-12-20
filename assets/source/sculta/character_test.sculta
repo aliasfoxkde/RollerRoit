@@ -1,0 +1,75 @@
+# Simplified character test - explicit left/right sides
+units("m")
+
+# Skates: beveled boots
+skate_boot = box(0.26, 0.46, 0.30) | bevel(all, 0.03, 2) | subsurf(1) | mat("team_color", color=(0.9, 0.2, 0.5))
+skate_sole = box(0.26, 0.50, 0.07) | bevel(all, 0.02, 1) | mat("ink", color=(0.06, 0.07, 0.09))
+
+# Legs: beveled cylinders
+thigh = cyl(0.095, 0.34, 12) | bevel(all, 0.02, 1) | subsurf(1) | mat("skin", color=(0.91, 0.72, 0.57))
+shin = cyl(0.08, 0.32, 12) | bevel(all, 0.02, 1) | subsurf(1) | mat("skin", color=(0.91, 0.72, 0.57))
+knee_pad = box(0.21, 0.23, 0.16) | bevel(all, 0.03, 2) | subsurf(1) | mat("ink", color=(0.06, 0.07, 0.09))
+
+# Hips and torso
+hips = box(0.48, 0.28, 0.24) | bevel(all, 0.04, 2) | subsurf(1) | mat("team_color", color=(0.9, 0.2, 0.5))
+torso = box(0.52, 0.32, 0.52) | bevel(all, 0.05, 2) | subsurf(1) | mat("ink", color=(0.06, 0.07, 0.09))
+
+# Arms
+upper_arm = cyl(0.075, 0.30, 10) | bevel(all, 0.015, 1) | subsurf(1) | mat("skin", color=(0.91, 0.72, 0.57))
+forearm = cyl(0.065, 0.28, 10) | bevel(all, 0.015, 1) | subsurf(1) | mat("skin", color=(0.91, 0.72, 0.57))
+elbow_pad = box(0.17, 0.19, 0.13) | bevel(all, 0.025, 2) | subsurf(1) | mat("ink", color=(0.06, 0.07, 0.09))
+shoulder_pad = box(0.22, 0.22, 0.14) | bevel(all, 0.03, 2) | subsurf(1) | mat("team_color", color=(0.9, 0.2, 0.5))
+
+# Head and headband
+head = sphere(0.23, 24, rings=12) | subsurf(1) | mat("skin", color=(0.91, 0.72, 0.57))
+headband = torus(0.235, 0.04, 24, rings=8) | subsurf(1) | mat("neon", color=(0.9, 0.2, 0.5), emissive=(0.9, 0.2, 0.5))
+
+# Hair spikes
+hair_spike = cone(0.09, 0.02, 0.40, 8) | bevel(all, 0.01, 1) | subsurf(1) | mat("hair", color=(0.16, 0.13, 0.16))
+
+# Left side
+left_skate = skate_boot | move(-0.26, 0, 0.24)
+left_sole = skate_sole | move(-0.26, 0, 0.075)
+left_thigh = thigh | move(-0.20, 0, 0.72)
+left_shin = shin | move(-0.20, 0, 0.44)
+left_knee = knee_pad | move(-0.20, 0.03, 0.56)
+left_upper = upper_arm | move(-0.36, 0, 1.34)
+left_fore = forearm | move(-0.36, 0, 1.04)
+left_elbow = elbow_pad | move(-0.36, 0.02, 1.18)
+left_shoulder = shoulder_pad | move(-0.36, 0, 1.52)
+
+# Right side
+right_skate = skate_boot | move(0.26, 0, 0.24)
+right_sole = skate_sole | move(0.26, 0, 0.075)
+right_thigh = thigh | move(0.20, 0, 0.72)
+right_shin = shin | move(0.20, 0, 0.44)
+right_knee = knee_pad | move(0.20, 0.03, 0.56)
+right_upper = upper_arm | move(0.36, 0, 1.34)
+right_fore = forearm | move(0.36, 0, 1.04)
+right_elbow = elbow_pad | move(0.36, 0.02, 1.18)
+right_shoulder = shoulder_pad | move(0.36, 0, 1.52)
+
+# Center parts
+hip_mesh = hips | move(0, 0, 0.94)
+torso_mesh = torso | move(0, 0, 1.32)
+head_mesh = head | move(0, 0, 1.82)
+headband_mesh = headband | move(0, 0, 1.92)
+
+# Hair spikes
+hair_1 = hair_spike | move(-0.20, -0.06, 2.10) | rot(-55, -45, 0)
+hair_2 = hair_spike | move(-0.13, -0.06, 2.10) | rot(-55, -30, 0)
+hair_3 = hair_spike | move(-0.06, -0.06, 2.10) | rot(-55, -15, 0)
+hair_4 = hair_spike | move(0, -0.06, 2.10) | rot(-55, 0, 0)
+hair_5 = hair_spike | move(0.06, -0.06, 2.10) | rot(-55, 15, 0)
+hair_6 = hair_spike | move(0.13, -0.06, 2.10) | rot(-55, 30, 0)
+hair_7 = hair_spike | move(0.20, -0.06, 2.10) | rot(-55, 45, 0)
+
+# Union all parts
+character = [
+  left_skate, left_sole, left_thigh, left_shin, left_knee,
+  left_upper, left_fore, left_elbow, left_shoulder,
+  right_skate, right_sole, right_thigh, right_shin, right_knee,
+  right_upper, right_fore, right_elbow, right_shoulder,
+  hip_mesh, torso_mesh, head_mesh, headband_mesh,
+  hair_1, hair_2, hair_3, hair_4, hair_5, hair_6, hair_7
+]
