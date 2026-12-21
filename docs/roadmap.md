@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase: 9 — consolidation & quality hardening (planned).** Offline gameplay phases (0–7) are done with evidence; a 2026-12-16 four-axis audit (standards, spec, architecture, TDD) found 2 live P0 defects, 12 P1 defects, and substantial duplication/dead-code/test-quality issues. Phase 9 remediates them. Phase 8 (online exploration) remains deferred. See operations/code-smell-audit.md for findings and tasks.md for the RR-09xx backlog.
+**Current phase: 9 — consolidation & quality hardening (in progress).** Offline gameplay phases (0–7) are done with evidence; a 2026-12-16 four-axis audit (standards, spec, architecture, TDD) found 2 live P0 defects, 12 P1 defects, and substantial duplication/dead-code/test-quality issues. Phase 9 remediates them (most tasks complete as of 2026-12-21). Phase 8 (online exploration) remains deferred. See operations/code-smell-audit.md for findings and tasks.md for the RR-09xx backlog.
 
 | Phase | Outcome | Exit gate |
 |---|---|---|
