@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><body><canvas id="c"></canvas><script>
+const t0 = performance.now();
+const gl = document.getElementById('c').getContext('webgl2');
+document.title = gl ? ("WEBGL2 OK " + (performance.now()-t0).toFixed(0) + "ms") : "WEBGL2 FAIL";
+console.log(document.title);
+</script></body></html>
