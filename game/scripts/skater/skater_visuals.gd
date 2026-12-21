@@ -9,8 +9,11 @@ extends Node3D
 
 const INK := Color("#101116")
 const CHALK := Color("#F4F0E8")
-const SKIN := Color("#E8B892")
+const SKIN := Color("#A06B4A")
 const HAIR := Color("#2A2028")
+const MAGENTA := Color("#D946EF")
+const DENIM := Color("#3B82F6")
+const ORANGE := Color("#F97316")
 
 var skater_id: int = 0
 var team_id: int = 0
@@ -58,16 +61,22 @@ func build_visuals() -> void:
 	var skin := ToonMaterials.toon(SKIN, 3.0, 0.2)
 	var hair := ToonMaterials.toon(HAIR, 2.0, 0.15)
 	var neon_team := ToonMaterials.neon(_team_color, 0.7)
-	var metal := ToonMaterials.toon(Color("#8A8A92"), 2.0, 0.4)
+	var magenta := ToonMaterials.toon(MAGENTA, 3.0, 0.25)
+	var denim := ToonMaterials.toon(DENIM, 3.0, 0.3)
+	var orange := ToonMaterials.toon(ORANGE, 2.0, 0.3)
+	var chalk := ToonMaterials.toon(CHALK, 2.0, 0.3)
 
 	# --- skates: chunky team boots + 4 neon wheels each (reference: prominent
 	# roller skates read at gameplay scale) ---
 	for side in [-1.0, 1.0]:
 		var x: float = side * 0.26
-		# Boot: tall team-colored shell with ink sole plate.
+		# Boot: magenta shell with white laces (reference: pink derby boots).
 		var boot := BoxMesh.new()
-		boot.size = Vector3(0.26, 0.30, 0.46)
-		_add(boot, Vector3(x, 0.24, 0.02), team, Vector3.ZERO, 0.015)
+		boot.size = Vector3(0.24, 0.30, 0.44)
+		_add(boot, Vector3(x, 0.24, 0.02), magenta, Vector3.ZERO, 0.015)
+		var lace := BoxMesh.new()
+		lace.size = Vector3(0.10, 0.16, 0.02)
+		_add(lace, Vector3(x, 0.28, 0.23), chalk, Vector3.ZERO, 0.005)
 		var sole := BoxMesh.new()
 		sole.size = Vector3(0.26, 0.07, 0.50)
 		_add(sole, Vector3(x, 0.075, 0.0), ink, Vector3.ZERO, 0.01)
@@ -85,69 +94,121 @@ func build_visuals() -> void:
 			for wx in [-0.10, 0.10]:
 				_add(wheel, Vector3(x + wx, 0.085, wz), neon_team, Vector3(0, 0, 90), 0.01)
 
-	# --- legs: skin thighs + shins with ink knee pads ---
+	# --- legs: asymmetric leggings (one magenta, one ink) with ink knee
+	# pads + white X marks (reference: sheet's mismatched leg colors) ---
 	var thigh := BoxMesh.new()
-	thigh.size = Vector3(0.19, 0.34, 0.21)
+	thigh.size = Vector3(0.16, 0.34, 0.18)
 	var shin := BoxMesh.new()
-	shin.size = Vector3(0.16, 0.32, 0.18)
+	shin.size = Vector3(0.14, 0.32, 0.16)
 	var knee := BoxMesh.new()
-	knee.size = Vector3(0.21, 0.16, 0.23)
+	knee.size = Vector3(0.18, 0.15, 0.20)
+	var knee_x := BoxMesh.new()
+	knee_x.size = Vector3(0.07, 0.07, 0.02)
 	for side in [-1.0, 1.0]:
-		_add(thigh, Vector3(side * 0.20, 0.72, 0.0), skin, Vector3.ZERO, 0.015)
-		_add(shin, Vector3(side * 0.20, 0.44, 0.0), skin, Vector3.ZERO, 0.015)
-		_add(knee, Vector3(side * 0.20, 0.56, 0.03), ink, Vector3.ZERO, 0.012)
+		var leg_mat: Material = magenta if side < 0.0 else ink
+		_add(thigh, Vector3(side * 0.18, 0.72, 0.0), leg_mat, Vector3.ZERO, 0.015)
+		_add(shin, Vector3(side * 0.18, 0.44, 0.0), leg_mat, Vector3.ZERO, 0.015)
+		_add(knee, Vector3(side * 0.18, 0.56, 0.03), ink, Vector3.ZERO, 0.012)
+		# White X marks on knee pads (reference: prominent X marks).
+		_add(knee_x, Vector3(side * 0.18 - 0.035, 0.56, 0.14), chalk, Vector3(0, 0, 45), 0.005)
+		_add(knee_x, Vector3(side * 0.18 + 0.035, 0.56, 0.14), chalk, Vector3(0, 0, -45), 0.005)
 
-	# --- hips (team shorts with deep trim) ---
+	# --- hips (blue denim shorts with ink belt + skull buckle) ---
 	var hips := BoxMesh.new()
-	hips.size = Vector3(0.48, 0.24, 0.28)
-	_add(hips, Vector3(0, 0.94, 0), team, Vector3.ZERO, 0.015)
+	hips.size = Vector3(0.42, 0.22, 0.26)
+	_add(hips, Vector3(0, 0.94, 0), denim, Vector3.ZERO, 0.015)
 	var hip_trim := BoxMesh.new()
-	hip_trim.size = Vector3(0.50, 0.06, 0.30)
+	hip_trim.size = Vector3(0.44, 0.05, 0.28)
 	_add(hip_trim, Vector3(0, 0.84, 0), deep, Vector3.ZERO, 0.01)
+	var belt := BoxMesh.new()
+	belt.size = Vector3(0.44, 0.05, 0.28)
+	_add(belt, Vector3(0, 1.04, 0), ink, Vector3.ZERO, 0.008)
+	# Skull belt buckle (reference: prominent skull belt buckle).
+	var skull := BoxMesh.new()
+	skull.size = Vector3(0.07, 0.07, 0.04)
+	_add(skull, Vector3(0, 0.94, 0.14), chalk, Vector3.ZERO, 0.008)
 
-	# --- torso: black tank top (tapered box reads better than a capsule) ---
+	# --- torso: bare midriff + black crop top with orange trim (reference:
+	# sheet shows skin at the waist under a cropped black tank) ---
+	var waist := BoxMesh.new()
+	waist.size = Vector3(0.32, 0.16, 0.22)
+	_add(waist, Vector3(0, 1.12, 0), skin, Vector3.ZERO, 0.012)
 	var torso := BoxMesh.new()
-	torso.size = Vector3(0.52, 0.52, 0.32)
-	_add(torso, Vector3(0, 1.32, 0), ink, Vector3.ZERO, 0.02)
+	torso.size = Vector3(0.44, 0.40, 0.28)
+	_add(torso, Vector3(0, 1.40, 0), ink, Vector3.ZERO, 0.02)
+	# Orange trim on tank top hem + neckline (reference: orange trim on black tank).
+	var trim := BoxMesh.new()
+	trim.size = Vector3(0.46, 0.04, 0.30)
+	_add(trim, Vector3(0, 1.58, 0), orange, Vector3.ZERO, 0.008)
+	var hem := BoxMesh.new()
+	hem.size = Vector3(0.46, 0.04, 0.30)
+	_add(hem, Vector3(0, 1.22, 0), orange, Vector3.ZERO, 0.008)
 	# Chest plate: team-colored RR panel on the tank.
 	var chest := BoxMesh.new()
-	chest.size = Vector3(0.36, 0.30, 0.05)
-	_add(chest, Vector3(0, 1.36, 0.17), deep, Vector3.ZERO, 0.01)
+	chest.size = Vector3(0.32, 0.26, 0.05)
+	_add(chest, Vector3(0, 1.40, 0.15), deep, Vector3.ZERO, 0.01)
 
 	# --- chest logo (RR, team color on black tank) ---
 	var logo := Label3D.new()
 	logo.text = "RR"
 	logo.font_size = 56
-	logo.pixel_size = 0.0045
+	logo.pixel_size = 0.003
 	logo.modulate = _team_color
 	logo.outline_size = 8
 	logo.outline_modulate = INK
 	logo.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	logo.position = Vector3(0, 1.38, 0.21)
+	logo.position = Vector3(0, 1.40, 0.19)
 	add_child(logo)
 
-	# --- arms: skin with ink elbow pads + team shoulder pads ---
+	# --- arms: slim skin with ink elbow pads + ink spiked shoulder pad
+	# (reference: black spiked pauldron with white spikes) ---
 	var upper := BoxMesh.new()
-	upper.size = Vector3(0.15, 0.30, 0.17)
+	upper.size = Vector3(0.13, 0.30, 0.15)
 	var fore := BoxMesh.new()
-	fore.size = Vector3(0.13, 0.28, 0.15)
+	fore.size = Vector3(0.11, 0.28, 0.13)
 	var elbow := BoxMesh.new()
-	elbow.size = Vector3(0.17, 0.13, 0.19)
+	elbow.size = Vector3(0.15, 0.13, 0.17)
 	var shoulder := BoxMesh.new()
-	shoulder.size = Vector3(0.22, 0.14, 0.22)
+	shoulder.size = Vector3(0.20, 0.14, 0.20)
+	var spike := PrismMesh.new()
+	spike.size = Vector3(0.06, 0.12, 0.06)
+	var glove := BoxMesh.new()
+	glove.size = Vector3(0.12, 0.12, 0.14)
+	var wrist := BoxMesh.new()
+	wrist.size = Vector3(0.13, 0.08, 0.15)
 	for side in [-1.0, 1.0]:
-		_add(shoulder, Vector3(side * 0.36, 1.52, 0), team, Vector3.ZERO, 0.012)
-		_add(upper, Vector3(side * 0.36, 1.34, 0), skin, Vector3.ZERO, 0.012)
-		_add(elbow, Vector3(side * 0.36, 1.18, 0.02), ink, Vector3.ZERO, 0.01)
-		_add(fore, Vector3(side * 0.36, 1.04, 0), skin, Vector3.ZERO, 0.012)
+		# Ink shoulder pad with three white spikes (reference: spiked pauldron).
+		_add(shoulder, Vector3(side * 0.32, 1.52, 0), ink, Vector3.ZERO, 0.012)
+		_add(spike, Vector3(side * 0.32 - 0.06, 1.62, 0), chalk, Vector3(0, 0, 30), 0.005)
+		_add(spike, Vector3(side * 0.32, 1.64, 0), chalk, Vector3.ZERO, 0.005)
+		_add(spike, Vector3(side * 0.32 + 0.06, 1.62, 0), chalk, Vector3(0, 0, -30), 0.005)
+		_add(upper, Vector3(side * 0.32, 1.34, 0), skin, Vector3.ZERO, 0.012)
+		_add(elbow, Vector3(side * 0.32, 1.18, 0.02), ink, Vector3.ZERO, 0.01)
+		_add(fore, Vector3(side * 0.32, 1.04, 0), skin, Vector3.ZERO, 0.012)
+		# Ink wrist guard above blue fingerless glove (reference: blue gloves).
+		_add(wrist, Vector3(side * 0.32, 0.96, 0), ink, Vector3.ZERO, 0.008)
+		_add(glove, Vector3(side * 0.32, 0.88, 0), denim, Vector3.ZERO, 0.008)
 
-	# --- head: skin sphere, team headband, big spiky hair (reference look) ---
+	# --- head: skin sphere, helmet with white stripe, ponytail (reference look) ---
 	var head := SphereMesh.new()
 	head.radius = 0.23
 	head.height = 0.46
 	head.radial_segments = 16
 	head.rings = 8
 	_add(head, Vector3(0, 1.82, 0), skin, Vector3.ZERO, 0.015)
+
+	# Helmet: team-colored dome with white stripe (reference: blue helmet with white stripe).
+	var helmet := SphereMesh.new()
+	helmet.radius = 0.24
+	helmet.height = 0.30
+	helmet.radial_segments = 16
+	helmet.rings = 8
+	_add(helmet, Vector3(0, 1.95, 0), team, Vector3.ZERO, 0.012)
+
+	# Helmet white stripe (vertical stripe down the center).
+	var stripe := BoxMesh.new()
+	stripe.size = Vector3(0.06, 0.32, 0.26)
+	_add(stripe, Vector3(0, 1.95, 0), ToonMaterials.toon(CHALK, 2.0, 0.3), Vector3.ZERO, 0.008)
 
 	# Face: ink eyes + mouth (reference: stylized derby face reads at distance).
 	var eye := BoxMesh.new()
@@ -158,23 +219,28 @@ func build_visuals() -> void:
 	mouth.size = Vector3(0.10, 0.03, 0.02)
 	_add(mouth, Vector3(0, 1.74, 0.22), ink, Vector3.ZERO, 0.005)
 
-	# Headband (team color) around the forehead.
-	var band := CylinderMesh.new()
-	band.top_radius = 0.235
-	band.bottom_radius = 0.235
-	band.height = 0.08
-	band.radial_segments = 16
-	_add(band, Vector3(0, 1.92, 0), neon_team, Vector3.ZERO, 0.01)
+	# Ponytail: magenta hair sticking out the back (reference: prominent
+	# magenta ponytail + magenta side tufts framing the face).
+	var ponytail := CylinderMesh.new()
+	ponytail.top_radius = 0.09
+	ponytail.bottom_radius = 0.04
+	ponytail.height = 0.40
+	ponytail.radial_segments = 8
+	_add(ponytail, Vector3(0, 1.85, -0.26), magenta, Vector3(-30, 0, 0), 0.01)
+	var tuft := PrismMesh.new()
+	tuft.size = Vector3(0.08, 0.22, 0.08)
+	_add(tuft, Vector3(-0.20, 1.86, -0.10), magenta, Vector3(-20, 0, 25), 0.008)
+	_add(tuft, Vector3(0.20, 1.86, -0.10), magenta, Vector3(-20, 0, -25), 0.008)
 
 	# Spiky hair: dark prisms fanning up/back from the crown (signature look).
 	# Reference: hair is prominent and spiky, reads as a silhouette.
-	var spike: PrismMesh = PrismMesh.new()
-	spike.size = Vector3(0.18, 0.40, 0.18)
+	var hair_spike: PrismMesh = PrismMesh.new()
+	hair_spike.size = Vector3(0.16, 0.34, 0.16)
 	for i in range(7):
 		var t := float(i) / 6.0
-		var sx := lerpf(-0.20, 0.20, t)
+		var sx := lerpf(-0.18, 0.18, t)
 		var lean := lerpf(-45.0, 45.0, t)
-		_add(spike, Vector3(sx, 2.10, -0.06), hair, Vector3(-55.0, lean, 0), 0.008)
+		_add(hair_spike, Vector3(sx, 2.08, -0.06), hair, Vector3(-55.0, lean, 0), 0.008)
 
 	# --- back jersey number (readable from behind / chase cam) ---
 	var number := Label3D.new()
@@ -189,22 +255,16 @@ func build_visuals() -> void:
 	number.rotation_degrees = Vector3(0, 180, 0)
 	add_child(number)
 
-	# --- additional detail: wrist guards, neck gaiter, belt ---
-	var wrist := BoxMesh.new()
-	wrist.size = Vector3(0.14, 0.10, 0.16)
-	for side in [-1.0, 1.0]:
-		_add(wrist, Vector3(side * 0.36, 0.92, 0), ink, Vector3.ZERO, 0.008)
-
-	var neck := CylinderMesh.new()
-	neck.top_radius = 0.18
-	neck.bottom_radius = 0.20
-	neck.height = 0.12
-	neck.radial_segments = 12
-	_add(neck, Vector3(0, 1.62, 0), deep, Vector3.ZERO, 0.01)
-
-	var belt := BoxMesh.new()
-	belt.size = Vector3(0.50, 0.08, 0.30)
-	_add(belt, Vector3(0, 1.08, 0), metal, Vector3.ZERO, 0.01)
+	# --- additional detail: choker with orange pendant (reference look) ---
+	var choker := CylinderMesh.new()
+	choker.top_radius = 0.16
+	choker.bottom_radius = 0.16
+	choker.height = 0.04
+	choker.radial_segments = 12
+	_add(choker, Vector3(0, 1.62, 0), ink, Vector3.ZERO, 0.006)
+	var pendant := BoxMesh.new()
+	pendant.size = Vector3(0.04, 0.04, 0.02)
+	_add(pendant, Vector3(0, 1.60, 0.15), orange, Vector3.ZERO, 0.005)
 
 
 func update_visuals(position: Vector3, _facing: float, velocity: Vector3 = Vector3.ZERO) -> void:
