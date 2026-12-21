@@ -21,8 +21,6 @@ var _team_color: Color
 var _team_deep: Color
 var _speed_lines: Array[MeshInstance3D] = []
 var _speed_line_timer := 0.0
-var _model_loaded := false
-var _model_scene: PackedScene
 
 
 func set_settings_manager(manager: SettingsManager) -> void:
@@ -44,40 +42,7 @@ func _ready() -> void:
 	# reference proportion where skaters dominate the frame.
 	scale = Vector3(2.2, 2.2, 2.2)
 
-	# Try to load Sculta-generated model, fall back to procedural
-	if not _load_model():
-		build_visuals()
-
-
-func _load_model() -> bool:
-	# Map role to model path
-	var role = SkaterData.Role.JAMMER
-	if get_parent() and get_parent().has_method("get_data"):
-		role = get_parent().get_data().role
-	var role_name: String
-	match role:
-		SkaterData.Role.JAMMER:
-			role_name = "jammer"
-		SkaterData.Role.ENFORCER:
-			role_name = "enforcer"
-		SkaterData.Role.PLAYMAKER:
-			role_name = "playmaker"
-		SkaterData.Role.BLOCKER:
-			role_name = "blocker"
-		SkaterData.Role.FLEX:
-			role_name = "flex"
-		_:
-			role_name = "jammer"
-
-	var model_path := "res://assets/generated/char_%s_v2.glb" % role_name
-	if ResourceLoader.exists(model_path):
-		_model_scene = load(model_path)
-		if _model_scene:
-			var model_instance = _model_scene.instantiate()
-			add_child(model_instance)
-			_model_loaded = true
-			return true
-	return false
+	build_visuals()
 
 
 func _add(
