@@ -119,6 +119,6 @@ Derived from the 2026-12-16 four-axis audit (operations/code-smell-audit.md). Wo
 - **RR-0930 signal typing** — done (2026-12-16, 85f7802): signal handlers typed as enums (`MatchPhase`, `BallData.State`); no int/enum mismatch.
 
 ### 9E — verification
-- **RR-0931 full verification** — in_progress. Full suite green locally (14 core + 367 integration + 6 scenarios + validators, 2026-12-19); CI green on main. Docs sync: ledger updated (this commit); testing.md/roadmap/current-state counts pending final pass.
+- **RR-0931 full verification** — done (2026-12-21). Full suite green locally (14 core + 367 integration + 6 scenarios + validators); CI green on main. Docs sync complete: current-state.md and roadmap.md updated to v0.1.17 character sheet visual match.
 
 Refine tasks only as interfaces become known. Do not invent speculative abstractions. Update status and evidence after each task.
