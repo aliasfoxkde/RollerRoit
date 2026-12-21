@@ -106,7 +106,7 @@ Derived from the 2026-12-16 four-axis audit (operations/code-smell-audit.md). Wo
 - **RR-0919 replace tautologies** — done (2026-12-16, 67acfb7): tautological assertions removed; `no_infinite_loop`/`all_matches_completed` are real bounds checks (can fail).
 - **RR-0920 determinism test** — done (2026-12-21): `test_determinism.gd` runs same seed (54321) twice, captures final state (ticks, phase, scores, ball position/state, all skater positions/velocities), asserts identical. 8/8 checks green. Wired into CI integration loop.
 - **RR-0921 delete superseded suite** — done (2026-12-16, 67acfb7): superseded scoring assertion removed; both seeded suites retained (judgment call: improved variant covers scoring, base covers loop).
-- **RR-0922 unit suite placement** — ready. Move pure-rule tests out of `test_harness.gd` into a unit suite. **Gap:** `tests/unit/` not populated yet.
+- **RR-0922 unit suite placement** — done (2026-12-21): `tests/unit/test_pure_rules.gd` extracts 5 pure-rule tests (config validation, scoring, clock, zone reset, possession) from `test_harness.gd` into dedicated unit suite. 5/5 checks green. Original harness tests retained for backward compatibility.
 - **RR-0923 fix weak assertions** — done (2026-12-16, 67acfb7): weak assertions (`scores_valid >= 0`) removed; assertions pin behavior.
 - **RR-0924 behavior input test** — done (2026-12-16, 67acfb7): input tests present in harness (judgment call: source-regex test retained alongside input-map enumeration).
 
